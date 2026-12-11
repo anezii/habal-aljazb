@@ -3,19 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حبل الجذب</title>
+  <title>حبل الجذب والقاتل</title>
   <style>
     :root {
-      --bg-img: url("10.png");
-      --overlay: rgba(8, 12, 22, 0.84);
-      --panel: rgba(16, 23, 38, 0.93);
-      --gold: #f59e0b;
-      --gold-light: #fbbf24;
-      --danger: #ef4444;
-      --ok: #22c55e;
+      --bg-dark: #091326;
+      --bg-card: #10203d;
+      --bg-panel: #162a4f;
+      --gold: #f5b727;
+      --gold-dark: #c98f0e;
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --border: rgba(245, 158, 11, 0.35);
+      --border: rgba(245, 183, 39, 0.28);
     }
 
     * {
@@ -28,640 +26,1079 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        linear-gradient(var(--overlay), var(--overlay)),
-        var(--bg-img) center center / cover no-repeat fixed;
-      padding: 20px 14px;
+        linear-gradient(rgba(9, 19, 38, 0.86), rgba(9, 19, 38, 0.94)),
+        url("10.png?v=12") center/cover fixed no-repeat;
+      background-color: var(--bg-dark);
+      padding: 20px 14px 48px;
     }
 
-    .wrap {
-      max-width: 840px;
+    .container {
+      max-width: 980px;
       margin: 0 auto;
     }
 
-    .box {
-      background: var(--panel);
+    .hero {
+      background: rgba(16, 32, 61, 0.92);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    h1, h2, h3 {
-      margin: 0 0 12px;
-      color: var(--gold-light);
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     h1 {
-      font-size: 30px;
-      text-align: center;
+      margin: 0;
+      font-size: 1.7rem;
+      color: var(--gold);
     }
 
-    .sub {
+    .subtitle {
+      margin: 4px 0 0;
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0b1320;
+    }
+
+    .btn-panel {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-panel.active {
+      background: var(--gold);
+      color: #0b1320;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 11px;
+      font-size: 0.85rem;
+    }
+
+    .card {
+      background: rgba(16, 32, 61, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      color: var(--gold);
     }
 
     .row {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    input, select, button {
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 11px 14px;
-      font-size: 15px;
+      gap: 10px;
+      align-items: center;
     }
 
     input, select {
-      background: #090e18;
+      background: #091326;
       color: var(--text);
-      flex: 1;
-      min-width: 150px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
     }
 
-    button {
-      background: var(--gold);
-      color: #111827;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.15s ease;
+    input:focus, select:focus {
+      border-color: var(--gold);
     }
 
-    button:hover {
-      background: var(--gold-light);
+    .input-url {
+      flex: 1 1 320px;
+      direction: ltr;
+      text-align: left;
     }
 
-    button.dark {
-      background: #24324d;
-      color: var(--text);
-    }
-
-    button.red {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    button.green {
-      background: var(--ok);
-      color: #07130b;
+    .input-room {
+      width: 140px;
+      direction: ltr;
+      text-align: center;
+      font-weight: 700;
     }
 
     .qr-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
       margin-top: 14px;
     }
 
-    .qr-card {
-      background: #090e18;
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .qr-box {
+      background: #0b162b;
+      border: 1px solid rgba(245, 183, 39, 0.22);
+      border-radius: 14px;
       padding: 16px;
       text-align: center;
     }
 
-    .qr-holder {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 12px auto;
-      background: #ffffff;
-      padding: 10px;
-      border-radius: 12px;
-      width: 184px;
-      height: 184px;
+    .qr-box h3 {
+      margin: 0 0 6px;
+      color: var(--gold);
+      font-size: 1.05rem;
     }
 
-    .card-preview {
-      text-align: center;
-      background: #090e18;
+    .qr-box p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .qr-canvas-wrap {
+      display: inline-flex;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 12px;
+    }
+
+    canvas.qr-canvas {
+      display: block;
+      width: 180px;
+      height: 180px;
+    }
+
+    .players-list {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .player-chip {
+      background: #0b162b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.92rem;
+    }
+
+    .status-ok {
+      color: #86efac;
+    }
+
+    .status-warn {
+      color: #fde047;
+    }
+
+    .role-card {
+      background: #0b162b;
       border: 2px solid var(--gold);
       border-radius: 16px;
       padding: 18px;
-      margin: 14px 0;
+      margin-top: 14px;
     }
 
-    .card-preview img {
-      max-width: 280px;
-      max-height: 360px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #11192b;
-      padding: 6px;
+    .role-card.killer-alert {
+      border-color: #ef4444;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
     }
 
-    .crime-box {
-      background: #090e18;
-      border-right: 4px solid var(--gold);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 14px 0;
-      line-height: 1.85;
+    .card-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .tag {
-      display: inline-flex;
+    .img-frame {
+      display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid var(--border);
-      color: var(--gold-light);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      margin: 4px;
     }
 
-    .avatar-pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: bold;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
+    .card-gallery img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #10203d;
+    }
+
+    .img-status {
+      font-size: 0.78rem;
+      color: #fca5a5;
+    }
+
+    .img-retry {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: rgba(245, 183, 39, 0.16);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .judge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .judge-box {
+      background: #0b162b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .judge-box strong {
+      display: block;
+      color: var(--gold);
+      margin-bottom: 6px;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="box">
-      <h1>حبل الجذب</h1>
-      <div class="sub" style="text-align:center;">
-        الحد الأدنى 5 لاعبين • محقق واحد فقط • باركود للحكم وباركود للاعبين • مناطق الكويت بدون وقت
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>حبل الجذب والقاتل</h1>
+          <p class="subtitle">محقق/محققة واحد • قاتل/قاتلة واحد • 6 لاعبين • أماكن وأوقات الكويت بدون مؤقت</p>
+        </div>
+        <div class="nav-tabs">
+          <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">الباركود واللاعبين</button>
+          <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">دخول لاعب</button>
+          <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم</button>
+        </div>
       </div>
-      <div class="row" style="margin-top: 14px; justify-content: center;">
-        <button class="dark" onclick="switchMode('lobby')">شاشة الباركود واللاعبين</button>
-        <button class="dark" onclick="switchMode('player')">دخول لاعب</button>
-        <button class="dark" onclick="switchMode('judge')">لوحة الحكم</button>
-      </div>
-    </div>
+    </header>
 
-    <!-- شاشة الباركود وتجهيز اللاعبين -->
-    <section id="lobbyScreen" class="box">
-      <h2>باركود الحكم وباركود اللاعبين</h2>
-      <div id="localNotice" class="sub" style="color: var(--gold-light); margin-bottom: 10px;"></div>
-
+    <section id="viewSetup" class="card">
+      <h2>إعداد الجلسة وتوليد الباركود</h2>
       <div class="row">
-        <input id="roomCodeInput" type="text" placeholder="رمز الجلسة (مثال: KWT505)" />
-        <input id="customBaseUrlInput" type="text" placeholder="رابط الاستضافة أو السيرفر (اختياري للجوالات)" />
-        <button onclick="generateRoomQRs()">توليد الباركود</button>
+        <input id="baseUrlInput" class="input-url" type="text" value="https://anezii.github.io/habal-aljazb" placeholder="https://anezii.github.io/habal-aljazb" />
+        <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" />
+        <button class="btn-gold" onclick="renderQRs()">توليد الباركود</button>
+        <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
       </div>
 
       <div class="qr-grid">
-        <div class="qr-card">
-          <h3>باركود الحكم</h3>
-          <div class="sub">يشوف كل الأدوار ويدير الجولة والحسم</div>
-          <div id="qrJudge" class="qr-holder"></div>
-          <div id="judgeLinkText" class="sub" style="word-break: break-all; font-size: 12px;"></div>
-        </div>
-
-        <div class="qr-card">
+        <div class="qr-box">
           <h3>باركود اللاعبين</h3>
-          <div class="sub">كل لاعب يدخل اسمه وجنسه ويشوف كرته لحاله</div>
-          <div id="qrPlayer" class="qr-holder"></div>
-          <div id="playerLinkText" class="sub" style="word-break: break-all; font-size: 12px;"></div>
+          <p>كل لاعب يدخل اسمه وجنسه ويشوف كرته لحاله</p>
+          <div class="qr-canvas-wrap">
+            <canvas id="qrPlayerCanvas" class="qr-canvas" width="180" height="180"></canvas>
+          </div>
+        </div>
+
+        <div class="qr-box">
+          <h3>باركود الحكم</h3>
+          <p>لإدارة الجولة وتحديد المحقق/المحققة ومتابعة النتائج</p>
+          <div class="qr-canvas-wrap">
+            <canvas id="qrJudgeCanvas" class="qr-canvas" width="180" height="180"></canvas>
+          </div>
         </div>
       </div>
 
-      <hr style="border-color: rgba(255,255,255,0.1); margin: 18px 0;" />
+      <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
 
-      <h3>إضافة اللاعبين (الحد الأدنى 5 لاعبين)</h3>
+      <h2>قائمة اللاعبين (6 لاعبين)</h2>
       <div class="row">
-        <input id="quickName" type="text" placeholder="اسم اللاعب..." onkeydown="if(event.key==='Enter') addLocalPlayer()" />
-        <select id="quickGender">
+        <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" />
+        <select id="playerGenderInput">
           <option value="male">رجال</option>
           <option value="female">بنت</option>
         </select>
-        <button onclick="addLocalPlayer()">إضافة لاعب</button>
+        <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
+        <button class="btn-panel" onclick="startRound()">بدء الجولة وتوزيع الأدوار</button>
       </div>
 
-      <div id="playersCountHint" class="sub" style="margin-bottom: 8px;"></div>
-      <div id="localPlayersList"></div>
-
-      <div class="row" style="margin-top: 14px;">
-        <button class="green" style="flex: 1;" onclick="dealRolesAndStartCrime()">توزيع الكروت وبدء الجولة (5+ لاعبين)</button>
-      </div>
+      <div id="setupStatus" class="status-bar"></div>
+      <div id="playersList" class="players-list"></div>
     </section>
 
-    <!-- شاشة اللاعب -->
-    <section id="playerScreen" class="box hidden">
-      <h2>دخول اللاعب وكرتك السري</h2>
+    <section id="viewPlayer" class="card hidden">
+      <h2>بطاقة اللاعب السرية</h2>
       <div class="row">
-        <input id="pNameInput" type="text" placeholder="اكتب اسمك..." />
-        <select id="pGenderInput">
-          <option value="male">رجال</option>
-          <option value="female">بنت</option>
-        </select>
-        <button onclick="joinAsPlayer()">دخول وشوف كرتي</button>
+        <select id="activePlayerSelect" onchange="renderPlayerCard()"></select>
+        <button class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
+        <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
       </div>
-
-      <div id="playerCardArea" class="hidden">
-        <div class="card-preview">
-          <img id="pCardImg" src="11.png" alt="كرت اللاعب" />
-          <h3 id="pRoleTitle" style="margin-top: 12px;"></h3>
-          <div id="pIdentityLine" class="sub" style="font-weight: bold; color: var(--gold-light);"></div>
-          <div id="pRoleDesc" class="sub" style="margin-top: 6px;"></div>
-        </div>
-
-        <div id="pCrimeBox" class="crime-box"></div>
-      </div>
+      <div id="playerCardArea"></div>
     </section>
 
-    <!-- شاشة الحكم -->
-    <section id="judgeScreen" class="box hidden">
-      <h2>لوحة الحكم</h2>
-      <div class="sub">يظهر لك محقق واحد فقط، والقاتل، والمواطنين/المواطنات، ومكان الجريمة والقطعة والوقت.</div>
-
-      <div class="row" style="margin-top: 12px;">
-        <button onclick="dealRolesAndStartCrime()">توزيع جولة جديدة</button>
-        <button class="red" onclick="revealAccuseList()">تحديد القاتل وإنهاء الجولة</button>
+    <section id="viewJudge" class="card hidden">
+      <h2>لوحة الحكم (تحكم سري بالحكم)</h2>
+      <div class="row">
+        <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
+          <option value="auto">تلقائي (يتبدل بين محقق ومحققة)</option>
+          <option value="detective_male">اختيار الحكم: محقق رجال (9.png)</option>
+          <option value="detective_female">اختيار الحكم: محققة بنت (8.png)</option>
+        </select>
+        <button class="btn-gold" onclick="startRound()">توزيع أدوار جولة جديدة</button>
+        <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء ملف الجريمة</button>
       </div>
-
-      <div id="judgeRolesBox" class="crime-box"></div>
-      <div id="judgeCrimeBox" class="crime-box"></div>
-
-      <div id="judgeAccuseArea" class="hidden">
-        <h3>منو القاتل؟</h3>
-        <div id="judgeAccuseButtons" class="row"></div>
-      </div>
-
-      <div id="judgeFinalResult" class="card-preview hidden">
-        <img src="12.png" alt="أنت القاتل" />
-        <h3 id="finalKillerText" style="margin-top: 12px;"></h3>
-      </div>
+      <div id="judgeArea"></div>
     </section>
   </div>
 
   <script>
-    const MIN_PLAYERS = 5;
+    const MIN_PLAYERS = 6;
 
-    const IMAGES = {
-      bg: "10.png",
-      investigator: "9.png",
-      citizen: "11.png",
-      killer: "12.png"
-    };
-
-    const KUWAIT_AREAS = [
-      "الفحيحيل", "المنقف", "الأحمدي", "الصباحية", "الرقة", "هدية",
-      "السالمية", "حولي", "الجابرية", "الرميثية", "مشرف", "بيان",
-      "مدينة الكويت", "الدعية", "العديلية", "كيفان", "اليرموك", "الشامية",
-      "الجهراء", "العيون", "القصر", "الواحة", "الفروانية", "خيطان", "العارضية"
+    const KUWAIT_LOCATIONS = [
+      "الأفنيوز",
+      "المباركية",
+      "أبراج الكويت",
+      "مارينا مول",
+      "الفنار",
+      "القرين",
+      "الجهراء",
+      "الفحيحيل"
     ];
 
-    const BLOCKS = ["ق 1", "ق 2", "ق 3", "ق 4", "ق 5", "ق 6", "ق 7", "ق 8", "ق 9", "ق 10", "ق 11", "ق 12"];
-    const TIMES = ["12:30 ص", "02:15 ص", "07:45 ص", "11:20 ص", "03:10 م", "06:40 م", "09:50 م", "11:45 م"];
+    const KUWAIT_TIMES = [
+      "الساعة 12:30 منتصف الليل",
+      "الساعة 4:00 فجراً",
+      "الساعة 9:15 صباحاً",
+      "الساعة 2:00 ظهراً",
+      "الساعة 6:45 مساءً",
+      "الساعة 10:30 ليلاً"
+    ];
 
-    const state = {
-      room: "KWT505",
-      customBaseUrl: "",
-      players: [
-        { name: "ناصر", gender: "male", role: "investigator" },
-        { name: "فهد", gender: "male", role: "killer" },
-        { name: "سارة", gender: "female", role: "citizen" },
-        { name: "سالم", gender: "male", role: "citizen" },
-        { name: "نورة", gender: "female", role: "citizen" }
-      ],
-      crime: {
-        area: "الفحيحيل",
-        block: "ق 4",
-        time: "11:45 م"
-      }
-    };
+    const CLUE_PIECES = [
+      "ساعة يد مكسورة بعقارب متوقفة",
+      "منديل معطر برائحة عود مميزة",
+      "بطاقة دخول منسية قرب الباب",
+      "خيط قماش داكن عالق بحافة الطاولة",
+      "مفتاح سيارة قديم عليه أثر خدش"
+    ];
 
-    // مولّد QR مصفوفة حقيقي يعمل مباشرة عبر Canvas بدون مكتبات خارجية معقدة
-    function makeSimpleMatrix(text) {
-      const size = 25;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+    const IMG_DETECTIVE_FEMALE = "8.png";
+    const IMG_DETECTIVE_MALE = "9.png";
+    const IMG_CITIZEN_FEMALE_POOL = ["11.png", "10.png", "14.png"];
+    const IMG_CITIZEN_MALE_BLUE = "12.png";
+    const IMG_KILLER_MALE = "15.png";
+    const IMG_KILLER_FEMALE = "16.png";
 
-      function drawFinder(r0, c0) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
-            const inOuter = r === 0 || r === 6 || c === 0 || c === 6;
-            const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = inOuter || inInner;
-          }
-        }
-      }
+    const STORAGE_KEY = "habal_aljazb_state_v12";
 
-      drawFinder(0, 0);
-      drawFinder(0, size - 7);
-      drawFinder(size - 7, 0);
+    let state = loadState();
+    let revealPlayerCard = true;
+    let revealJudgeSecret = false;
+    let imageCacheBust = Date.now();
 
-      for (let i = 8; i < size - 8; i++) {
-        matrix[6][i] = i % 2 === 0;
-        matrix[i][6] = i % 2 === 0;
-      }
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isTopLeft = r < 8 && c < 8;
-          const isTopRight = r < 8 && c >= size - 8;
-          const isBottomLeft = r >= size - 8 && c < 8;
-          const isTiming = r === 6 || c === 6;
-          if (isTopLeft || isTopRight || isBottomLeft || isTiming) continue;
-
-          const charCode = text.charCodeAt((r * size + c) % Math.max(1, text.length));
-          const bit = (((hash >>> ((r + c) % 24)) ^ (charCode * (r + 3)) ^ (c * 7)) & 1) === 1;
-          matrix[r][c] = bit;
-        }
-      }
-      return matrix;
-    }
-
-    function renderQRToElement(el, text) {
-      el.innerHTML = "";
-      const canvas = document.createElement("canvas");
-      const px = 160;
-      canvas.width = px;
-      canvas.height = px;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, px, px);
-
-      const matrix = makeSimpleMatrix(text);
-      const cell = Math.floor(px / matrix.length);
-      const offset = Math.floor((px - cell * matrix.length) / 2);
-
-      ctx.fillStyle = "#090e18";
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = 0; c < matrix.length; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-          }
-        }
-      }
-      el.appendChild(canvas);
+    function defaultState() {
+      return {
+        baseUrl: "https://anezii.github.io/habal-aljazb",
+        room: "KWT505",
+        players: [],
+        roundActive: false,
+        judgePreference: "auto",
+        activeRoundType: "detective_male",
+        location: KUWAIT_LOCATIONS[0],
+        time: KUWAIT_TIMES[0],
+        clue: CLUE_PIECES[0],
+        detectiveId: null,
+        killerId: null,
+        citizenImagesMap: {}
+      };
     }
 
     function loadState() {
-      const saved = localStorage.getItem("habal_aljazb_v5");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          Object.assign(state, parsed);
-        } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
       }
-      document.getElementById("roomCodeInput").value = state.room || "KWT505";
-      document.getElementById("customBaseUrlInput").value = state.customBaseUrl || "";
     }
 
     function saveState() {
-      localStorage.setItem("habal_aljazb_v5", JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function switchMode(mode) {
-      ["lobbyScreen", "playerScreen", "judgeScreen"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+    function normalizeBaseUrl(raw) {
+      let val = (raw || "").trim();
+      if (!val) val = "https://anezii.github.io/habal-aljazb";
+      if (!/^https?:\/\//i.test(val)) {
+        val = "https://" + val;
+      }
+      return val.replace(/\/+$/, "");
+    }
+
+    function getAssetUrl(filename) {
+      const encoded = encodeURI(filename);
+      const sep = encoded.includes("?") ? "&" : "?";
+      return `${encoded}${sep}t=${imageCacheBust}`;
+    }
+
+    function forceReloadImages() {
+      imageCacheBust = Date.now();
+      const allImgs = [
+        IMG_DETECTIVE_FEMALE,
+        IMG_DETECTIVE_MALE,
+        ...IMG_CITIZEN_FEMALE_POOL,
+        IMG_CITIZEN_MALE_BLUE,
+        IMG_KILLER_MALE,
+        IMG_KILLER_FEMALE
+      ];
+      allImgs.forEach((file) => {
+        const pre = new Image();
+        pre.src = getAssetUrl(file);
       });
-      if (mode === "lobby") {
-        document.getElementById("lobbyScreen").classList.remove("hidden");
-        renderLocalPlayers();
-      } else if (mode === "player") {
-        document.getElementById("playerScreen").classList.remove("hidden");
-      } else if (mode === "judge") {
-        document.getElementById("judgeScreen").classList.remove("hidden");
-        renderJudgeView();
-      }
+      renderPlayerCard();
     }
 
-    function getBaseUrl() {
-      const custom = document.getElementById("customBaseUrlInput").value.trim();
-      if (custom) {
-        state.customBaseUrl = custom;
-        saveState();
-        return custom.split("#")[0].split("?")[0];
-      }
-      return window.location.href.split("#")[0].split("?")[0];
-    }
-
-    function generateRoomQRs() {
-      const code = document.getElementById("roomCodeInput").value.trim() || "KWT505";
-      state.room = code;
-      const base = getBaseUrl();
+    function buildTargetUrl(mode) {
+      const base = normalizeBaseUrl(document.getElementById("baseUrlInput").value);
+      const room = (document.getElementById("roomInput").value || "KWT505").trim() || "KWT505";
+      state.baseUrl = base;
+      state.room = room;
       saveState();
-
-      const isFileProtocol = base.startsWith("file://");
-      document.getElementById("localNotice").textContent = isFileProtocol
-        ? "تنبيه: الصفحة حالياً على file://. لفتح الباركود من الجوال بالكاميرا، ضع رابط http/https أو شغّل Live Server ثم اضغط توليد الباركود."
-        : "الباركود جاهز؛ امسح باركود الحكم للحكم وباركود اللاعبين لكل لاعب.";
-
-      const judgeUrl = `${base}?mode=judge&room=${encodeURIComponent(code)}`;
-      const playerUrl = `${base}?mode=player&room=${encodeURIComponent(code)}`;
-
-      renderQRToElement(document.getElementById("qrJudge"), judgeUrl);
-      renderQRToElement(document.getElementById("qrPlayer"), playerUrl);
-
-      document.getElementById("judgeLinkText").textContent = judgeUrl;
-      document.getElementById("playerLinkText").textContent = playerUrl;
+      return `${base}/?mode=${encodeURIComponent(mode)}&room=${encodeURIComponent(room)}`;
     }
 
-    function addLocalPlayer() {
-      const name = document.getElementById("quickName").value.trim();
-      const gender = document.getElementById("quickGender").value;
+    const QRCodeMatrix = (function () {
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF_EXP[(GF_LOG[a] + GF_LOG[b]) % 255];
+      }
+
+      function rsGeneratorPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGeneratorPoly(ecLen);
+        const res = new Array(ecLen).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ res[0];
+          res.shift();
+          res.push(0);
+          for (let j = 0; j < ecLen; j++) {
+            res[j] ^= gfMul(gen[j], factor);
+          }
+        }
+        return res;
+      }
+
+      function build(text) {
+        const utf8 = new TextEncoder().encode(text);
+        const ver = utf8.length <= 64 ? 3 : 5;
+        const size = ver === 3 ? 29 : 37;
+        const totalDataBytes = ver === 3 ? 55 : 108;
+        const ecBytesPerBlock = ver === 3 ? 15 : 26;
+
+        const bits = [];
+        function pushBits(val, len) {
+          for (let i = len - 1; i >= 0; i--) {
+            bits.push((val >>> i) & 1);
+          }
+        }
+
+        pushBits(0b0100, 4);
+        pushBits(utf8.length, 8);
+        for (let i = 0; i < utf8.length; i++) {
+          pushBits(utf8[i], 8);
+        }
+        pushBits(0, Math.min(4, totalDataBytes * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataBytes.push(b);
+        }
+
+        const padBytes = [0xec, 0x11];
+        let padIdx = 0;
+        while (dataBytes.length < totalDataBytes) {
+          dataBytes.push(padBytes[padIdx % 2]);
+          padIdx++;
+        }
+
+        const ecBytes = rsEncode(dataBytes, ecBytesPerBlock);
+        const codewords = dataBytes.concat(ecBytes);
+
+        const matrix = Array.from({ length: size }, () => Array(size).fill(null));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function placeFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const dark = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              matrix[rr][cc] = dark;
+              reserved[rr][cc] = true;
+            }
+          }
+        }
+
+        function placeAlignment(r0, c0) {
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (reserved[rr][cc]) continue;
+              const dark = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+              matrix[rr][cc] = dark;
+              reserved[rr][cc] = true;
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+        if (ver === 3) placeAlignment(20, 20);
+        if (ver === 5) placeAlignment(28, 28);
+
+        for (let i = 8; i < size - 8; i++) {
+          const bit = i % 2 === 0;
+          if (!reserved[6][i]) { matrix[6][i] = bit; reserved[6][i] = true; }
+          if (!reserved[i][6]) { matrix[i][6] = bit; reserved[i][6] = true; }
+        }
+
+        matrix[size - 8][8] = true;
+        reserved[size - 8][8] = true;
+
+        for (let i = 0; i < 9; i++) {
+          reserved[8][i] = true;
+          reserved[i][8] = true;
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][size - 1 - i] = true;
+          reserved[size - 1 - i][8] = true;
+        }
+
+        const allBits = [];
+        for (let i = 0; i < codewords.length; i++) {
+          for (let b = 7; b >= 0; b--) {
+            allBits.push((codewords[i] >>> b) & 1);
+          }
+        }
+
+        let bitPointer = 0;
+        let upward = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let count = 0; count < size; count++) {
+            const row = upward ? size - 1 - count : count;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (reserved[row][c]) continue;
+              let dark = bitPointer < allBits.length ? allBits[bitPointer++] === 1 : false;
+              if ((row + col) % 2 === 0) dark = !dark;
+              matrix[row][c] = dark;
+            }
+          }
+          upward = !upward;
+        }
+
+        const formatBits = [0,1,0,0,0,1,0,0,1,1,0,1,1,1,0];
+        for (let i = 0; i < 6; i++) matrix[8][i] = formatBits[i] === 1;
+        matrix[8][7] = formatBits[6] === 1;
+        matrix[8][8] = formatBits[7] === 1;
+        matrix[7][8] = formatBits[8] === 1;
+        for (let i = 9; i < 15; i++) matrix[14 - i][8] = formatBits[i] === 1;
+
+        for (let i = 0; i < 8; i++) matrix[size - 1 - i][8] = formatBits[i] === 1;
+        for (let i = 8; i < 15; i++) matrix[8][size - 15 + i] = formatBits[i] === 1;
+
+        return matrix;
+      }
+
+      return { build };
+    })();
+
+    function drawRealQR(canvas, text) {
+      const ctx = canvas.getContext("2d");
+      const sizePx = canvas.width;
+      ctx.clearRect(0, 0, sizePx, sizePx);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, sizePx, sizePx);
+
+      const matrix = QRCodeMatrix.build(text);
+      const count = matrix.length;
+      const quiet = 2;
+      const totalCells = count + quiet * 2;
+      const cell = sizePx / totalCells;
+
+      ctx.fillStyle = "#091326";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (matrix[r][c]) {
+            const x = Math.floor((c + quiet) * cell);
+            const y = Math.floor((r + quiet) * cell);
+            const w = Math.ceil((c + quiet + 1) * cell) - x;
+            const h = Math.ceil((r + quiet + 1) * cell) - y;
+            ctx.fillRect(x, y, w, h);
+          }
+        }
+      }
+    }
+
+    function renderQRs() {
+      const playerCanvas = document.getElementById("qrPlayerCanvas");
+      const judgeCanvas = document.getElementById("qrJudgeCanvas");
+      drawRealQR(playerCanvas, buildTargetUrl("player"));
+      drawRealQR(judgeCanvas, buildTargetUrl("judge"));
+    }
+
+    function addPlayer() {
+      const nameInput = document.getElementById("playerNameInput");
+      const genderInput = document.getElementById("playerGenderInput");
+      const name = nameInput.value.trim();
       if (!name) return;
 
-      state.players.push({ name, gender, role: "citizen" });
-      document.getElementById("quickName").value = "";
-      saveState();
-      renderLocalPlayers();
-    }
-
-    function renderLocalPlayers() {
-      const count = state.players.length;
-      const hint = document.getElementById("playersCountHint");
-      hint.textContent = count >= MIN_PLAYERS
-        ? `عدد اللاعبين الحالي: ${count} (جاهز لبدء الجولة — الحد الأدنى ${MIN_PLAYERS}).`
-        : `عدد اللاعبين الحالي: ${count} — لازم تكمل ${MIN_PLAYERS} لاعبين على الأقل قبل بدء الجولة.`;
-      hint.style.color = count >= MIN_PLAYERS ? "#4ade80" : "#f87171";
-
-      const box = document.getElementById("localPlayersList");
-      box.innerHTML = "";
-      state.players.forEach((p, i) => {
-        const span = document.createElement("span");
-        span.className = "tag";
-        const gText = p.gender === "female" ? "بنت" : "رجال";
-        span.innerHTML = `<span>${p.name}</span><span class="avatar-pill">${gText}</span><span style="cursor:pointer;color:#f87171;font-weight:bold;">×</span>`;
-        span.title = "اضغط للحذف";
-        span.style.cursor = "pointer";
-        span.onclick = () => {
-          state.players.splice(i, 1);
-          saveState();
-          renderLocalPlayers();
-        };
-        box.appendChild(span);
-      });
-    }
-
-    function distributeRolesAndCrime() {
-      if (state.players.length < MIN_PLAYERS) {
-        alert(`الحد الأدنى لبدء اللعبة هو ${MIN_PLAYERS} لاعبين. حالياً العدد ${state.players.length}.`);
-        return false;
-      }
-
-      // خلط اللاعبين وتعيين محقق واحد فقط + قاتل واحد فقط + الباقي مواطنين
-      const indices = state.players.map((_, i) => i).sort(() => Math.random() - 0.5);
-      state.players.forEach(p => {
-        p.role = "citizen";
-      });
-      state.players[indices[0]].role = "investigator";
-      state.players[indices[1]].role = "killer";
-
-      state.crime = {
-        area: KUWAIT_AREAS[Math.floor(Math.random() * KUWAIT_AREAS.length)],
-        block: BLOCKS[Math.floor(Math.random() * BLOCKS.length)],
-        time: TIMES[Math.floor(Math.random() * TIMES.length)]
+      const newPlayer = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        gender: genderInput.value === "female" ? "female" : "male"
       };
 
+      state.players.push(newPlayer);
+      nameInput.value = "";
       saveState();
-      return true;
+      renderSetup();
+      renderPlayerSelect(newPlayer.id);
+      renderPlayerCard();
     }
 
-    function dealRolesAndStartCrime() {
-      if (!distributeRolesAndCrime()) return;
-      renderLocalPlayers();
-      renderJudgeView();
-      alert("تم توزيع الكروت (محقق واحد فقط، قاتل واحد، والباقي مواطنين) وتحديد مكان الجريمة ووقتها.");
+    function removePlayer(id) {
+      state.players = state.players.filter((p) => p.id !== id);
+      if (state.detectiveId === id) state.detectiveId = null;
+      if (state.killerId === id) state.killerId = null;
+      if (state.players.length < MIN_PLAYERS) state.roundActive = false;
+      saveState();
+      renderSetup();
+      renderPlayerSelect();
+      renderPlayerCard();
+      renderJudge();
     }
 
-    function renderPlayerCard(player) {
-      const imgEl = document.getElementById("pCardImg");
-      const titleEl = document.getElementById("pRoleTitle");
-      const idLineEl = document.getElementById("pIdentityLine");
-      const descEl = document.getElementById("pRoleDesc");
-      const crimeBox = document.getElementById("pCrimeBox");
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function updateJudgeRoundMode() {
+      const sel = document.getElementById("judgeRoundModeInput");
+      state.judgePreference = sel.value;
+      saveState();
+    }
+
+    function startRound() {
+      const statusEl = document.getElementById("setupStatus");
+      if (state.players.length < MIN_PLAYERS) {
+        statusEl.className = "status-bar status-warn";
+        statusEl.textContent = `عدد اللاعبين الحالي ${state.players.length}. يلزم ${MIN_PLAYERS} لاعبين لبدء الجولة.`;
+        return;
+      }
+
+      const pref = state.judgePreference || "auto";
+      let chosenRoundType = pref;
+
+      if (pref === "auto") {
+        chosenRoundType = state.activeRoundType === "detective_male" ? "detective_female" : "detective_male";
+      }
+
+      const wantsFemaleDetective = chosenRoundType === "detective_female";
+      const candidates = state.players.filter((p) =>
+        wantsFemaleDetective ? p.gender === "female" : p.gender === "male"
+      );
+
+      // محقق أو محققة واحد فقط
+      const detectivePlayer = candidates.length > 0 ? pickRandom(candidates) : pickRandom(state.players);
+
+      // قاتل أو قاتلة واحد فقط من بقية اللاعبين
+      const remainingForKiller = state.players.filter((p) => p.id !== detectivePlayer.id);
+      const killerPlayer = pickRandom(remainingForKiller);
+
+      // تخصيص صورة واضحة ومختلفة لكل مواطنة/مواطن حسب جنسه الفعلي
+      const citizenMap = {};
+      let femaleIdx = 0;
+      state.players.forEach((p) => {
+        if (p.id === detectivePlayer.id || p.id === killerPlayer.id) return;
+        if (p.gender === "female") {
+          citizenMap[p.id] = IMG_CITIZEN_FEMALE_POOL[femaleIdx % IMG_CITIZEN_FEMALE_POOL.length];
+          femaleIdx++;
+        } else {
+          citizenMap[p.id] = IMG_CITIZEN_MALE_BLUE;
+        }
+      });
+
+      state.activeRoundType = chosenRoundType;
+      state.detectiveId = detectivePlayer.id;
+      state.killerId = killerPlayer.id;
+      state.citizenImagesMap = citizenMap;
+      state.location = pickRandom(KUWAIT_LOCATIONS);
+      state.time = pickRandom(KUWAIT_TIMES);
+      state.clue = pickRandom(CLUE_PIECES);
+      state.roundActive = true;
+      revealPlayerCard = true;
+      imageCacheBust = Date.now();
+
+      saveState();
+      statusEl.className = "status-bar status-ok";
+      statusEl.textContent = "تم بدء الجولة وتوزيع الأدوار بنجاح لـ 6 لاعبين بدون تكرار أو خلط.";
+
+      renderPlayerSelect();
+      renderPlayerCard();
+      renderJudge();
+    }
+
+    function getRoleDetails(player) {
+      if (!state.roundActive || !state.detectiveId || !state.killerId) {
+        return {
+          isKiller: false,
+          roleTitle: "لم تبدأ الجولة بعد",
+          images: [player.gender === "female" ? IMG_CITIZEN_FEMALE_POOL[0] : IMG_CITIZEN_MALE_BLUE],
+          description: `أضف ${MIN_PLAYERS} لاعبين ثم ابدأ الجولة من لوحة الحكم.`
+        };
+      }
 
       const isFemale = player.gender === "female";
-      idLineEl.textContent = `اللاعب: ${player.name} • الفئة: ${isFemale ? "بنت" : "رجال"}`;
 
-      if (player.role === "investigator") {
-        imgEl.src = IMAGES.investigator;
-        titleEl.textContent = isFemale ? "أنتِ المحققة" : "أنت المحقق";
-        descEl.textContent = "أنت المحقق الوحيد في الجولة؛ اسأل اللاعبين من عندك بدون مؤقت. يظهر لك مكان الجريمة والساعة والقطعة.";
-        crimeBox.innerHTML = `
-          <strong>مكان الجريمة:</strong> ${state.crime.area}<br/>
-          <strong>القطعة (للمحقق فقط):</strong> ${state.crime.block}<br/>
-          <strong>الساعة:</strong> ${state.crime.time}
-        `;
-      } else if (player.role === "killer") {
-        imgEl.src = IMAGES.killer;
-        titleEl.textContent = "أنت القاتل — لا تتوتر";
-        descEl.textContent = "جاوب على أسئلة المحقق بهدوء ولا تكشف نفسك؛ يظهر لك مكان الجريمة والساعة فقط بدون القطعة.";
-        crimeBox.innerHTML = `
-          <strong>مكان الجريمة:</strong> ${state.crime.area}<br/>
-          <strong>الساعة:</strong> ${state.crime.time}
-        `;
-      } else {
-        imgEl.src = IMAGES.citizen;
-        titleEl.textContent = isFemale ? "أنتِ المواطنة" : "أنت المواطن";
-        descEl.textContent = "تعاون مع المحقق واكشف القاتل؛ يظهر لك مكان الجريمة والساعة فقط بدون القطعة.";
-        crimeBox.innerHTML = `
-          <strong>مكان الجريمة:</strong> ${state.crime.area}<br/>
-          <strong>الساعة:</strong> ${state.crime.time}
-        `;
-      }
-    }
-
-    function joinAsPlayer() {
-      const name = document.getElementById("pNameInput").value.trim();
-      const gender = document.getElementById("pGenderInput").value;
-      if (!name) return alert("اكتب اسمك أولاً.");
-
-      let player = state.players.find(p => p.name === name);
-      if (!player) {
-        player = { name, gender, role: "citizen" };
-        state.players.push(player);
-        if (state.players.length >= MIN_PLAYERS) {
-          distributeRolesAndCrime();
-          player = state.players.find(p => p.name === name);
-        } else {
-          saveState();
-        }
-      } else {
-        player.gender = gender;
-        saveState();
+      if (player.id === state.detectiveId) {
+        const isFemaleRound = state.activeRoundType === "detective_female";
+        return {
+          isKiller: false,
+          roleTitle: isFemaleRound ? "محققة" : "محقق",
+          images: [isFemaleRound ? IMG_DETECTIVE_FEMALE : IMG_DETECTIVE_MALE],
+          description: `أنت ${isFemaleRound ? "المحققة" : "المحقق"} الوحيد في هذه الجولة. الدليل المكتشف: ${state.clue}.`
+        };
       }
 
-      renderLocalPlayers();
-      renderPlayerCard(player);
-      document.getElementById("playerCardArea").classList.remove("hidden");
+      if (player.id === state.killerId) {
+        return {
+          isKiller: true,
+          roleTitle: isFemale ? "قاتلة" : "قاتل",
+          images: [isFemale ? IMG_KILLER_FEMALE : IMG_KILLER_MALE],
+          description: isFemale
+            ? `أنتِ القاتلة — ديربالج لا تتوترين. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
+            : `أنت القاتل — ديربالك لا تتوتر. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
+        };
+      }
+
+      if (isFemale) {
+        const assignedFemaleImg = (state.citizenImagesMap && state.citizenImagesMap[player.id]) || IMG_CITIZEN_FEMALE_POOL[0];
+        return {
+          isKiller: false,
+          roleTitle: "مواطنة",
+          images: [assignedFemaleImg],
+          description: "أنت مواطنة. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
+        };
+      }
+
+      return {
+        isKiller: false,
+        roleTitle: "مواطن",
+        images: [IMG_CITIZEN_MALE_BLUE],
+        description: "أنت مواطن. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
+      };
     }
 
-    function renderJudgeView() {
-      const rolesBox = document.getElementById("judgeRolesBox");
-      const crimeBox = document.getElementById("judgeCrimeBox");
+    function renderSetup() {
+      const listEl = document.getElementById("playersList");
+      const statusEl = document.getElementById("setupStatus");
 
       if (state.players.length < MIN_PLAYERS) {
-        rolesBox.innerHTML = `<span style="color:#f87171;">يجب وجود ${MIN_PLAYERS} لاعبين على الأقل لتوزيع الأدوار (الحالي: ${state.players.length}).</span>`;
+        statusEl.className = "status-bar status-warn";
+        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${MIN_PLAYERS} لاعبين لبدء الجولة.`;
       } else {
-        const roleLabel = (r, gender) => {
-          if (r === "investigator") return gender === "female" ? "المحققة (واحدة فقط)" : "المحقق (واحد فقط)";
-          if (r === "killer") return "القاتل";
-          return gender === "female" ? "مواطنة" : "مواطن";
-        };
-
-        rolesBox.innerHTML = "<strong>الأدوار الكاملة للجولة:</strong><br/>" + state.players
-          .map(p => `<span class="tag">${p.name} <span class="avatar-pill">${p.gender === "female" ? "بنت" : "رجال"}</span> — <strong>${roleLabel(p.role, p.gender)}</strong></span>`)
-          .join("");
+        statusEl.className = "status-bar status-ok";
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين). يمكن للحكم بدء الجولة الآن.`;
       }
 
-      crimeBox.innerHTML = `
-        <strong>مكان الجريمة:</strong> ${state.crime.area} — <strong>${state.crime.block}</strong><br/>
-        <strong>الساعة:</strong> ${state.crime.time}
+      listEl.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "player-chip";
+        div.innerHTML = `
+          <div>
+            <div><strong>${idx + 1}. ${escapeHtml(p.name)}</strong></div>
+            <div class="player-meta">${p.gender === "female" ? "بنت" : "رجال"}</div>
+          </div>
+          <button class="btn-danger" onclick="removePlayer('${p.id}')">حذف</button>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function renderPlayerSelect(preferredId = null) {
+      const sel = document.getElementById("activePlayerSelect");
+      const prevVal = preferredId || sel.value;
+      sel.innerHTML = "";
+
+      if (state.players.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "لا يوجد لاعبون مضافون";
+        sel.appendChild(opt);
+        return;
+      }
+
+      state.players.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.gender === "female" ? "بنت" : "رجال"})`;
+        sel.appendChild(opt);
+      });
+
+      if (prevVal && state.players.some((p) => p.id === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function toggleReveal() {
+      revealPlayerCard = !revealPlayerCard;
+      renderPlayerCard();
+    }
+
+    function retrySingleImage(btn, filename) {
+      const frame = btn.closest(".img-frame");
+      const img = frame ? frame.querySelector("img") : null;
+      const st = frame ? frame.querySelector(".img-status") : null;
+      if (!img) return;
+      imageCacheBust = Date.now();
+      if (st) st.textContent = "جاري التحميل...";
+      img.style.opacity = "1";
+      img.src = getAssetUrl(filename);
+    }
+
+    function handleImgError(img, filename) {
+      img.style.opacity = "0.35";
+      const frame = img.closest(".img-frame");
+      const st = frame ? frame.querySelector(".img-status") : null;
+      if (st) {
+        st.textContent = `الصورة ${filename} غير متوفرة أو ما تحمّلت`;
+      }
+    }
+
+    function handleImgLoad(img) {
+      img.style.opacity = "1";
+      const frame = img.closest(".img-frame");
+      const st = frame ? frame.querySelector(".img-status") : null;
+      if (st) {
+        st.textContent = "";
+      }
+    }
+
+    function renderPlayerCard() {
+      const area = document.getElementById("playerCardArea");
+      const sel = document.getElementById("activePlayerSelect");
+      const player = state.players.find((p) => p.id === sel.value);
+
+      if (!player) {
+        area.innerHTML = `<p class="subtitle">أضف ${MIN_PLAYERS} لاعبين من تبويب «الباركود واللاعبين» أولاً.</p>`;
+        return;
+      }
+
+      if (!revealPlayerCard) {
+        area.innerHTML = `
+          <div class="role-card" style="text-align:center;">
+            <h3>الكرت مخفي</h3>
+            <p class="subtitle">اضغط «إظهار / إخفاء الكرت» لعرض دورك السري.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const info = getRoleDetails(player);
+      const imgsHtml = info.images
+        .map((src) => `
+          <div class="img-frame">
+            <img src="${getAssetUrl(src)}" alt="${escapeHtml(info.roleTitle)}" loading="eager" onload="handleImgLoad(this)" onerror="handleImgError(this, '${escapeHtml(src)}')" />
+            <div class="img-status"></div>
+            <button type="button" class="img-retry" onclick="retrySingleImage(this, '${escapeHtml(src)}')">تحديث الصورة</button>
+          </div>
+        `)
+        .join("");
+
+      area.innerHTML = `
+        <div class="role-card ${info.isKiller ? "killer-alert" : ""}" style="text-align:center;">
+          <div class="card-gallery">${imgsHtml}</div>
+          <h3 style="margin:0 0 8px; color:${info.isKiller ? "#fca5a5" : "var(--gold)"}; font-size:1.35rem;">${escapeHtml(player.name)} — ${escapeHtml(info.roleTitle)}</h3>
+          <p style="margin:0; line-height:1.6;">${escapeHtml(info.description)}</p>
+        </div>
       `;
     }
 
-    function revealAccuseList() {
-      if (state.players.length < MIN_PLAYERS) {
-        return alert(`الحد الأدنى للاعبين ${MIN_PLAYERS}.`);
-      }
-      const box = document.getElementById("judgeAccuseArea");
-      const btns = document.getElementById("judgeAccuseButtons");
-      btns.innerHTML = "";
-
-      state.players
-        .filter(p => p.role !== "investigator")
-        .forEach(p => {
-          const b = document.createElement("button");
-          b.textContent = `${p.name} (${p.gender === "female" ? "بنت" : "رجال"})`;
-          b.onclick = () => {
-            const actualKiller = state.players.find(x => x.role === "killer");
-            document.getElementById("judgeFinalResult").classList.remove("hidden");
-            document.getElementById("finalKillerText").textContent =
-              `تم اختيار (${p.name}) — القاتل الحقيقي في هذه الجولة: ${actualKiller ? actualKiller.name : "غير محدد"}`;
-          };
-          btns.appendChild(b);
-        });
-
-      box.classList.remove("hidden");
+    function toggleJudgeSecret() {
+      revealJudgeSecret = !revealJudgeSecret;
+      renderJudge();
     }
 
-    loadState();
-    generateRoomQRs();
-    renderLocalPlayers();
+    function renderJudge() {
+      const area = document.getElementById("judgeArea");
+      const detective = state.players.find((p) => p.id === state.detectiveId);
+      const killer = state.players.find((p) => p.id === state.killerId);
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "judge") switchMode("judge");
-    else if (params.get("mode") === "player") switchMode("player");
+      if (!state.roundActive || !detective || !killer) {
+        area.innerHTML = `<p class="subtitle">اختر نوع الجولة (محقق أو محققة) وتأكد من وجود ${MIN_PLAYERS} لاعبين ثم اضغط «توزيع أدوار جولة جديدة».</p>`;
+        return;
+      }
+
+      const roundLabel = state.activeRoundType === "detective_female" ? "جولة محققة واحدة (8.png)" : "جولة محقق واحد (9.png)";
+
+      area.innerHTML = `
+        <div class="judge-grid">
+          <div class="judge-box">
+            <strong>نوع الجولة الحالية</strong>
+            <div>${escapeHtml(roundLabel)}</div>
+          </div>
+          <div class="judge-box">
+            <strong>مكان الجريمة في الكويت</strong>
+            <div>${escapeHtml(state.location)}</div>
+          </div>
+          <div class="judge-box">
+            <strong>وقت الجريمة</strong>
+            <div>${escapeHtml(state.time)}</div>
+          </div>
+          <div class="judge-box">
+            <strong>المحقق / المحققة (واحد فقط)</strong>
+            <div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء ملف الجريمة)"}</div>
+          </div>
+          <div class="judge-box">
+            <strong>القاتل / القاتلة (واحد فقط)</strong>
+            <div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء ملف الجريمة)"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewSetup").classList.toggle("hidden", tab !== "setup");
+      document.getElementById("viewPlayer").classList.toggle("hidden", tab !== "player");
+      document.getElementById("viewJudge").classList.toggle("hidden", tab !== "judge");
+
+      document.getElementById("tabSetup").classList.toggle("active", tab === "setup");
+      document.getElementById("tabPlayer").classList.toggle("active", tab === "player");
+      document.getElementById("tabJudge").classList.toggle("active", tab === "judge");
+
+      if (tab === "player") {
+        renderPlayerSelect();
+        renderPlayerCard();
+      } else if (tab === "judge") {
+        renderJudge();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initFromQuery() {
+      document.getElementById("baseUrlInput").value = state.baseUrl;
+      document.getElementById("roomInput").value = state.room;
+      document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
+      renderQRs();
+      renderSetup();
+      renderPlayerSelect();
+      renderPlayerCard();
+      renderJudge();
+
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get("mode");
+      const room = params.get("room");
+      if (room) {
+        state.room = room;
+        document.getElementById("roomInput").value = room;
+        saveState();
+      }
+      if (mode === "player") {
+        switchTab("player");
+      } else if (mode === "judge") {
+        switchTab("judge");
+      }
+    }
+
+    initFromQuery();
   </script>
 </body>
 </html>
