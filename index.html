@@ -26,8 +26,8 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        linear-gradient(rgba(9, 19, 38, 0.86), rgba(9, 19, 38, 0.94)),
-        url("10.png?v=12") center/cover fixed no-repeat;
+        linear-gradient(rgba(9, 19, 38, 0.84), rgba(9, 19, 38, 0.93)),
+        url("Investigator%20and%20Suspects%20Card%20Game%20(1).png") center/cover fixed no-repeat;
       background-color: var(--bg-dark);
       padding: 20px 14px 48px;
     }
@@ -430,6 +430,7 @@
       "مفتاح سيارة قديم عليه أثر خدش"
     ];
 
+    // صور الكروت فقط (بدون صورة الخلفية Investigator and Suspects Card Game (1).png)
     const IMG_DETECTIVE_FEMALE = "8.png";
     const IMG_DETECTIVE_MALE = "9.png";
     const IMG_CITIZEN_FEMALE_POOL = ["11.png", "10.png", "14.png"];
@@ -437,7 +438,7 @@
     const IMG_KILLER_MALE = "15.png";
     const IMG_KILLER_FEMALE = "16.png";
 
-    const STORAGE_KEY = "habal_aljazb_state_v12";
+    const STORAGE_KEY = "habal_aljazb_state_v13";
 
     let state = loadState();
     let revealPlayerCard = true;
@@ -788,14 +789,10 @@
         wantsFemaleDetective ? p.gender === "female" : p.gender === "male"
       );
 
-      // محقق أو محققة واحد فقط
       const detectivePlayer = candidates.length > 0 ? pickRandom(candidates) : pickRandom(state.players);
-
-      // قاتل أو قاتلة واحد فقط من بقية اللاعبين
       const remainingForKiller = state.players.filter((p) => p.id !== detectivePlayer.id);
       const killerPlayer = pickRandom(remainingForKiller);
 
-      // تخصيص صورة واضحة ومختلفة لكل مواطنة/مواطن حسب جنسه الفعلي
       const citizenMap = {};
       let femaleIdx = 0;
       state.players.forEach((p) => {
