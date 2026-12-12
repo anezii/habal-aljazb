@@ -178,6 +178,14 @@
       margin-bottom: 16px;
     }
 
+    .judge-code-strip {
+      background: #0b162b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
     .auth-box {
       max-width: 480px;
       margin: 14px auto;
@@ -602,35 +610,16 @@
       </div>
     </section>
 
-    <section id="viewReadyStart" class="splash-screen hidden">
-      <div class="splash-box">
-        <h1 class="splash-title">القاتل بينا</h1>
-        <p id="readyUserGreeting" class="splash-sub">تم تسجيل الدخول بنجاح</p>
-
-        <div id="secondaryCodeGate" class="field-group hidden" style="text-align:right; max-width:280px; margin:0 auto 20px;">
-          <label for="secondaryAccessCodeInput" style="text-align:center;">أدخل كود الجلسة المكون من 6 أرقام (من الحكم)</label>
-          <input id="secondaryAccessCodeInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" style="margin:0 auto;" onkeydown="if(event.key==='Enter') enterGameAfterLogin();" />
-        </div>
-
-        <div class="row" style="justify-content:center; gap:12px;">
-          <button type="button" class="btn-launch" onclick="enterGameAfterLogin()">ابدأ</button>
-          <button type="button" class="btn-danger" onclick="logoutAccount()">خروج</button>
-        </div>
-
-        <div id="readyStartMsg" class="status-bar status-err hidden" style="margin-top:16px;"></div>
-      </div>
-    </section>
-
     <div id="gameAppWrapper" class="hidden">
       <header class="hero">
         <div class="hero-top">
           <div>
             <h1>القاتل بينا</h1>
-            <p class="subtitle">إدارة الروم والرقم السري وكود الجلسة • الحد الأدنى للاعبين 5 فأكثر</p>
+            <p class="subtitle">إدارة الغرفة واللاعبين ولوحة الحكم • الحد الأدنى للاعبين 5 فأكثر</p>
           </div>
           <div id="appHeaderControls" class="nav-tabs">
             <span id="currentUserBadge" class="user-badge"></span>
-            <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">بداية اللعبة واللاعبين</button>
+            <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">الغرفة واللاعبين</button>
             <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">دخول لاعب</button>
             <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم 🔒</button>
             <button id="tabOwner" class="btn-panel hidden" onclick="switchTab('owner')">صلاحيات المالك 🛡️</button>
@@ -645,7 +634,7 @@
       </div>
 
       <div id="judgeQrNoticeBanner" class="card hidden" style="border-color: rgba(239, 68, 68, 0.65);">
-        <h2 style="color:#fca5a5;">دخول باركود الحكم مرفوض</h2>
+        <h2 style="color:#fca5a5;">دخول الحكم مرفوض</h2>
         <p id="judgeQrNoticeText" class="subtitle"></p>
       </div>
 
@@ -666,7 +655,7 @@
           </button>
         </div>
 
-        <h2>2. إعداد الجلسة والباركود</h2>
+        <h2>2. إعداد الغرفة والباركود</h2>
         <div class="row">
           <input id="baseUrlInput" class="input-url" type="text" value="https://anezii.github.io/habal-aljazb" placeholder="https://anezii.github.io/habal-aljazb" />
           <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" title="رمز الغرفة" />
@@ -686,8 +675,8 @@
           </div>
 
           <div class="qr-box">
-            <h3>باركود الحكم (أول داخل فقط) 🔒</h3>
-            <p>أول واحد يدش باركود الحكم يشتغل معاه — وأي أحد يدش بعده يُمنع لأنه في واحد دشه</p>
+            <h3>باركود الحكم (حكم واحد فقط) 🔒</h3>
+            <p>أول حكم يدخل ويحط الكود يشتغل معاه — وأي شخص ثاني يحاول يدخل كحكم يُمنع</p>
             <div class="qr-canvas-wrap">
               <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
             </div>
@@ -698,7 +687,7 @@
 
         <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
 
-        <h2>3. إضافة اللاعبين (الحد الأدنى 5 لاعبين فأكثر)</h2>
+        <h2>3. إضافة اللاعبين وكود الحكم (الحد الأدنى 5 لاعبين فأكثر)</h2>
         <div class="row">
           <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
           <select id="playerGenderInput">
@@ -706,6 +695,21 @@
             <option value="female">بنت</option>
           </select>
           <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
+          <button type="button" class="btn-panel" onclick="openJudgeCodeSection()">كود الحكم 🔒</button>
+        </div>
+
+        <div id="judgeCodeBesidePlayers" class="judge-code-strip">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <strong style="color:var(--gold);">كود الحكم (يدخل الحكم ويضع/يولد الكود — حكم واحد فقط)</strong>
+            <span id="setupJudgeSeatBadge" class="user-badge"></span>
+          </div>
+          <div class="row">
+            <input id="setupJudgePinInput" class="input-pin" type="password" placeholder="رقم الحكم" onkeydown="if(event.key==='Enter') handleSetupJudgeCodeAction();" />
+            <input id="setupSessionCodeInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="كود 6 أرقام" />
+            <button type="button" class="btn-gold" onclick="handleSetupJudgeCodeAction()">دخول الحكم وحفظ الكود</button>
+            <button type="button" class="btn-panel" onclick="regenerateSixDigitCode()">توليد كود عشوائي</button>
+          </div>
+          <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
         </div>
 
         <div class="roulette-box">
@@ -727,11 +731,11 @@
       </section>
 
       <section id="viewJudge" class="card hidden">
-        <h2>لوحة الحكم وروم الرقم السري 🔒 (للحكم فقط)</h2>
+        <h2>لوحة الحكم وكود الجلسة 🔒 (حكم واحد فقط)</h2>
 
         <div id="judgeLockScreen" class="lock-box">
           <h3 id="judgeLockTitle">هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
-          <p id="judgeLockDesc">أدخل الرقم السري الخاص بالروم لفتح لوحة الحكم وضبط كود الجلسة.</p>
+          <p id="judgeLockDesc">الحكم يدخل ويحط الرقم السري وكود الجلسة — ولا يسمح بدخول أكثر من حكم.</p>
           <div id="judgePinControls" class="row" style="justify-content:center;">
             <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="الرقم السري" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
             <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
@@ -740,25 +744,24 @@
         </div>
 
         <div id="judgeUnlockedContent" class="hidden">
-          <!-- روم الرقم السري وكود الجلسة المخصص للحكم فقط -->
           <div class="room-vault-card">
-            <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.1rem;">روم الرقم السري وكود الجلسة (للحكم فقط)</h3>
-            <p class="subtitle" style="margin:0 0 14px;">لا يستطيع أي شخص غير الحكم دخول هذا الروم أو تعديل الرقم السري أو تعيين كود الجلسة.</p>
+            <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.1rem;">إدارة الرقم السري وكود الجلسة (للحكم فقط)</h3>
+            <p class="subtitle" style="margin:0 0 14px;">الحكم فقط يضع الرقم السري وكود الجلسة المكون من 6 أرقام.</p>
 
             <div class="judge-form-grid" style="margin-top:0; margin-bottom:10px;">
               <div class="field-group" style="margin-bottom:0;">
-                <label for="judgeSecretPinInput">الرقم السري للروم (خاص بالحكم فقط)</label>
+                <label for="judgeSecretPinInput">الرقم السري للحكم</label>
                 <input id="judgeSecretPinInput" class="input-pin" type="password" maxlength="12" placeholder="مثال: 5050" />
               </div>
 
               <div class="field-group" style="margin-bottom:0;">
-                <label for="judgeCustomCodeInput">كود الجلسة (6 أرقام — قابل للتعديل أو التوليد العشوائي)</label>
+                <label for="judgeCustomCodeInput">كود الجلسة (6 أرقام — يكتبه الحكم أو يولده)</label>
                 <input id="judgeCustomCodeInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" />
               </div>
             </div>
 
             <div class="row" style="margin-bottom:12px;">
-              <button type="button" class="btn-gold" onclick="saveJudgeRoomSettings()">حفظ الرقم السري وكود الجلسة</button>
+              <button type="button" class="btn-gold" onclick="saveJudgeRoomSettings()">حفظ الرقم السري والكود</button>
               <button type="button" class="btn-panel" onclick="regenerateSixDigitCode()">توليد كود 6 أرقام عشوائي</button>
               <button type="button" class="btn-panel" onclick="copyJudgeCode()">نسخ كود الجلسة</button>
             </div>
@@ -817,13 +820,13 @@
         <div class="row" style="margin-bottom:14px;">
           <button id="toggleGameActiveBtn" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
           <button type="button" class="btn-panel" onclick="regenerateSixDigitCode()">توليد كود 6 أرقام جديد</button>
-          <button class="btn-panel" onclick="releaseJudgeSeat()">إتاحة باركود الحكم لحكم جديد</button>
+          <button class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
           <button class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
         </div>
 
         <div class="judge-form-grid">
           <div class="field-group">
-            <label for="judgePinOwnerInput">تغيير الرقم السري للروم</label>
+            <label for="judgePinOwnerInput">تغيير الرقم السري للحكم</label>
             <input id="judgePinOwnerInput" class="input-pin" type="password" maxlength="12" onchange="saveOwnerSecuritySettings()" />
           </div>
           <div class="field-group">
@@ -896,7 +899,7 @@
     const MALE_KILLER_IMG = KILLER_CARD_IMAGE;
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v38";
+    const STATE_KEY = "al_qatel_bena_state_v39";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -925,13 +928,6 @@
 
     function canManageJudgeRoom() {
       return Boolean(currentUserEmail) && (isCurrentUserOwner() || isJudgeUnlocked);
-    }
-
-    function hasSecondaryCodeVerifiedForSession() {
-      if (!currentUserEmail) return false;
-      if (isCurrentUserOwner()) return true;
-      const verifiedCode = sessionStorage.getItem("al_qatel_bena_verified_code_" + currentUserEmail);
-      return Boolean(verifiedCode) && verifiedCode === String(state.sessionAccessCode);
     }
 
     function setScreenStage(stage) {
@@ -1106,37 +1102,13 @@
         sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
       }
 
-      setScreenStage("ready");
-      updateScreenVisibility();
+      setScreenStage("game");
       syncFormInputs();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
       renderJudge();
-    }
-
-    function enterGameAfterLogin() {
-      const msgEl = document.getElementById("readyStartMsg");
-      msgEl.classList.add("hidden");
-
-      if (!currentUserEmail) {
-        setScreenStage("auth");
-        return;
-      }
-
-      if (!isCurrentUserOwner()) {
-        const inputCode = document.getElementById("secondaryAccessCodeInput").value.trim();
-        if (inputCode !== String(state.sessionAccessCode)) {
-          msgEl.className = "status-bar status-err";
-          msgEl.textContent = "لا يمكنك اللعب: أدخل كود الجلسة الصحيح المكون من 6 أرقام من الحكم.";
-          msgEl.classList.remove("hidden");
-          return;
-        }
-        sessionStorage.setItem("al_qatel_bena_verified_code_" + currentUserEmail, inputCode);
-      }
-
-      setScreenStage("game");
 
       const pendingMode = sessionStorage.getItem(PENDING_QR_MODE_KEY);
       if (pendingMode) {
@@ -1152,7 +1124,6 @@
       sessionStorage.removeItem(CURRENT_USER_KEY);
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
       document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
-      document.getElementById("secondaryAccessCodeInput").value = "";
       switchTab("setup");
       setScreenStage("splash");
     }
@@ -1165,25 +1136,18 @@
         sessionStorage.setItem(SCREEN_STAGE_KEY, "splash");
       }
 
-      if (hasUser && !hasSecondaryCodeVerifiedForSession() && screenStage === "game") {
-        screenStage = "ready";
-        sessionStorage.setItem(SCREEN_STAGE_KEY, "ready");
+      if (hasUser && screenStage === "ready") {
+        screenStage = "game";
+        sessionStorage.setItem(SCREEN_STAGE_KEY, "game");
       }
 
       document.getElementById("viewSplash").classList.toggle("hidden", screenStage !== "splash");
       document.getElementById("viewAuth").classList.toggle("hidden", screenStage !== "auth");
-      document.getElementById("viewReadyStart").classList.toggle("hidden", screenStage !== "ready");
       document.getElementById("gameAppWrapper").classList.toggle("hidden", screenStage !== "game");
 
       if (hasUser) {
         const nameLabel = getUserDisplayName(currentUserEmail);
         const ownerFlag = isCurrentUserOwner();
-
-        document.getElementById("readyUserGreeting").textContent = ownerFlag
-          ? `مرحباً بك في الحساب الأساسي (${nameLabel}) — اضغط ابدأ للدخول`
-          : `أهلاً ${nameLabel} — أدخل كود الجلسة (6 أرقام) من الحكم ثم اضغط ابدأ`;
-
-        document.getElementById("secondaryCodeGate").classList.toggle("hidden", ownerFlag);
         document.getElementById("currentUserBadge").textContent = ownerFlag
           ? `${nameLabel} (المالك)`
           : nameLabel;
@@ -1267,6 +1231,64 @@
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
+    function openJudgeCodeSection() {
+      const box = document.getElementById("judgeCodeBesidePlayers");
+      if (box) {
+        box.classList.remove("hidden");
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const pinInp = document.getElementById("setupJudgePinInput");
+      if (pinInp && !canManageJudgeRoom()) {
+        pinInp.focus();
+      }
+    }
+
+    function handleSetupJudgeCodeAction() {
+      const msgEl = document.getElementById("setupJudgeCodeMsg");
+      const userLower = currentUserEmail ? currentUserEmail.trim().toLowerCase() : "";
+      const claimedLower = state.judgeClaimedBy ? String(state.judgeClaimedBy).trim().toLowerCase() : null;
+
+      if (!isCurrentUserOwner() && claimedLower && claimedLower !== userLower) {
+        const holderName = getUserDisplayName(state.judgeClaimedBy);
+        msgEl.className = "status-bar status-err";
+        msgEl.textContent = `ممنوع: يوجد حكم آخر دخل قبلك (${holderName}) — لا يسمح إلا بحكم واحد فقط.`;
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!canManageJudgeRoom()) {
+        const enteredPin = document.getElementById("setupJudgePinInput").value.trim();
+        const expectedPin = String(state.judgePin || "5050").trim();
+        if (enteredPin !== expectedPin && !isCurrentUserOwner()) {
+          msgEl.className = "status-bar status-err";
+          msgEl.textContent = "الرقم السري للحكم غير صحيح.";
+          msgEl.classList.remove("hidden");
+          return;
+        }
+        if (!state.judgeClaimedBy && currentUserEmail) {
+          state.judgeClaimedBy = userLower;
+        }
+        isJudgeUnlocked = true;
+        sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
+      }
+
+      const codeVal = document.getElementById("setupSessionCodeInput").value.trim();
+      if (/^\d{6}$/.test(codeVal)) {
+        state.sessionAccessCode = codeVal;
+      } else if (!/^\d{6}$/.test(String(state.sessionAccessCode || ""))) {
+        state.sessionAccessCode = generateSixDigitCode();
+      }
+
+      saveState();
+      syncFormInputs();
+      renderQRs();
+      renderJudge();
+
+      msgEl.className = "status-bar status-ok";
+      msgEl.textContent = `تم دخول الحكم وتثبيت كود الجلسة (${state.sessionAccessCode}) — المقعد محجوز لحكم واحد فقط.`;
+      msgEl.classList.remove("hidden");
+    }
+
     function saveJudgeRoomSettings() {
       if (!canManageJudgeRoom()) return;
       const msgEl = document.getElementById("judgeRoomVaultMsg");
@@ -1296,12 +1318,20 @@
       renderQRs();
 
       msgEl.className = "status-bar status-ok";
-      msgEl.textContent = `تم حفظ إعدادات الروم بنجاح — كود الجلسة الحالي: ${state.sessionAccessCode}`;
+      msgEl.textContent = `تم حفظ إعدادات الحكم بنجاح — كود الجلسة الحالي: ${state.sessionAccessCode}`;
       msgEl.classList.remove("hidden");
     }
 
     function regenerateSixDigitCode() {
-      if (!canManageJudgeRoom()) return;
+      if (!canManageJudgeRoom()) {
+        const msgEl = document.getElementById("setupJudgeCodeMsg");
+        if (msgEl) {
+          msgEl.className = "status-bar status-warn";
+          msgEl.textContent = "أدخل رقم الحكم أولاً لفتح صلاحية توليد/حفظ كود الجلسة.";
+          msgEl.classList.remove("hidden");
+        }
+        return;
+      }
       state.sessionAccessCode = generateSixDigitCode();
       saveState();
       syncFormInputs();
@@ -1310,6 +1340,12 @@
         msgEl.className = "status-bar status-ok";
         msgEl.textContent = `تم توليد كود جلسة عشوائي جديد للحكم فقط: ${state.sessionAccessCode}`;
         msgEl.classList.remove("hidden");
+      }
+      const setupMsg = document.getElementById("setupJudgeCodeMsg");
+      if (setupMsg) {
+        setupMsg.className = "status-bar status-ok";
+        setupMsg.textContent = `تم توليد كود الجلسة: ${state.sessionAccessCode}`;
+        setupMsg.classList.remove("hidden");
       }
     }
 
@@ -1322,7 +1358,7 @@
       }
       if (msgEl) {
         msgEl.className = "status-bar status-ok";
-        msgEl.textContent = `تم نسخ كود الجلسة (${code}) — أعطه لمن يريد اللعب من الحسابات الثانية.`;
+        msgEl.textContent = `تم نسخ كود الجلسة (${code}).`;
         msgEl.classList.remove("hidden");
       }
     }
@@ -1376,6 +1412,7 @@
       }
       document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
       saveState();
+      syncFormInputs();
       renderQRs();
       renderJudge();
     }
@@ -1402,6 +1439,7 @@
           sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
           document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
           saveState();
+          syncFormInputs();
           renderQRs();
           switchTab("judge");
           return;
@@ -1411,6 +1449,7 @@
           isJudgeUnlocked = true;
           sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
           document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
+          syncFormInputs();
           renderQRs();
           switchTab("judge");
           return;
@@ -1422,9 +1461,10 @@
         const holderName = getUserDisplayName(state.judgeClaimedBy);
         const banner = document.getElementById("judgeQrNoticeBanner");
         document.getElementById("judgeQrNoticeText").textContent =
-          `لا يمكنك دخول باركود الحكم لأنه يوجد حكم دخل قبلك (${holderName}).`;
+          `لا يمكنك دخول الحكم لأنه يوجد حكم دخل قبلك (${holderName}) — لا يسمح إلا بحكم واحد فقط.`;
         banner.classList.remove("hidden");
 
+        syncFormInputs();
         renderQRs();
         switchTab("setup");
       }
@@ -1436,6 +1476,7 @@
       document.getElementById("judgeSecretPinInput").value = state.judgePin || "5050";
       document.getElementById("judgeCustomCodeInput").value = state.sessionAccessCode || "";
       document.getElementById("judgeRandomCodeDisplay").textContent = state.sessionAccessCode || "------";
+      document.getElementById("setupSessionCodeInput").value = state.sessionAccessCode || "";
       document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
       document.getElementById("crimeLocationInput").value = state.location || getLocationsList()[0];
       document.getElementById("blockNumberInput").value = state.blockNumber || DEFAULT_BLOCK_NUMBERS[0];
@@ -1448,6 +1489,15 @@
       document.getElementById("ownerLocationsTextarea").value = getLocationsList().join("، ");
       document.getElementById("ownerScenesTextarea").value = getScenesList().join("، ");
       document.getElementById("ownerCluesTextarea").value = getCluesList().join("، ");
+
+      const seatBadge = document.getElementById("setupJudgeSeatBadge");
+      if (seatBadge) {
+        if (state.judgeClaimedBy) {
+          seatBadge.textContent = `الحكم الحالي: ${getUserDisplayName(state.judgeClaimedBy)} (واحد فقط)`;
+        } else {
+          seatBadge.textContent = "مقعد الحكم: متاح لأول حكم فقط";
+        }
+      }
 
       const statusBtn = document.getElementById("toggleGameActiveBtn");
       if (statusBtn) {
@@ -1485,9 +1535,10 @@
         sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
         document.getElementById("judgePinUnlockInput").value = "";
         msgEl.classList.add("hidden");
+        syncFormInputs();
         renderJudge();
       } else {
-        msgEl.textContent = "الرقم السري غير صحيح — هذا الروم مخصص للحكم فقط.";
+        msgEl.textContent = "الرقم السري غير صحيح — خاص بالحكم فقط.";
         msgEl.classList.remove("hidden");
       }
     }
@@ -1829,10 +1880,10 @@
       if (state.judgeClaimedBy) {
         const holderName = getUserDisplayName(state.judgeClaimedBy);
         judgeStatusEl.className = "status-bar status-err";
-        judgeStatusEl.textContent = `محجوز للحكم: ${holderName} — أي شخص آخر يمسح باركود الحكم يُمنع.`;
+        judgeStatusEl.textContent = `محجوز للحكم: ${holderName} — أي شخص آخر يحاول يدخل كحكم يُمنع.`;
       } else {
         judgeStatusEl.className = "status-bar status-ok";
-        judgeStatusEl.textContent = "متاح: أول شخص يدش باركود الحكم يصير الحكم ويُقفل لغيره.";
+        judgeStatusEl.textContent = "متاح: حكم واحد فقط يدخل ويحط الكود ويُمنع غيره.";
       }
     }
 
@@ -2241,7 +2292,7 @@
       const player = state.players.find((p) => p.id === sel.value);
 
       if (!player) {
-        area.innerHTML = `<p class="subtitle">أضف لاعبين من تبويب «بداية اللعبة واللاعبين» أولاً.</p>`;
+        area.innerHTML = `<p class="subtitle">أضف لاعبين من تبويب «الغرفة واللاعبين» أولاً.</p>`;
         return;
       }
 
@@ -2303,13 +2354,13 @@
         pinControls.classList.add("hidden");
         const holderName = getUserDisplayName(state.judgeClaimedBy);
         lockTitle.textContent = "مقعد الحكم محجوز لحكم آخر";
-        lockDesc.textContent = `لا يمكنك الدخول لأن (${holderName}) دخل باركود الحكم قبلك.`;
+        lockDesc.textContent = `لا يمكنك الدخول لأن (${holderName}) دخل كحكم قبلك — لا يسمح إلا بحكم واحد فقط.`;
         return;
       }
 
       pinControls.classList.remove("hidden");
       lockTitle.textContent = "هذه اللوحة مقفلة — خاصة بالحكم فقط";
-      lockDesc.textContent = "أدخل الرقم السري الخاص بالروم لفتح لوحة الحكم وضبط كود الجلسة.";
+      lockDesc.textContent = "الحكم يدخل ويحط الرقم السري وكود الجلسة — ولا يسمح بدخول أكثر من حكم.";
 
       if (!isJudgeUnlocked) {
         lockScreen.classList.remove("hidden");
@@ -2406,14 +2457,11 @@
       }
 
       if (mode === "player" || mode === "judge") {
-        sessionStorage.setItem(PENDING_QR_MODE_KEY, mode);
-        if (currentUserEmail && hasSecondaryCodeVerifiedForSession()) {
-          sessionStorage.removeItem(PENDING_QR_MODE_KEY);
+        if (currentUserEmail) {
           setScreenStage("game");
           handleQrModeEntry(mode);
-        } else if (currentUserEmail) {
-          setScreenStage("ready");
         } else {
+          sessionStorage.setItem(PENDING_QR_MODE_KEY, mode);
           setScreenStage("splash");
         }
       } else {
