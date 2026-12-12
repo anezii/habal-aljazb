@@ -170,6 +170,14 @@
       color: var(--gold);
     }
 
+    .room-vault-card {
+      background: #0b162b;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
     .auth-box {
       max-width: 480px;
       margin: 14px auto;
@@ -286,14 +294,14 @@
     }
 
     .input-room {
-      width: 120px;
+      width: 130px;
       direction: ltr;
       text-align: center;
       font-weight: 700;
     }
 
     .input-pin {
-      width: 140px;
+      width: 145px;
       direction: ltr;
       text-align: center;
       font-weight: 700;
@@ -301,7 +309,7 @@
     }
 
     .input-code6 {
-      width: 170px;
+      width: 175px;
       direction: ltr;
       text-align: center;
       font-weight: 700;
@@ -600,7 +608,7 @@
         <p id="readyUserGreeting" class="splash-sub">تم تسجيل الدخول بنجاح</p>
 
         <div id="secondaryCodeGate" class="field-group hidden" style="text-align:right; max-width:280px; margin:0 auto 20px;">
-          <label for="secondaryAccessCodeInput" style="text-align:center;">أدخل كود الدخول المكون من 6 أرقام (من الحكم)</label>
+          <label for="secondaryAccessCodeInput" style="text-align:center;">أدخل كود الجلسة المكون من 6 أرقام (من الحكم)</label>
           <input id="secondaryAccessCodeInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" style="margin:0 auto;" onkeydown="if(event.key==='Enter') enterGameAfterLogin();" />
         </div>
 
@@ -618,7 +626,7 @@
         <div class="hero-top">
           <div>
             <h1>القاتل بينا</h1>
-            <p class="subtitle">إدارة الجلسة والأدوار • الكود العشوائي من 6 أرقام ظاهر للحكم فقط</p>
+            <p class="subtitle">إدارة الروم والرقم السري وكود الجلسة • الحد الأدنى للاعبين 5 فأكثر</p>
           </div>
           <div id="appHeaderControls" class="nav-tabs">
             <span id="currentUserBadge" class="user-badge"></span>
@@ -690,7 +698,7 @@
 
         <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
 
-        <h2>3. إضافة اللاعبين</h2>
+        <h2>3. إضافة اللاعبين (الحد الأدنى 5 لاعبين فأكثر)</h2>
         <div class="row">
           <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
           <select id="playerGenderInput">
@@ -701,7 +709,7 @@
         </div>
 
         <div class="roulette-box">
-          <div id="rouletteDisplay" class="roulette-label">بانتظار الحكم لتشغيل الروليت وبدء الجولة</div>
+          <div id="rouletteDisplay" class="roulette-label">بانتظار الحكم لتشغيل الروليت وبدء الجولة (5 لاعبين فأكثر)</div>
         </div>
 
         <div id="setupStatus" class="status-bar"></div>
@@ -719,28 +727,48 @@
       </section>
 
       <section id="viewJudge" class="card hidden">
-        <h2>لوحة الحكم 🔒 (كود الـ 6 أرقام يظهر للحكم فقط)</h2>
+        <h2>لوحة الحكم وروم الرقم السري 🔒 (للحكم فقط)</h2>
 
         <div id="judgeLockScreen" class="lock-box">
           <h3 id="judgeLockTitle">هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
-          <p id="judgeLockDesc">أدخل الرقم السري للحكم لتشغيل الروليت وبدء الجولة ومعرفة الكود العشوائي.</p>
+          <p id="judgeLockDesc">أدخل الرقم السري الخاص بالروم لفتح لوحة الحكم وضبط كود الجلسة.</p>
           <div id="judgePinControls" class="row" style="justify-content:center;">
-            <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="رقم الحكم" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
+            <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="الرقم السري" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
             <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
           </div>
           <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
         </div>
 
         <div id="judgeUnlockedContent" class="hidden">
-          <div class="card" style="background:#0b162b; margin-bottom:14px;">
-            <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.05rem;">كود الجلسة العشوائي (6 أرقام — خاص بالحكم فقط)</h3>
-            <p class="subtitle" style="margin:0 0 12px;">يظهر هذا الكود للحكم فقط ليعطيه لمن يريد اللعب من الحسابات الأخرى، ويمكن توليد كود جديد في أي وقت.</p>
-            <div class="row">
-              <div id="judgeRandomCodeDisplay" class="code-display-pill">------</div>
-              <button type="button" class="btn-gold" onclick="regenerateSixDigitCode()">توليد كود 6 أرقام جديد</button>
-              <button type="button" class="btn-panel" onclick="copyJudgeCode()">نسخ الكود</button>
+          <!-- روم الرقم السري وكود الجلسة المخصص للحكم فقط -->
+          <div class="room-vault-card">
+            <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.1rem;">روم الرقم السري وكود الجلسة (للحكم فقط)</h3>
+            <p class="subtitle" style="margin:0 0 14px;">لا يستطيع أي شخص غير الحكم دخول هذا الروم أو تعديل الرقم السري أو تعيين كود الجلسة.</p>
+
+            <div class="judge-form-grid" style="margin-top:0; margin-bottom:10px;">
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="judgeSecretPinInput">الرقم السري للروم (خاص بالحكم فقط)</label>
+                <input id="judgeSecretPinInput" class="input-pin" type="password" maxlength="12" placeholder="مثال: 5050" />
+              </div>
+
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="judgeCustomCodeInput">كود الجلسة (6 أرقام — قابل للتعديل أو التوليد العشوائي)</label>
+                <input id="judgeCustomCodeInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" />
+              </div>
             </div>
-            <div id="judgeCodeCopyMsg" class="status-bar status-ok hidden"></div>
+
+            <div class="row" style="margin-bottom:12px;">
+              <button type="button" class="btn-gold" onclick="saveJudgeRoomSettings()">حفظ الرقم السري وكود الجلسة</button>
+              <button type="button" class="btn-panel" onclick="regenerateSixDigitCode()">توليد كود 6 أرقام عشوائي</button>
+              <button type="button" class="btn-panel" onclick="copyJudgeCode()">نسخ كود الجلسة</button>
+            </div>
+
+            <div class="row">
+              <span class="user-badge">كود الجلسة الحالي للحكم فقط:</span>
+              <div id="judgeRandomCodeDisplay" class="code-display-pill">------</div>
+            </div>
+
+            <div id="judgeRoomVaultMsg" class="status-bar status-ok hidden"></div>
           </div>
 
           <div class="row">
@@ -795,12 +823,12 @@
 
         <div class="judge-form-grid">
           <div class="field-group">
-            <label for="judgePinOwnerInput">تغيير رقم الحكم السري</label>
+            <label for="judgePinOwnerInput">تغيير الرقم السري للروم</label>
             <input id="judgePinOwnerInput" class="input-pin" type="password" maxlength="12" onchange="saveOwnerSecuritySettings()" />
           </div>
           <div class="field-group">
-            <label for="minPlayersOwnerInput">الحد الأدنى لعدد اللاعبين</label>
-            <input id="minPlayersOwnerInput" type="number" min="2" max="20" onchange="saveOwnerSecuritySettings()" />
+            <label for="minPlayersOwnerInput">الحد الأدنى لعدد اللاعبين (5 فأكثر)</label>
+            <input id="minPlayersOwnerInput" type="number" min="5" max="20" onchange="saveOwnerSecuritySettings()" />
           </div>
         </div>
 
@@ -820,7 +848,7 @@
         </div>
 
         <div id="ownerStatusMsg" class="status-bar status-ok">
-          الحساب المالك: <strong id="ownerEmailDisplay"></strong> — يملك الوصول الكامل لكل شيء، بينما الحسابات الأخرى تحتاج كود الـ 6 أرقام الذي يظهر للحكم فقط.
+          الحساب المالك: <strong id="ownerEmailDisplay"></strong> — يملك الوصول الكامل لكل شيء، والحد الأدنى للاعبين مضبوط على 5 فأكثر.
         </div>
       </section>
     </div>
@@ -828,6 +856,7 @@
 
   <script>
     const OWNER_EMAIL = "anezii123@gmail.com";
+    const MIN_PLAYERS_FLOOR = 5;
 
     const DEFAULT_LOCATIONS = [
       "القرين", "المباركية", "الفحيحيل", "الأفنيوز", "أبراج الكويت",
@@ -867,7 +896,7 @@
     const MALE_KILLER_IMG = KILLER_CARD_IMAGE;
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v37";
+    const STATE_KEY = "al_qatel_bena_state_v38";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -892,6 +921,10 @@
     function isCurrentUserOwner() {
       return Boolean(currentUserEmail) &&
         currentUserEmail.trim().toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
+    }
+
+    function canManageJudgeRoom() {
+      return Boolean(currentUserEmail) && (isCurrentUserOwner() || isJudgeUnlocked);
     }
 
     function hasSecondaryCodeVerifiedForSession() {
@@ -1096,7 +1129,7 @@
         const inputCode = document.getElementById("secondaryAccessCodeInput").value.trim();
         if (inputCode !== String(state.sessionAccessCode)) {
           msgEl.className = "status-bar status-err";
-          msgEl.textContent = "لا يمكنك اللعب: أدخل كود الدخول الصحيح المكون من 6 أرقام من الحكم.";
+          msgEl.textContent = "لا يمكنك اللعب: أدخل كود الجلسة الصحيح المكون من 6 أرقام من الحكم.";
           msgEl.classList.remove("hidden");
           return;
         }
@@ -1148,7 +1181,7 @@
 
         document.getElementById("readyUserGreeting").textContent = ownerFlag
           ? `مرحباً بك في الحساب الأساسي (${nameLabel}) — اضغط ابدأ للدخول`
-          : `أهلاً ${nameLabel} — أدخل كود الـ 6 أرقام من الحكم ثم اضغط ابدأ`;
+          : `أهلاً ${nameLabel} — أدخل كود الجلسة (6 أرقام) من الحكم ثم اضغط ابدأ`;
 
         document.getElementById("secondaryCodeGate").classList.toggle("hidden", ownerFlag);
         document.getElementById("currentUserBadge").textContent = ownerFlag
@@ -1161,7 +1194,8 @@
 
     function getMinPlayers() {
       const n = Number(state.minPlayers);
-      return Number.isFinite(n) && n >= 2 ? Math.min(20, Math.floor(n)) : 3;
+      if (!Number.isFinite(n)) return MIN_PLAYERS_FLOOR;
+      return Math.max(MIN_PLAYERS_FLOOR, Math.min(20, Math.floor(n)));
     }
 
     function getLocationsList() {
@@ -1190,7 +1224,7 @@
         sessionAccessCode: generateSixDigitCode(),
         judgeClaimedBy: null,
         gameEnabled: true,
-        minPlayers: 3,
+        minPlayers: MIN_PLAYERS_FLOOR,
         customLocations: DEFAULT_LOCATIONS.slice(),
         customScenes: DEFAULT_SCENES.slice(),
         customClues: DEFAULT_CLUES.slice(),
@@ -1219,6 +1253,10 @@
         if (!/^\d{6}$/.test(String(parsed.sessionAccessCode || ""))) {
           parsed.sessionAccessCode = generateSixDigitCode();
         }
+        const n = Number(parsed.minPlayers);
+        parsed.minPlayers = Number.isFinite(n)
+          ? Math.max(MIN_PLAYERS_FLOOR, Math.min(20, Math.floor(n)))
+          : MIN_PLAYERS_FLOOR;
         return parsed;
       } catch {
         return defaultState();
@@ -1229,28 +1267,63 @@
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
+    function saveJudgeRoomSettings() {
+      if (!canManageJudgeRoom()) return;
+      const msgEl = document.getElementById("judgeRoomVaultMsg");
+      const newPin = document.getElementById("judgeSecretPinInput").value.trim();
+      const newCode = document.getElementById("judgeCustomCodeInput").value.trim();
+
+      if (newPin && newPin.length < 3) {
+        msgEl.className = "status-bar status-err";
+        msgEl.textContent = "الرقم السري يجب أن يكون 3 خانات أو أكثر.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(newCode)) {
+        msgEl.className = "status-bar status-err";
+        msgEl.textContent = "كود الجلسة يجب أن يتكون من 6 أرقام بالضبط (0-9).";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (newPin) {
+        state.judgePin = newPin;
+      }
+      state.sessionAccessCode = newCode;
+      saveState();
+      syncFormInputs();
+      renderQRs();
+
+      msgEl.className = "status-bar status-ok";
+      msgEl.textContent = `تم حفظ إعدادات الروم بنجاح — كود الجلسة الحالي: ${state.sessionAccessCode}`;
+      msgEl.classList.remove("hidden");
+    }
+
     function regenerateSixDigitCode() {
+      if (!canManageJudgeRoom()) return;
       state.sessionAccessCode = generateSixDigitCode();
       saveState();
       syncFormInputs();
-      const copyMsg = document.getElementById("judgeCodeCopyMsg");
-      if (copyMsg) {
-        copyMsg.className = "status-bar status-ok";
-        copyMsg.textContent = `تم توليد كود جديد من 6 أرقام للحكم فقط: ${state.sessionAccessCode}`;
-        copyMsg.classList.remove("hidden");
+      const msgEl = document.getElementById("judgeRoomVaultMsg");
+      if (msgEl) {
+        msgEl.className = "status-bar status-ok";
+        msgEl.textContent = `تم توليد كود جلسة عشوائي جديد للحكم فقط: ${state.sessionAccessCode}`;
+        msgEl.classList.remove("hidden");
       }
     }
 
     function copyJudgeCode() {
+      if (!canManageJudgeRoom()) return;
       const code = String(state.sessionAccessCode || "");
-      const copyMsg = document.getElementById("judgeCodeCopyMsg");
+      const msgEl = document.getElementById("judgeRoomVaultMsg");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).catch(() => {});
       }
-      if (copyMsg) {
-        copyMsg.className = "status-bar status-ok";
-        copyMsg.textContent = `تم نسخ الكود (${code}) — أعطه لمن يريد اللعب من الحسابات الثانية.`;
-        copyMsg.classList.remove("hidden");
+      if (msgEl) {
+        msgEl.className = "status-bar status-ok";
+        msgEl.textContent = `تم نسخ كود الجلسة (${code}) — أعطه لمن يريد اللعب من الحسابات الثانية.`;
+        msgEl.classList.remove("hidden");
       }
     }
 
@@ -1292,6 +1365,7 @@
     }
 
     function releaseJudgeSeat() {
+      if (!canManageJudgeRoom()) return;
       state.judgeClaimedBy = null;
       isJudgeUnlocked = isCurrentUserOwner();
       revealJudgeSecret = false;
@@ -1359,6 +1433,8 @@
     function syncFormInputs() {
       document.getElementById("baseUrlInput").value = state.baseUrl;
       document.getElementById("roomInput").value = state.room;
+      document.getElementById("judgeSecretPinInput").value = state.judgePin || "5050";
+      document.getElementById("judgeCustomCodeInput").value = state.sessionAccessCode || "";
       document.getElementById("judgeRandomCodeDisplay").textContent = state.sessionAccessCode || "------";
       document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
       document.getElementById("crimeLocationInput").value = state.location || getLocationsList()[0];
@@ -1411,7 +1487,7 @@
         msgEl.classList.add("hidden");
         renderJudge();
       } else {
-        msgEl.textContent = "رقم الحكم السري غير صحيح — هذه الصفحة مخصصة للحكم فقط.";
+        msgEl.textContent = "الرقم السري غير صحيح — هذا الروم مخصص للحكم فقط.";
         msgEl.classList.remove("hidden");
       }
     }
@@ -1429,11 +1505,12 @@
       const newMin = Number(document.getElementById("minPlayersOwnerInput").value);
 
       if (newJudgePin) state.judgePin = newJudgePin;
-      if (Number.isFinite(newMin) && newMin >= 2 && newMin <= 20) {
-        state.minPlayers = Math.floor(newMin);
+      if (Number.isFinite(newMin)) {
+        state.minPlayers = Math.max(MIN_PLAYERS_FLOOR, Math.min(20, Math.floor(newMin)));
       }
 
       saveState();
+      syncFormInputs();
       renderQRs();
       renderSetup();
     }
@@ -1468,7 +1545,7 @@
       state.customLocations = DEFAULT_LOCATIONS.slice();
       state.customScenes = DEFAULT_SCENES.slice();
       state.customClues = DEFAULT_CLUES.slice();
-      state.minPlayers = 3;
+      state.minPlayers = MIN_PLAYERS_FLOOR;
       state.gameEnabled = true;
       saveState();
       syncFormInputs();
@@ -1813,13 +1890,13 @@
     }
 
     function updateJudgeRoundMode() {
-      if (!isJudgeUnlocked && !isCurrentUserOwner()) return;
+      if (!canManageJudgeRoom()) return;
       state.judgePreference = document.getElementById("judgeRoundModeInput").value;
       saveState();
     }
 
     function updateCrimeInputs() {
-      if (!isJudgeUnlocked && !isCurrentUserOwner()) return;
+      if (!canManageJudgeRoom()) return;
       state.location = document.getElementById("crimeLocationInput").value.trim() || getLocationsList()[0];
       state.blockNumber = document.getElementById("blockNumberInput").value.trim() || DEFAULT_BLOCK_NUMBERS[0];
       state.pieceSpot = document.getElementById("pieceSpotInput").value.trim() || getScenesList()[0];
@@ -1840,7 +1917,7 @@
     }
 
     function randomizeCrimeDetails() {
-      if (!isJudgeUnlocked && !isCurrentUserOwner()) return;
+      if (!canManageJudgeRoom()) return;
       generateFreshRandomCrime();
       syncFormInputs();
       saveState();
@@ -1869,7 +1946,7 @@
 
     function spinRouletteAndStart() {
       const judgeMsg = document.getElementById("judgeStatusMsg");
-      if (!isJudgeUnlocked && !isCurrentUserOwner()) {
+      if (!canManageJudgeRoom()) {
         switchTab("judge");
         const lockMsg = document.getElementById("judgeLockMsg");
         lockMsg.textContent = "الحكم فقط هو من يضغط الروليت ويبدا الجولة.";
@@ -1890,7 +1967,7 @@
 
       if (eligible.length < minP) {
         judgeMsg.className = "status-bar status-warn";
-        judgeMsg.textContent = `عدد اللاعبين الحالي ${eligible.length}. أضف ${minP} لاعبين على الأقل قبل أن يبدأ الحكم الجولة.`;
+        judgeMsg.textContent = `عدد اللاعبين الحالي ${eligible.length}. يجب إضافة ${minP} لاعبين على الأقل قبل بدء الجولة.`;
         judgeMsg.classList.remove("hidden");
         return;
       }
@@ -1917,7 +1994,8 @@
     }
 
     function finalizeRoundDistribution(eligible) {
-      if (!isJudgeUnlocked && !isCurrentUserOwner()) return;
+      if (!canManageJudgeRoom()) return;
+      if (eligible.length < getMinPlayers()) return;
       if (state.gameEnabled === false && !isCurrentUserOwner()) return;
 
       const pref = state.judgePreference || "auto";
@@ -2079,10 +2157,10 @@
 
       if (state.players.length < minP) {
         statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${minP} كحد أدنى — وبعدها الحكم يشغل الروليت ويبدا الجولة.`;
+        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${minP} كحد أدنى — يجب إكمال ${minP} لاعبين فأكثر ثم يشغل الحكم الروليت.`;
       } else {
         statusEl.className = "status-bar status-ok";
-        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين) — الحكم فقط يضغط الروليت ويبدا الجولة من لوحة الحكم.`;
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين، والحد الأدنى ${minP}) — الحكم فقط يضغط الروليت ويبدا الجولة من لوحة الحكم.`;
       }
 
       listEl.innerHTML = "";
@@ -2195,7 +2273,7 @@
     }
 
     function toggleJudgeSecret() {
-      if (!isJudgeUnlocked && !isCurrentUserOwner()) return;
+      if (!canManageJudgeRoom()) return;
       revealJudgeSecret = !revealJudgeSecret;
       renderJudge();
     }
@@ -2231,7 +2309,7 @@
 
       pinControls.classList.remove("hidden");
       lockTitle.textContent = "هذه اللوحة مقفلة — خاصة بالحكم فقط";
-      lockDesc.textContent = "أدخل الرقم السري للحكم لتشغيل الروليت وبدء الجولة ومعرفة الكود العشوائي.";
+      lockDesc.textContent = "أدخل الرقم السري الخاص بالروم لفتح لوحة الحكم وضبط كود الجلسة.";
 
       if (!isJudgeUnlocked) {
         lockScreen.classList.remove("hidden");
@@ -2248,7 +2326,7 @@
       const killer = state.players.find((p) => p.id === state.killerId);
 
       if (!state.roundActive || !detective || !killer) {
-        area.innerHTML = `<p class="subtitle">اضغط «تشغيل الروليت وبدء الجولة» لبدء الجولة وتوزيع الأدوار وعرض ملف الجريمة هنا.</p>`;
+        area.innerHTML = `<p class="subtitle">تأكد من وجود ${getMinPlayers()} لاعبين فأكثر ثم اضغط «تشغيل الروليت وبدء الجولة».</p>`;
         return;
       }
 
