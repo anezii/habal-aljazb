@@ -426,7 +426,7 @@
       <div class="hero-top">
         <div>
           <h1>القاتل بينا</h1>
-          <p class="subtitle">بداية اللعبة: رجال • بنات • الجميع — لوحة الحكم محمية برقم سري خاص بالحكم</p>
+          <p class="subtitle">بداية اللعبة: رجال • بنات • الجميع — الحكم فقط يضغط الروليت ويبدا الجولة</p>
         </div>
         <div class="nav-tabs">
           <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">بداية اللعبة واللاعبين</button>
@@ -462,7 +462,7 @@
         <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
         <button class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
       </div>
-      <p class="subtitle" style="margin-top:8px;">الرقم السري الافتراضي للوحة الحكم هو <strong>5050</strong> (تقدر تغيّره من الخانة فوق ويُدمج تلقائياً في باركود الحكم فقط).</p>
+      <p class="subtitle" style="margin-top:8px;">الرقم السري الافتراضي للوحة الحكم هو <strong>5050</strong> — تشغيل الروليت وبدء الجولة يتم حصراً من لوحة الحكم.</p>
 
       <div class="qr-grid">
         <div class="qr-box">
@@ -475,7 +475,7 @@
 
         <div class="qr-box">
           <h3>باركود الحكم (خاص) 🔒</h3>
-          <p>يفتح لوحة الحكم مباشرة للحكم فقط</p>
+          <p>يفتح لوحة الحكم لتشغيل الروليت وبدء الجولة</p>
           <div class="qr-canvas-wrap">
             <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
           </div>
@@ -484,7 +484,7 @@
 
       <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
 
-      <h2>3. إضافة اللاعبين وتشغيل الروليت</h2>
+      <h2>3. إضافة اللاعبين</h2>
       <div class="row">
         <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
         <select id="playerGenderInput">
@@ -492,11 +492,10 @@
           <option value="female">بنت</option>
         </select>
         <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
-        <button class="btn-panel" onclick="spinRouletteAndStart()">تشغيل الروليت وتوزيع الأدوار</button>
       </div>
 
       <div class="roulette-box">
-        <div id="rouletteDisplay" class="roulette-label">جاهز لتشغيل الروليت العشوائي</div>
+        <div id="rouletteDisplay" class="roulette-label">بانتظار الحكم لتشغيل الروليت وبدء الجولة</div>
       </div>
 
       <div id="setupStatus" class="status-bar"></div>
@@ -514,11 +513,11 @@
     </section>
 
     <section id="viewJudge" class="card hidden">
-      <h2>لوحة الحكم 🔒 (للحكم فقط)</h2>
+      <h2>لوحة الحكم 🔒 (الحكم فقط يضغط الروليت ويبدا الجولة)</h2>
 
       <div id="judgeLockScreen" class="judge-lock-box">
         <h3>هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
-        <p>أدخل الرقم السري للحكم لفتح ملف الجريمة ومعرفة القاتل والمحقق.</p>
+        <p>أدخل الرقم السري للحكم لتشغيل الروليت وبدء الجولة ومعرفة القاتل والمحقق.</p>
         <div class="row" style="justify-content:center;">
           <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="الرقم السري" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
           <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
@@ -533,7 +532,7 @@
             <option value="male">تفضيل محقق (رجال)</option>
             <option value="female">تفضيل محققة (بنت)</option>
           </select>
-          <button class="btn-gold" onclick="spinRouletteAndStart()">روليت جولة جديدة</button>
+          <button class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
           <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
           <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
           <button class="btn-danger" onclick="lockJudgePanel()">قفل لوحة الحكم 🔒</button>
@@ -562,6 +561,7 @@
           </div>
         </div>
 
+        <div id="judgeStatusMsg" class="status-bar hidden"></div>
         <div id="judgeArea"></div>
       </div>
     </section>
@@ -635,10 +635,10 @@
 
     // صور الرياجيل فقط (.png)
     const MALE_DETECTIVE_IMG = "9.png";
-    const MALE_KILLER_IMG = "23.png";
+    const MALE_KILLER_IMG = "17.png";
     const MALE_CITIZEN_POOL = ["18.png", "20.png"];
 
-    const STORAGE_KEY = "al_qatel_baynana_state_v23";
+    const STORAGE_KEY = "al_qatel_baynana_state_v26";
     const JUDGE_AUTH_SESSION_KEY = "al_qatel_baynana_judge_unlocked";
 
     let state = loadState();
@@ -653,7 +653,7 @@
         baseUrl: "https://anezii.github.io/habal-aljazb",
         room: "KWT505",
         judgePin: "5050",
-        gameCategory: "all", // male | female | all
+        gameCategory: "all",
         players: [],
         roundActive: false,
         judgePreference: "auto",
@@ -662,7 +662,7 @@
         pieceSpot: pickRandom(CRIME_SCENES),
         time: pickRandom(KUWAIT_TIMES),
         clue: pickRandom(CLUE_PIECES),
-        killerMissingField: "pieceSpot", // pieceSpot | blockNumber
+        killerMissingField: "pieceSpot",
         detectiveId: null,
         killerId: null,
         playerCardsMap: {}
@@ -1073,11 +1073,13 @@
     }
 
     function updateJudgeRoundMode() {
+      if (!isJudgeUnlocked) return;
       state.judgePreference = document.getElementById("judgeRoundModeInput").value;
       saveState();
     }
 
     function updateCrimeInputs() {
+      if (!isJudgeUnlocked) return;
       state.location = document.getElementById("crimeLocationInput").value.trim() || KUWAIT_LOCATIONS[0];
       state.blockNumber = document.getElementById("blockNumberInput").value.trim() || KUWAIT_BLOCK_NUMBERS[0];
       state.pieceSpot = document.getElementById("pieceSpotInput").value.trim() || CRIME_SCENES[0];
@@ -1098,6 +1100,7 @@
     }
 
     function randomizeCrimeDetails() {
+      if (!isJudgeUnlocked) return;
       generateFreshRandomCrime();
       syncFormInputs();
       saveState();
@@ -1125,22 +1128,32 @@
     }
 
     function spinRouletteAndStart() {
-      const statusEl = document.getElementById("setupStatus");
+      const judgeMsg = document.getElementById("judgeStatusMsg");
+      if (!isJudgeUnlocked) {
+        switchTab("judge");
+        const lockMsg = document.getElementById("judgeLockMsg");
+        lockMsg.textContent = "الحكم فقط هو من يضغط الروليت ويبدا الجولة — أدخل الرقم السري أولاً.";
+        lockMsg.classList.remove("hidden");
+        return;
+      }
+
       const rouletteEl = document.getElementById("rouletteDisplay");
       const eligible = getEligiblePlayers();
 
       if (eligible.length < MIN_PLAYERS) {
-        statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `عدد اللاعبين الحالي ${eligible.length}. أضف ${MIN_PLAYERS} لاعبين على الأقل لتشغيل الروليت.`;
+        judgeMsg.className = "status-bar status-warn";
+        judgeMsg.textContent = `عدد اللاعبين الحالي ${eligible.length}. أضف ${MIN_PLAYERS} لاعبين على الأقل قبل أن يبدأ الحكم الجولة.`;
+        judgeMsg.classList.remove("hidden");
         return;
       }
 
+      judgeMsg.classList.add("hidden");
       if (rouletteTimer) clearInterval(rouletteTimer);
 
       const spinLabels = eligible.map((p) =>
         p.effectiveGender === "female"
-          ? `الروليت تدور: ${p.name} (بنت — محققة / قاتلة / مواطنة)`
-          : `الروليت تدور: ${p.name} (رجال — محقق / قاتل / مواطن)`
+          ? `الحكم يشغل الروليت: ${p.name} (بنت — محققة / قاتلة / مواطنة)`
+          : `الحكم يشغل الروليت: ${p.name} (رجال — محقق / قاتل / مواطن)`
       );
 
       let step = 0;
@@ -1156,6 +1169,8 @@
     }
 
     function finalizeRoundDistribution(eligible) {
+      if (!isJudgeUnlocked) return;
+
       const pref = state.judgePreference || "auto";
       let detectiveCandidates = eligible;
 
@@ -1262,9 +1277,15 @@
 
       const statusEl = document.getElementById("setupStatus");
       const rouletteEl = document.getElementById("rouletteDisplay");
+      const judgeMsg = document.getElementById("judgeStatusMsg");
+
       statusEl.className = "status-bar status-ok";
-      statusEl.textContent = "تم بدء جولة جديدة في لعبة القاتل بينا بنجاح.";
-      rouletteEl.textContent = "تم اختيار الأدوار عشوائياً — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
+      statusEl.textContent = "بدأ الحكم الجولة الجديدة — كل لاعب يقدر يشوف كرته من تبويب «دخول لاعب».";
+      rouletteEl.textContent = "بدأ الحكم الجولة — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
+
+      judgeMsg.className = "status-bar status-ok";
+      judgeMsg.textContent = "تم تشغيل الروليت وبدء الجولة بنجاح.";
+      judgeMsg.classList.remove("hidden");
 
       renderPlayerSelect();
       renderPlayerCard();
@@ -1304,9 +1325,9 @@
         const defaultImg = effGender === "female" ? FEMALE_CITIZEN_POOL[0] : MALE_CITIZEN_POOL[0];
         return {
           isKiller: false,
-          roleTitle: "لم تبدأ الجولة بعد",
+          roleTitle: "بانتظار بدء الجولة من الحكم",
           image: defaultImg,
-          description: `أضف ${MIN_PLAYERS} لاعبين ثم اضغط «تشغيل الروليت وتوزيع الأدوار».`
+          description: "الجولة لم تبدأ بعد — الحكم فقط هو من يشغل الروليت ويبدا الجولة."
         };
       }
 
@@ -1354,10 +1375,10 @@
 
       if (state.players.length < MIN_PLAYERS) {
         statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${MIN_PLAYERS} كحد أدنى لتشغيل الروليت.`;
+        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${MIN_PLAYERS} كحد أدنى — وبعدها الحكم يشغل الروليت ويبدا الجولة.`;
       } else {
         statusEl.className = "status-bar status-ok";
-        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين). اضغط «تشغيل الروليت وتوزيع الأدوار».`;
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين) — الحكم فقط يضغط الروليت ويبدا الجولة من لوحة الحكم.`;
       }
 
       listEl.innerHTML = "";
@@ -1474,6 +1495,7 @@
     }
 
     function toggleJudgeSecret() {
+      if (!isJudgeUnlocked) return;
       revealJudgeSecret = !revealJudgeSecret;
       renderJudge();
     }
@@ -1496,7 +1518,7 @@
       const killer = state.players.find((p) => p.id === state.killerId);
 
       if (!state.roundActive || !detective || !killer) {
-        area.innerHTML = `<p class="subtitle">شغّل الروليت بعد إضافة اللاعبين لعرض ملف الجريمة والأدوار هنا.</p>`;
+        area.innerHTML = `<p class="subtitle">اضغط «تشغيل الروليت وبدء الجولة» لبدء الجولة وتوزيع الأدوار وعرض ملف الجريمة هنا.</p>`;
         return;
       }
 
