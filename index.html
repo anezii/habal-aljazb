@@ -504,13 +504,13 @@
         </div>
 
         <div class="field-group">
-          <label for="authEmailInput">البريد الإلكتروني (مثال: name@gmail.com)</label>
-          <input id="authEmailInput" type="email" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter') submitAuth();" />
+          <label for="authEmailInput">البريد الإلكتروني (مثال: anezii123@gmail.com)</label>
+          <input id="authEmailInput" type="email" dir="ltr" value="anezii123@gmail.com" placeholder="anezii123@gmail.com" onkeydown="if(event.key==='Enter') submitAuth();" />
         </div>
 
         <div class="field-group">
           <label for="authPasswordInput">كلمة المرور (الباسورد)</label>
-          <input id="authPasswordInput" type="password" dir="ltr" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAuth();" />
+          <input id="authPasswordInput" type="password" dir="ltr" placeholder="اكتب الباسورد هنا" onkeydown="if(event.key==='Enter') submitAuth();" />
         </div>
 
         <div id="confirmPasswordGroup" class="field-group hidden">
@@ -704,7 +704,6 @@
   </div>
 
   <script>
-    // غيّر هذا الإيميل إلى إيميلك الحقيقي — لا أحد غير هذا الحساب يملك صلاحيات المالك
     const OWNER_EMAIL = "anezii123@gmail.com";
 
     const DEFAULT_LOCATIONS = [
@@ -744,12 +743,12 @@
     const MALE_KILLER_IMG = "17.png";
     const MALE_CITIZEN_POOL = ["18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v31";
-    const ACCOUNTS_KEY = "al_qatel_bena_accounts_v2";
+    const STATE_KEY = "al_qatel_bena_state_v32";
+    const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
 
-    let authMode = "login"; // "login" | "register"
+    let authMode = "login";
     let currentUserEmail = sessionStorage.getItem(CURRENT_USER_KEY) || "";
     let state = loadState();
     let revealPlayerCard = true;
@@ -802,9 +801,10 @@
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
       const pass = document.getElementById("authPasswordInput").value;
       const accounts = getAccountsMap();
+      const ownerClean = OWNER_EMAIL.trim().toLowerCase();
 
       if (!email || !email.includes("@") || !email.includes(".")) {
-        showAuthError("غلط: اكتب بريد إلكتروني صحيح (مثلاً name@gmail.com).");
+        showAuthError("غلط: اكتب بريد إلكتروني صحيح (مثلاً anezii123@gmail.com).");
         return;
       }
 
@@ -834,8 +834,8 @@
           return;
         }
 
-        if (email === OWNER_EMAIL.trim().toLowerCase()) {
-          showAuthError("غلط: هذا البريد مخصص لصاحب اللعبة فقط.");
+        if (email === ownerClean) {
+          showAuthError("غلط: هذا البريد مخصص لصاحب اللعبة فقط — اختر «تسجيل دخول» واكتب الباسورد.");
           return;
         }
 
@@ -854,6 +854,27 @@
         saveAccountsMap(accounts);
         completeLogin(email, `${firstName} ${lastName}`);
       } else {
+        if (email === ownerClean) {
+          if (!accounts[ownerClean]) {
+            accounts[ownerClean] = {
+              firstName: "المالك",
+              lastName: "",
+              birthDate: "",
+              password: pass,
+              role: "owner"
+            };
+            saveAccountsMap(accounts);
+            completeLogin(email, "المالك");
+            return;
+          }
+          if (accounts[ownerClean].password !== pass) {
+            showAuthError("غلط: كلمة المرور غلط لحساب المالك.");
+            return;
+          }
+          completeLogin(email, "المالك");
+          return;
+        }
+
         if (!accounts[email]) {
           showAuthError("غلط: هذا الإيميل غير مسجل، اختر «إنشاء حساب جديد» أولاً.");
           return;
@@ -912,7 +933,9 @@
       if (loggedIn) {
         const accounts = getAccountsMap();
         const acc = accounts[currentUserEmail];
-        const nameLabel = acc && acc.firstName ? `${acc.firstName} ${acc.lastName}` : currentUserEmail;
+        const nameLabel = acc && acc.firstName && acc.lastName
+          ? `${acc.firstName} ${acc.lastName}`
+          : (acc && acc.firstName ? acc.firstName : currentUserEmail);
         const ownerFlag = isCurrentUserOwner();
 
         document.getElementById("currentUserBadge").textContent = ownerFlag
