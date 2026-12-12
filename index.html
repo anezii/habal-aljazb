@@ -129,8 +129,8 @@
     }
 
     .auth-box {
-      max-width: 440px;
-      margin: 24px auto;
+      max-width: 480px;
+      margin: 20px auto;
       background: #0b162b;
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -140,6 +140,25 @@
     .auth-box h2 {
       margin-top: 0;
       text-align: center;
+    }
+
+    .auth-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
     }
 
     .field-group {
@@ -162,6 +181,11 @@
       padding: 10px 12px;
       font-size: 0.95rem;
       outline: none;
+      width: 100%;
+    }
+
+    .row input, .row select {
+      width: auto;
     }
 
     input:focus, select:focus, textarea:focus {
@@ -169,7 +193,6 @@
     }
 
     textarea {
-      width: 100%;
       min-height: 76px;
       resize: vertical;
     }
@@ -438,7 +461,7 @@
       <div class="hero-top">
         <div>
           <h1>القاتل بينا</h1>
-          <p class="subtitle">دخول بحساب إيميل وباسورد • الحكم فقط يشغّل الروليت ويبدا الجولة</p>
+          <p class="subtitle">دخول بحساب إيميل (Gmail) وباسورد • الحكم فقط يشغّل الروليت ويبدا الجولة</p>
         </div>
         <div id="appHeaderControls" class="nav-tabs hidden">
           <span id="currentUserBadge" class="user-badge"></span>
@@ -451,17 +474,38 @@
       </div>
     </header>
 
-    <!-- شاشة تسجيل الدخول / إنشاء حساب بإيميل وباسورد -->
+    <!-- شاشة تسجيل الدخول أو إنشاء حساب جديد -->
     <section id="viewAuth" class="card">
       <div class="auth-box">
-        <h2 id="authTitle">تسجيل الدخول إلى «القاتل بينا»</h2>
-        <p class="subtitle" style="text-align:center; margin-bottom:16px;">
-          أدخل الإيميل وكلمة المرور للدخول أو إنشاء حساب لاعب جديد
-        </p>
+        <h2 id="authHeading">تسجيل الدخول إلى «القاتل بينا»</h2>
+
+        <div class="auth-switch-bar">
+          <button id="btnModeLogin" type="button" class="btn-gold" onclick="setAuthMode('login')">تسجيل دخول</button>
+          <button id="btnModeRegister" type="button" class="btn-panel" onclick="setAuthMode('register')">إنشاء حساب جديد</button>
+        </div>
+
+        <!-- حقول إنشاء الحساب الجديد -->
+        <div id="registerFields" class="hidden">
+          <div class="two-col">
+            <div class="field-group">
+              <label for="regFirstNameInput">الاسم الأول</label>
+              <input id="regFirstNameInput" type="text" placeholder="الاسم الأول" />
+            </div>
+            <div class="field-group">
+              <label for="regLastNameInput">الاسم الثاني</label>
+              <input id="regLastNameInput" type="text" placeholder="الاسم الثاني" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="regBirthDateInput">المواليد (تاريخ الميلاد)</label>
+            <input id="regBirthDateInput" type="date" dir="ltr" />
+          </div>
+        </div>
 
         <div class="field-group">
-          <label for="authEmailInput">البريد الإلكتروني (الإيميل)</label>
-          <input id="authEmailInput" type="email" dir="ltr" placeholder="name@example.com" onkeydown="if(event.key==='Enter') submitAuth();" />
+          <label for="authEmailInput">البريد الإلكتروني (مثال: name@gmail.com)</label>
+          <input id="authEmailInput" type="email" dir="ltr" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter') submitAuth();" />
         </div>
 
         <div class="field-group">
@@ -469,9 +513,13 @@
           <input id="authPasswordInput" type="password" dir="ltr" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAuth();" />
         </div>
 
+        <div id="confirmPasswordGroup" class="field-group hidden">
+          <label for="authConfirmPasswordInput">إعادة إدخال كلمة المرور للتأكيد</label>
+          <input id="authConfirmPasswordInput" type="password" dir="ltr" placeholder="أعد كتابة كلمة المرور" onkeydown="if(event.key==='Enter') submitAuth();" />
+        </div>
+
         <div class="row" style="justify-content:center; margin-top:14px;">
-          <button id="authSubmitBtn" class="btn-gold" onclick="submitAuth()">دخول</button>
-          <button type="button" class="btn-panel" onclick="toggleAuthMode()">إنشاء حساب جديد</button>
+          <button id="authSubmitBtn" type="button" class="btn-gold" onclick="submitAuth()">دخول</button>
         </div>
 
         <div id="authMsg" class="status-bar status-err hidden"></div>
@@ -657,7 +705,7 @@
 
   <script>
     // غيّر هذا الإيميل إلى إيميلك الحقيقي — لا أحد غير هذا الحساب يملك صلاحيات المالك
-    const OWNER_EMAIL = "owner@al8atl-bena.com";
+    const OWNER_EMAIL = "anezii123@gmail.com";
 
     const DEFAULT_LOCATIONS = [
       "القرين", "المباركية", "الفحيحيل", "الأفنيوز", "أبراج الكويت",
@@ -696,12 +744,12 @@
     const MALE_KILLER_IMG = "17.png";
     const MALE_CITIZEN_POOL = ["18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v30";
-    const ACCOUNTS_KEY = "al_qatel_bena_accounts_v1";
+    const STATE_KEY = "al_qatel_bena_state_v31";
+    const ACCOUNTS_KEY = "al_qatel_bena_accounts_v2";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
 
-    let authRegisterMode = false;
+    let authMode = "login"; // "login" | "register"
     let currentUserEmail = sessionStorage.getItem(CURRENT_USER_KEY) || "";
     let state = loadState();
     let revealPlayerCard = true;
@@ -727,73 +775,115 @@
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map));
     }
 
-    function toggleAuthMode() {
-      authRegisterMode = !authRegisterMode;
-      document.getElementById("authTitle").textContent = authRegisterMode
+    function setAuthMode(mode) {
+      authMode = mode === "register" ? "register" : "login";
+      const isReg = authMode === "register";
+
+      document.getElementById("btnModeLogin").className = isReg ? "btn-panel" : "btn-gold";
+      document.getElementById("btnModeRegister").className = isReg ? "btn-gold" : "btn-panel";
+      document.getElementById("authHeading").textContent = isReg
         ? "إنشاء حساب جديد في «القاتل بينا»"
         : "تسجيل الدخول إلى «القاتل بينا»";
-      document.getElementById("authSubmitBtn").textContent = authRegisterMode
-        ? "إنشاء الحساب"
-        : "دخول";
+      document.getElementById("authSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
+
+      document.getElementById("registerFields").classList.toggle("hidden", !isReg);
+      document.getElementById("confirmPasswordGroup").classList.toggle("hidden", !isReg);
       document.getElementById("authMsg").classList.add("hidden");
+    }
+
+    function showAuthError(text) {
+      const msgEl = document.getElementById("authMsg");
+      msgEl.className = "status-bar status-err";
+      msgEl.textContent = text;
+      msgEl.classList.remove("hidden");
     }
 
     function submitAuth() {
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
       const pass = document.getElementById("authPasswordInput").value;
-      const msgEl = document.getElementById("authMsg");
-
-      if (!email || !email.includes("@")) {
-        msgEl.textContent = "اكتب بريد إلكتروني صحيح.";
-        msgEl.classList.remove("hidden");
-        return;
-      }
-      if (!pass || pass.length < 4) {
-        msgEl.textContent = "كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل.";
-        msgEl.classList.remove("hidden");
-        return;
-      }
-
       const accounts = getAccountsMap();
 
-      // منع أي شخص من تسجيل حساب جديد بنفس إيميل المالك
-      if (email === OWNER_EMAIL.trim().toLowerCase() && authRegisterMode) {
-        msgEl.textContent = "هذا البريد مخصص لصاحب اللعبة فقط.";
-        msgEl.classList.remove("hidden");
+      if (!email || !email.includes("@") || !email.includes(".")) {
+        showAuthError("غلط: اكتب بريد إلكتروني صحيح (مثلاً name@gmail.com).");
         return;
       }
 
-      if (authRegisterMode) {
-        if (accounts[email]) {
-          msgEl.textContent = "هذا الإيميل مسجل مسبقاً، اختر «دخول».";
-          msgEl.classList.remove("hidden");
+      if (!pass || pass.length < 4) {
+        showAuthError("غلط: كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل.");
+        return;
+      }
+
+      if (authMode === "register") {
+        const firstName = document.getElementById("regFirstNameInput").value.trim();
+        const lastName = document.getElementById("regLastNameInput").value.trim();
+        const birthDate = document.getElementById("regBirthDateInput").value.trim();
+        const confirmPass = document.getElementById("authConfirmPasswordInput").value;
+
+        if (!firstName || !lastName) {
+          showAuthError("غلط: اكتب الاسم الأول والاسم الثاني.");
           return;
         }
-        accounts[email] = { password: pass, role: "player" };
-        saveAccountsMap(accounts);
-        completeLogin(email);
-      } else {
-        if (accounts[email]) {
-          if (accounts[email].password !== pass) {
-            msgEl.textContent = "كلمة المرور غير صحيحة.";
-            msgEl.classList.remove("hidden");
-            return;
-          }
-          completeLogin(email);
-        } else {
-          // أول دخول لحساب غير مسجل ينشئ له حساب لاعب عادي فقط (وليس مالكاً)
-          accounts[email] = { password: pass, role: "player" };
-          saveAccountsMap(accounts);
-          completeLogin(email);
+
+        if (!birthDate) {
+          showAuthError("غلط: حدد تاريخ المواليد.");
+          return;
         }
+
+        if (pass !== confirmPass) {
+          showAuthError("غلط: كلمة المرور غير متطابقة مع تأكيد كلمة المرور.");
+          return;
+        }
+
+        if (email === OWNER_EMAIL.trim().toLowerCase()) {
+          showAuthError("غلط: هذا البريد مخصص لصاحب اللعبة فقط.");
+          return;
+        }
+
+        if (accounts[email]) {
+          showAuthError("غلط: هذا الإيميل مسجل مسبقاً، اختر «تسجيل دخول».");
+          return;
+        }
+
+        accounts[email] = {
+          firstName,
+          lastName,
+          birthDate,
+          password: pass,
+          role: "player"
+        };
+        saveAccountsMap(accounts);
+        completeLogin(email, `${firstName} ${lastName}`);
+      } else {
+        if (!accounts[email]) {
+          showAuthError("غلط: هذا الإيميل غير مسجل، اختر «إنشاء حساب جديد» أولاً.");
+          return;
+        }
+
+        if (accounts[email].password !== pass) {
+          showAuthError("غلط: الإيميل مسجل ولكن كلمة المرور غلط.");
+          return;
+        }
+
+        const fullName = accounts[email].firstName && accounts[email].lastName
+          ? `${accounts[email].firstName} ${accounts[email].lastName}`
+          : email;
+
+        completeLogin(email, fullName);
       }
     }
 
-    function completeLogin(email) {
+    function completeLogin(email, displayName) {
       currentUserEmail = email;
       sessionStorage.setItem(CURRENT_USER_KEY, email);
       document.getElementById("authPasswordInput").value = "";
+      document.getElementById("authConfirmPasswordInput").value = "";
       document.getElementById("authMsg").classList.add("hidden");
+
+      const playerNameInput = document.getElementById("playerNameInput");
+      if (playerNameInput && !playerNameInput.value && displayName && !displayName.includes("@")) {
+        playerNameInput.value = displayName;
+      }
+
       updateAuthVisibility();
       syncFormInputs();
       renderQRs();
@@ -820,10 +910,14 @@
       document.getElementById("appHeaderControls").classList.toggle("hidden", !loggedIn);
 
       if (loggedIn) {
+        const accounts = getAccountsMap();
+        const acc = accounts[currentUserEmail];
+        const nameLabel = acc && acc.firstName ? `${acc.firstName} ${acc.lastName}` : currentUserEmail;
         const ownerFlag = isCurrentUserOwner();
+
         document.getElementById("currentUserBadge").textContent = ownerFlag
-          ? `${currentUserEmail} (المالك)`
-          : currentUserEmail;
+          ? `${nameLabel} (المالك)`
+          : nameLabel;
         document.getElementById("tabOwner").classList.toggle("hidden", !ownerFlag);
         document.getElementById("ownerEmailDisplay").textContent = OWNER_EMAIL;
       }
@@ -1821,6 +1915,7 @@
     }
 
     function initApp() {
+      setAuthMode("login");
       updateAuthVisibility();
       syncFormInputs();
       renderQRs();
