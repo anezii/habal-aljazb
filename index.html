@@ -181,16 +181,24 @@
     }
 
     .input-url {
-      flex: 1 1 300px;
+      flex: 1 1 260px;
       direction: ltr;
       text-align: left;
     }
 
     .input-room {
-      width: 135px;
+      width: 120px;
       direction: ltr;
       text-align: center;
       font-weight: 700;
+    }
+
+    .input-pin {
+      width: 140px;
+      direction: ltr;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 2px;
     }
 
     .qr-grid {
@@ -272,6 +280,10 @@
       color: #fde047;
     }
 
+    .status-err {
+      color: #fca5a5;
+    }
+
     .roulette-box {
       margin-top: 14px;
       background: #0b162b;
@@ -342,6 +354,28 @@
       border: 1px solid var(--border);
     }
 
+    .judge-lock-box {
+      background: #0b162b;
+      border: 1.5px solid rgba(239, 68, 68, 0.45);
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      max-width: 440px;
+      margin: 14px auto;
+    }
+
+    .judge-lock-box h3 {
+      margin: 0 0 8px;
+      color: #fca5a5;
+      font-size: 1.2rem;
+    }
+
+    .judge-lock-box p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
     .judge-form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -392,12 +426,12 @@
       <div class="hero-top">
         <div>
           <h1>القاتل بينا</h1>
-          <p class="subtitle">بداية اللعبة: رجال • بنات • الجميع — روليت عشوائي بدون خلط صور البنات والرياجيل</p>
+          <p class="subtitle">بداية اللعبة: رجال • بنات • الجميع — لوحة الحكم محمية برقم سري خاص بالحكم</p>
         </div>
         <div class="nav-tabs">
           <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">بداية اللعبة واللاعبين</button>
           <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">دخول لاعب</button>
-          <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم</button>
+          <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم 🔒</button>
         </div>
       </div>
     </header>
@@ -419,27 +453,29 @@
         </button>
       </div>
 
-      <h2>2. إعداد الجلسة والباركود</h2>
+      <h2>2. إعداد الجلسة والباركود وقفل الحكم</h2>
       <div class="row">
         <input id="baseUrlInput" class="input-url" type="text" value="https://anezii.github.io/habal-aljazb" placeholder="https://anezii.github.io/habal-aljazb" />
-        <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" />
+        <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" title="رمز الغرفة" />
+        <input id="judgePinSetupInput" class="input-pin" type="password" value="5050" maxlength="10" placeholder="رقم الحكم السري" title="رقم سري لفتح لوحة الحكم" onchange="updateJudgePin()" />
         <button class="btn-gold" onclick="renderQRs()">توليد الباركود</button>
         <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
         <button class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
       </div>
+      <p class="subtitle" style="margin-top:8px;">الرقم السري الافتراضي للوحة الحكم هو <strong>5050</strong> (تقدر تغيّره من الخانة فوق ويُدمج تلقائياً في باركود الحكم فقط).</p>
 
       <div class="qr-grid">
         <div class="qr-box">
           <h3>باركود اللاعبين</h3>
-          <p>كل لاعب يختار اسمه ويشوف كرته لحاله</p>
+          <p>كل لاعب يختار اسمه ويشوف كرته لحاله (بدون صلاحية الحكم)</p>
           <div class="qr-canvas-wrap">
             <canvas id="qrPlayerCanvas" class="qr-canvas" width="175" height="175"></canvas>
           </div>
         </div>
 
         <div class="qr-box">
-          <h3>باركود الحكم</h3>
-          <p>لإدارة الروليت وتعديل الجريمة ومتابعة اللاعبين</p>
+          <h3>باركود الحكم (خاص) 🔒</h3>
+          <p>يفتح لوحة الحكم مباشرة للحكم فقط</p>
           <div class="qr-canvas-wrap">
             <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
           </div>
@@ -478,42 +514,56 @@
     </section>
 
     <section id="viewJudge" class="card hidden">
-      <h2>لوحة الحكم (تحكم سري بالحكم وتعديل كتابة الجريمة)</h2>
-      <div class="row">
-        <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
-          <option value="auto">تلقائي حسب الفئة واللاعبين</option>
-          <option value="male">تفضيل محقق (رجال)</option>
-          <option value="female">تفضيل محققة (بنت)</option>
-        </select>
-        <button class="btn-gold" onclick="spinRouletteAndStart()">روليت جولة جديدة</button>
-        <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
-        <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء ملف الجريمة</button>
+      <h2>لوحة الحكم 🔒 (للحكم فقط)</h2>
+
+      <div id="judgeLockScreen" class="judge-lock-box">
+        <h3>هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
+        <p>أدخل الرقم السري للحكم لفتح ملف الجريمة ومعرفة القاتل والمحقق.</p>
+        <div class="row" style="justify-content:center;">
+          <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="الرقم السري" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
+          <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
+        </div>
+        <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
       </div>
 
-      <div class="judge-form-grid">
-        <div class="field-group">
-          <label for="crimeLocationInput">المنطقة السكنية (قابل للتعديل)</label>
-          <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
+      <div id="judgeUnlockedContent" class="hidden">
+        <div class="row">
+          <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
+            <option value="auto">تلقائي حسب الفئة واللاعبين</option>
+            <option value="male">تفضيل محقق (رجال)</option>
+            <option value="female">تفضيل محققة (بنت)</option>
+          </select>
+          <button class="btn-gold" onclick="spinRouletteAndStart()">روليت جولة جديدة</button>
+          <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
+          <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
+          <button class="btn-danger" onclick="lockJudgePanel()">قفل لوحة الحكم 🔒</button>
         </div>
-        <div class="field-group">
-          <label for="blockNumberInput">القطعة السكنية (قابل للتعديل)</label>
-          <input id="blockNumberInput" type="text" onchange="updateCrimeInputs()" />
-        </div>
-        <div class="field-group">
-          <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
-          <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
-        </div>
-        <div class="field-group">
-          <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
-          <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
-        </div>
-        <div class="field-group">
-          <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
-          <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
-        </div>
-      </div>
 
-      <div id="judgeArea"></div>
+        <div class="judge-form-grid">
+          <div class="field-group">
+            <label for="crimeLocationInput">المنطقة السكنية (قابل للتعديل)</label>
+            <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+          <div class="field-group">
+            <label for="blockNumberInput">القطعة السكنية (قابل للتعديل)</label>
+            <input id="blockNumberInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+          <div class="field-group">
+            <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
+            <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+          <div class="field-group">
+            <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
+            <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+          <div class="field-group">
+            <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
+            <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+        </div>
+
+        <div id="judgeArea"></div>
+      </div>
     </section>
   </div>
 
@@ -588,11 +638,13 @@
     const MALE_KILLER_IMG = "17.png";
     const MALE_CITIZEN_POOL = ["18.png", "20.png"];
 
-    const STORAGE_KEY = "al_qatel_baynana_state_v22";
+    const STORAGE_KEY = "al_qatel_baynana_state_v23";
+    const JUDGE_AUTH_SESSION_KEY = "al_qatel_baynana_judge_unlocked";
 
     let state = loadState();
     let revealPlayerCard = true;
     let revealJudgeSecret = false;
+    let isJudgeUnlocked = sessionStorage.getItem(JUDGE_AUTH_SESSION_KEY) === "1";
     let imageCacheBust = Date.now();
     let rouletteTimer = null;
 
@@ -600,6 +652,7 @@
       return {
         baseUrl: "https://anezii.github.io/habal-aljazb",
         room: "KWT505",
+        judgePin: "5050",
         gameCategory: "all", // male | female | all
         players: [],
         roundActive: false,
@@ -632,9 +685,11 @@
 
     function resetSession() {
       localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(JUDGE_AUTH_SESSION_KEY);
       state = defaultState();
       revealPlayerCard = true;
       revealJudgeSecret = false;
+      isJudgeUnlocked = false;
       imageCacheBust = Date.now();
       syncFormInputs();
       renderQRs();
@@ -647,6 +702,7 @@
     function syncFormInputs() {
       document.getElementById("baseUrlInput").value = state.baseUrl;
       document.getElementById("roomInput").value = state.room;
+      document.getElementById("judgePinSetupInput").value = state.judgePin || "5050";
       document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
       document.getElementById("crimeLocationInput").value = state.location || KUWAIT_LOCATIONS[0];
       document.getElementById("blockNumberInput").value = state.blockNumber || KUWAIT_BLOCK_NUMBERS[0];
@@ -654,6 +710,37 @@
       document.getElementById("crimeTimeInput").value = state.time || KUWAIT_TIMES[0];
       document.getElementById("crimeClueInput").value = state.clue || CLUE_PIECES[0];
       updateCategoryButtons();
+    }
+
+    function updateJudgePin() {
+      const val = document.getElementById("judgePinSetupInput").value.trim();
+      state.judgePin = val || "5050";
+      saveState();
+      renderQRs();
+    }
+
+    function unlockJudgePanel() {
+      const entered = document.getElementById("judgePinUnlockInput").value.trim();
+      const expected = String(state.judgePin || "5050").trim();
+      const msgEl = document.getElementById("judgeLockMsg");
+
+      if (entered === expected) {
+        isJudgeUnlocked = true;
+        sessionStorage.setItem(JUDGE_AUTH_SESSION_KEY, "1");
+        document.getElementById("judgePinUnlockInput").value = "";
+        msgEl.classList.add("hidden");
+        renderJudge();
+      } else {
+        msgEl.textContent = "الرقم السري غير صحيح — هذه الصفحة مخصصة للحكم فقط.";
+        msgEl.classList.remove("hidden");
+      }
+    }
+
+    function lockJudgePanel() {
+      isJudgeUnlocked = false;
+      revealJudgeSecret = false;
+      sessionStorage.removeItem(JUDGE_AUTH_SESSION_KEY);
+      renderJudge();
     }
 
     function setGameCategory(cat) {
@@ -714,10 +801,16 @@
     function buildTargetUrl(mode) {
       const base = normalizeBaseUrl(document.getElementById("baseUrlInput").value);
       const room = (document.getElementById("roomInput").value || "KWT505").trim() || "KWT505";
+      const pin = (document.getElementById("judgePinSetupInput").value || state.judgePin || "5050").trim() || "5050";
       state.baseUrl = base;
       state.room = room;
+      state.judgePin = pin;
       saveState();
-      return `${base}/?mode=${encodeURIComponent(mode)}&room=${encodeURIComponent(room)}`;
+
+      if (mode === "judge") {
+        return `${base}/?mode=judge&room=${encodeURIComponent(room)}&key=${encodeURIComponent(pin)}`;
+      }
+      return `${base}/?mode=player&room=${encodeURIComponent(room)}`;
     }
 
     const QRCodeMatrix = (function () {
@@ -1386,6 +1479,18 @@
     }
 
     function renderJudge() {
+      const lockScreen = document.getElementById("judgeLockScreen");
+      const unlockedContent = document.getElementById("judgeUnlockedContent");
+
+      if (!isJudgeUnlocked) {
+        lockScreen.classList.remove("hidden");
+        unlockedContent.classList.add("hidden");
+        return;
+      }
+
+      lockScreen.classList.add("hidden");
+      unlockedContent.classList.remove("hidden");
+
       const area = document.getElementById("judgeArea");
       const detective = state.players.find((p) => p.id === state.detectiveId);
       const killer = state.players.find((p) => p.id === state.killerId);
@@ -1434,11 +1539,11 @@
           </div>
           <div class="judge-box">
             <strong>المحقق / المحققة</strong>
-            <div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء ملف الجريمة)"}</div>
+            <div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div>
           </div>
           <div class="judge-box">
             <strong>القاتل / القاتلة</strong>
-            <div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء ملف الجريمة)"}</div>
+            <div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div>
           </div>
         </div>
       `;
@@ -1475,16 +1580,25 @@
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
-      renderJudge();
 
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
       const room = params.get("room");
+      const key = params.get("key");
+
       if (room) {
         state.room = room;
         document.getElementById("roomInput").value = room;
         saveState();
       }
+
+      if (key && key === String(state.judgePin || "5050")) {
+        isJudgeUnlocked = true;
+        sessionStorage.setItem(JUDGE_AUTH_SESSION_KEY, "1");
+      }
+
+      renderJudge();
+
       if (mode === "player") {
         switchTab("player");
       } else if (mode === "judge") {
