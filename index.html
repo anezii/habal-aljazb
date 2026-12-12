@@ -292,6 +292,14 @@
       font-weight: 700;
     }
 
+    .input-pin {
+      width: 140px;
+      direction: ltr;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
     .input-code6 {
       width: 170px;
       direction: ltr;
@@ -527,7 +535,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- 1. شاشة البداية: يظهر زر "ابدأ اللعبة" فقط على الخلفية نفسها -->
     <section id="viewSplash" class="splash-screen">
       <div class="splash-box">
         <h1 class="splash-title">القاتل بينا</h1>
@@ -536,7 +543,6 @@
       </div>
     </section>
 
-    <!-- 2. شاشة تسجيل الدخول أو إنشاء حساب جديد -->
     <section id="viewAuth" class="card hidden">
       <div class="auth-box">
         <h2 id="authHeading">تسجيل الدخول إلى «القاتل بينا»</h2>
@@ -588,7 +594,6 @@
       </div>
     </section>
 
-    <!-- 3. شاشة جاهزية الدخول بعد تسجيل الدخول: يظهر زر "ابدأ" -->
     <section id="viewReadyStart" class="splash-screen hidden">
       <div class="splash-box">
         <h1 class="splash-title">القاتل بينا</h1>
@@ -608,7 +613,6 @@
       </div>
     </section>
 
-    <!-- 4. محتوى اللعبة الرئيسي بعد ضغط "ابدأ" -->
     <div id="gameAppWrapper" class="hidden">
       <header class="hero">
         <div class="hero-top">
@@ -854,15 +858,16 @@
       "سماعة لاسلكية فردية ملقاة على الأرض"
     ];
 
+    const KILLER_CARD_IMAGE = "Investigator and Suspects Card Game (9).png";
     const APP_BACKGROUND_IMAGE = "10.png";
     const FEMALE_DETECTIVE_IMG = "8.png";
-    const FEMALE_KILLER_IMG = "21.png";
+    const FEMALE_KILLER_IMG = KILLER_CARD_IMAGE;
     const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
     const MALE_DETECTIVE_IMG = "9.png";
-    const MALE_KILLER_IMG = "killer.png";
+    const MALE_KILLER_IMG = KILLER_CARD_IMAGE;
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v36";
+    const STATE_KEY = "al_qatel_bena_state_v37";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -2034,7 +2039,7 @@
         return {
           isKiller: true,
           roleTitle: isFemale ? "قاتلة" : "قاتل",
-          image: isFemale ? FEMALE_KILLER_IMG : MALE_KILLER_IMG,
+          image: KILLER_CARD_IMAGE,
           description: buildKillerDescription(isFemale)
         };
       }
