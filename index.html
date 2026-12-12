@@ -14,6 +14,7 @@
       --text: #f8fafc;
       --muted: #cbd5e1;
       --border: rgba(245, 183, 39, 0.28);
+      --danger: #ef4444;
     }
 
     * {
@@ -26,24 +27,24 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        linear-gradient(rgba(9, 19, 38, 0.86), rgba(9, 19, 38, 0.94)),
+        linear-gradient(rgba(9, 19, 38, 0.86), rgba(9, 19, 38, 0.95)),
         url("10.png") center/cover fixed no-repeat;
       background-color: var(--bg-dark);
-      padding: 20px 14px 48px;
+      padding: 20px 14px 52px;
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
     .hero {
-      background: rgba(16, 32, 61, 0.92);
+      background: rgba(16, 32, 61, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
     }
 
     .hero-top {
@@ -56,12 +57,12 @@
 
     h1 {
       margin: 0;
-      font-size: 1.7rem;
+      font-size: 1.75rem;
       color: var(--gold);
     }
 
     .subtitle {
-      margin: 4px 0 0;
+      margin: 5px 0 0;
       color: var(--muted);
       font-size: 0.95rem;
     }
@@ -111,18 +112,51 @@
     }
 
     .card {
-      background: rgba(16, 32, 61, 0.92);
+      background: rgba(16, 32, 61, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
     }
 
     .card h2 {
       margin: 0 0 12px;
       font-size: 1.2rem;
       color: var(--gold);
+    }
+
+    .mode-chooser {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      text-align: right;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #0b162b;
+      color: var(--text);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .mode-btn.active {
+      border-color: var(--gold);
+      background: rgba(245, 183, 39, 0.16);
+    }
+
+    .mode-btn strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .mode-btn span {
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
     .row {
@@ -147,13 +181,13 @@
     }
 
     .input-url {
-      flex: 1 1 320px;
+      flex: 1 1 300px;
       direction: ltr;
       text-align: left;
     }
 
     .input-room {
-      width: 140px;
+      width: 135px;
       direction: ltr;
       text-align: center;
       font-weight: 700;
@@ -161,7 +195,7 @@
 
     .qr-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 16px;
       margin-top: 14px;
     }
@@ -195,8 +229,8 @@
 
     canvas.qr-canvas {
       display: block;
-      width: 180px;
-      height: 180px;
+      width: 175px;
+      height: 175px;
     }
 
     .players-list {
@@ -238,24 +272,41 @@
       color: #fde047;
     }
 
+    .roulette-box {
+      margin-top: 14px;
+      background: #0b162b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .roulette-label {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold);
+      min-height: 30px;
+    }
+
     .role-card {
       background: #0b162b;
       border: 2px solid var(--gold);
       border-radius: 16px;
-      padding: 18px;
+      padding: 20px;
       margin-top: 14px;
+      text-align: center;
     }
 
     .role-card.killer-alert {
-      border-color: #ef4444;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+      border-color: var(--danger);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.28);
     }
 
     .card-gallery {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 14px;
     }
 
@@ -267,8 +318,8 @@
     }
 
     .card-gallery img {
-      width: 145px;
-      height: 145px;
+      width: 190px;
+      height: 235px;
       object-fit: cover;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -276,8 +327,10 @@
     }
 
     .img-status {
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.8rem;
+      color: #fca5a5;
+      max-width: 200px;
+      word-break: break-all;
     }
 
     .img-retry {
@@ -289,9 +342,28 @@
       border: 1px solid var(--border);
     }
 
+    .judge-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
     .judge-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
       margin-top: 14px;
     }
@@ -320,10 +392,10 @@
       <div class="hero-top">
         <div>
           <h1>حبل الجذب والقاتل</h1>
-          <p class="subtitle">محقق/محققة واحد • قاتل/قاتلة واحد • 5 لاعبين كحد أدنى • أماكن وأوقات الكويت بدون مؤقت</p>
+          <p class="subtitle">بداية اللعبة: رجال • بنات • الجميع — روليت عشوائي بدون خلط صور البنات والرياجيل</p>
         </div>
         <div class="nav-tabs">
-          <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">الباركود واللاعبين</button>
+          <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">بداية اللعبة واللاعبين</button>
           <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">دخول لاعب</button>
           <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم</button>
         </div>
@@ -331,43 +403,64 @@
     </header>
 
     <section id="viewSetup" class="card">
-      <h2>إعداد الجلسة وتوليد الباركود</h2>
+      <h2>1. اختر بداية اللعبة (رجال - بنات - الجميع)</h2>
+      <div class="mode-chooser">
+        <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
+          <strong>رجال</strong>
+          <span>الأدوار والصور للرياجيل فقط بدون أي صورة بنت</span>
+        </button>
+        <button id="modeBtnFemale" type="button" class="mode-btn" onclick="setGameCategory('female')">
+          <strong>بنات</strong>
+          <span>الأدوار والصور للبنات فقط بدون أي صورة رجال</span>
+        </button>
+        <button id="modeBtnAll" type="button" class="mode-btn active" onclick="setGameCategory('all')">
+          <strong>الجميع</strong>
+          <span>حسب اختيار الاسم والجنس لكل لاعب بدقة</span>
+        </button>
+      </div>
+
+      <h2>2. إعداد الجلسة والباركود</h2>
       <div class="row">
         <input id="baseUrlInput" class="input-url" type="text" value="https://anezii.github.io/habal-aljazb" placeholder="https://anezii.github.io/habal-aljazb" />
         <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" />
         <button class="btn-gold" onclick="renderQRs()">توليد الباركود</button>
         <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
+        <button class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
       </div>
 
       <div class="qr-grid">
         <div class="qr-box">
           <h3>باركود اللاعبين</h3>
-          <p>كل لاعب يدخل اسمه وجنسه ويشوف كرته لحاله</p>
+          <p>كل لاعب يختار اسمه ويشوف كرته لحاله</p>
           <div class="qr-canvas-wrap">
-            <canvas id="qrPlayerCanvas" class="qr-canvas" width="180" height="180"></canvas>
+            <canvas id="qrPlayerCanvas" class="qr-canvas" width="175" height="175"></canvas>
           </div>
         </div>
 
         <div class="qr-box">
           <h3>باركود الحكم</h3>
-          <p>لإدارة الجولة وتحديد المحقق/المحققة ومتابعة النتائج</p>
+          <p>لإدارة الروليت وتعديل الجريمة ومتابعة اللاعبين</p>
           <div class="qr-canvas-wrap">
-            <canvas id="qrJudgeCanvas" class="qr-canvas" width="180" height="180"></canvas>
+            <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
           </div>
         </div>
       </div>
 
       <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
 
-      <h2>قائمة اللاعبين (الحد الأدنى 5 لاعبين)</h2>
+      <h2>3. إضافة اللاعبين وتشغيل الروليت</h2>
       <div class="row">
-        <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" />
+        <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
         <select id="playerGenderInput">
           <option value="male">رجال</option>
           <option value="female">بنت</option>
         </select>
         <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
-        <button class="btn-panel" onclick="startRound()">بدء الجولة وتوزيع الأدوار</button>
+        <button class="btn-panel" onclick="spinRouletteAndStart()">تشغيل الروليت وتوزيع الأدوار</button>
+      </div>
+
+      <div class="roulette-box">
+        <div id="rouletteDisplay" class="roulette-label">جاهز لتشغيل الروليت العشوائي</div>
       </div>
 
       <div id="setupStatus" class="status-bar"></div>
@@ -385,21 +478,40 @@
     </section>
 
     <section id="viewJudge" class="card hidden">
-      <h2>لوحة الحكم (تحكم سري بالحكم)</h2>
+      <h2>لوحة الحكم (تحكم سري بالحكم وتعديل كتابة الجريمة)</h2>
       <div class="row">
         <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
-          <option value="auto">تلقائي (يتبدل بين محقق ومحققة)</option>
-          <option value="detective_male">اختيار الحكم: محقق رجال (9.png)</option>
-          <option value="detective_female">اختيار الحكم: محققة بنت (8.png)</option>
+          <option value="auto">تلقائي حسب الفئة واللاعبين</option>
+          <option value="male">تفضيل محقق (رجال)</option>
+          <option value="female">تفضيل محققة (بنت)</option>
         </select>
-        <button class="btn-gold" onclick="startRound()">توزيع أدوار جولة جديدة</button>
+        <button class="btn-gold" onclick="spinRouletteAndStart()">روليت جولة جديدة</button>
+        <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
         <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء ملف الجريمة</button>
       </div>
+
+      <div class="judge-form-grid">
+        <div class="field-group">
+          <label for="crimeLocationInput">مكان الجريمة (قابل للتعديل)</label>
+          <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
+        </div>
+        <div class="field-group">
+          <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
+          <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
+        </div>
+        <div class="field-group">
+          <label for="crimeClueInput">دليل المحقق / المحققة (قابل للتعديل)</label>
+          <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
+        </div>
+      </div>
+
       <div id="judgeArea"></div>
     </section>
   </div>
 
   <script>
+    const MIN_PLAYERS = 3;
+
     const KUWAIT_LOCATIONS = [
       "الأفنيوز",
       "المباركية",
@@ -428,36 +540,41 @@
       "مفتاح سيارة قديم عليه أثر خدش"
     ];
 
-    // عدّل هنا أسماء صور القاتل والقاتلة حسب الصورة اللي تبيها من المستودع (مثلاً 15.png أو 16.png أو killer.png)
-    const IMG_DETECTIVE_FEMALE = "8.png";
-    const IMG_DETECTIVE_MALE = "9.png";
-    const IMG_CITIZEN_FEMALE_A = "11.png";
-    const IMG_CITIZEN_FEMALE_B = "10.png";
-    const IMG_CITIZEN_FEMALE_C = "14.png";
-    const IMG_CITIZEN_MALE_BLUE = "12.png";
-    const IMG_KILLER_MALE = "15.png";
-    const IMG_KILLER_FEMALE = "16.png";
+    // 10.png مخصصة لخلفية الأبلكيشن فقط ولا تدخل ضمن أي كرت لاعب
+    const APP_BACKGROUND_IMAGE = "10.png";
 
-    const STORAGE_KEY = "habal_aljazb_state_v11";
+    // صور البنات فقط (.png)
+    const FEMALE_DETECTIVE_IMG = "8.png";
+    const FEMALE_KILLER_IMG = "21.png";
+    const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
+
+    // صور الرياجيل فقط (.png)
+    const MALE_DETECTIVE_IMG = "9.png";
+    const MALE_KILLER_IMG = "17.png";
+    const MALE_CITIZEN_POOL = ["18.png", "20.png"];
+
+    const STORAGE_KEY = "habal_aljazb_state_v18";
 
     let state = loadState();
     let revealPlayerCard = true;
     let revealJudgeSecret = false;
     let imageCacheBust = Date.now();
+    let rouletteTimer = null;
 
     function defaultState() {
       return {
         baseUrl: "https://anezii.github.io/habal-aljazb",
         room: "KWT505",
+        gameCategory: "all", // male | female | all
         players: [],
         roundActive: false,
         judgePreference: "auto",
-        activeRoundType: "detective_male",
         location: KUWAIT_LOCATIONS[0],
         time: KUWAIT_TIMES[0],
         clue: CLUE_PIECES[0],
         detectiveId: null,
-        killerId: null
+        killerId: null,
+        playerCardsMap: {} // { [playerId]: { roleType, roleTitle, image, gender } }
       };
     }
 
@@ -475,6 +592,49 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function resetSession() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      revealPlayerCard = true;
+      revealJudgeSecret = false;
+      imageCacheBust = Date.now();
+      syncFormInputs();
+      renderQRs();
+      renderSetup();
+      renderPlayerSelect();
+      renderPlayerCard();
+      renderJudge();
+    }
+
+    function syncFormInputs() {
+      document.getElementById("baseUrlInput").value = state.baseUrl;
+      document.getElementById("roomInput").value = state.room;
+      document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
+      document.getElementById("crimeLocationInput").value = state.location || KUWAIT_LOCATIONS[0];
+      document.getElementById("crimeTimeInput").value = state.time || KUWAIT_TIMES[0];
+      document.getElementById("crimeClueInput").value = state.clue || CLUE_PIECES[0];
+      updateCategoryButtons();
+    }
+
+    function setGameCategory(cat) {
+      state.gameCategory = ["male", "female", "all"].includes(cat) ? cat : "all";
+      const genderSel = document.getElementById("playerGenderInput");
+      if (state.gameCategory === "male") {
+        genderSel.value = "male";
+      } else if (state.gameCategory === "female") {
+        genderSel.value = "female";
+      }
+      saveState();
+      updateCategoryButtons();
+      renderSetup();
+    }
+
+    function updateCategoryButtons() {
+      document.getElementById("modeBtnMale").classList.toggle("active", state.gameCategory === "male");
+      document.getElementById("modeBtnFemale").classList.toggle("active", state.gameCategory === "female");
+      document.getElementById("modeBtnAll").classList.toggle("active", state.gameCategory === "all");
+    }
+
     function normalizeBaseUrl(raw) {
       let val = (raw || "").trim();
       if (!val) val = "https://anezii.github.io/habal-aljazb";
@@ -485,24 +645,26 @@
     }
 
     function getAssetUrl(filename) {
-      const encoded = encodeURI(filename);
+      const cleanName = String(filename || "").trim();
+      const encoded = encodeURI(cleanName);
       const sep = encoded.includes("?") ? "&" : "?";
-      return `${encoded}${sep}t=${imageCacheBust}`;
+      return `${encoded}${sep}v=${imageCacheBust}`;
+    }
+
+    function getAllCardImages() {
+      return [
+        FEMALE_DETECTIVE_IMG,
+        FEMALE_KILLER_IMG,
+        ...FEMALE_CITIZEN_POOL,
+        MALE_DETECTIVE_IMG,
+        MALE_KILLER_IMG,
+        ...MALE_CITIZEN_POOL
+      ].filter((img) => img !== APP_BACKGROUND_IMAGE);
     }
 
     function forceReloadImages() {
       imageCacheBust = Date.now();
-      const allImgs = [
-        IMG_DETECTIVE_FEMALE,
-        IMG_DETECTIVE_MALE,
-        IMG_CITIZEN_FEMALE_A,
-        IMG_CITIZEN_FEMALE_B,
-        IMG_CITIZEN_FEMALE_C,
-        IMG_CITIZEN_MALE_BLUE,
-        IMG_KILLER_MALE,
-        IMG_KILLER_FEMALE
-      ];
-      allImgs.forEach((file) => {
+      getAllCardImages().forEach((file) => {
         const pre = new Image();
         pre.src = getAssetUrl(file);
       });
@@ -722,22 +884,26 @@
     }
 
     function renderQRs() {
-      const playerCanvas = document.getElementById("qrPlayerCanvas");
-      const judgeCanvas = document.getElementById("qrJudgeCanvas");
-      drawRealQR(playerCanvas, buildTargetUrl("player"));
-      drawRealQR(judgeCanvas, buildTargetUrl("judge"));
+      drawRealQR(document.getElementById("qrPlayerCanvas"), buildTargetUrl("player"));
+      drawRealQR(document.getElementById("qrJudgeCanvas"), buildTargetUrl("judge"));
+    }
+
+    function getEffectiveGenderForNewPlayer() {
+      if (state.gameCategory === "male") return "male";
+      if (state.gameCategory === "female") return "female";
+      return document.getElementById("playerGenderInput").value === "female" ? "female" : "male";
     }
 
     function addPlayer() {
       const nameInput = document.getElementById("playerNameInput");
-      const genderInput = document.getElementById("playerGenderInput");
       const name = nameInput.value.trim();
       if (!name) return;
 
+      const gender = getEffectiveGenderForNewPlayer();
       const newPlayer = {
         id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         name,
-        gender: genderInput.value === "female" ? "female" : "male"
+        gender
       };
 
       state.players.push(newPlayer);
@@ -752,7 +918,7 @@
       state.players = state.players.filter((p) => p.id !== id);
       if (state.detectiveId === id) state.detectiveId = null;
       if (state.killerId === id) state.killerId = null;
-      if (state.players.length < 5) state.roundActive = false;
+      if (state.players.length < MIN_PLAYERS) state.roundActive = false;
       saveState();
       renderSetup();
       renderPlayerSelect();
@@ -764,49 +930,203 @@
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     function updateJudgeRoundMode() {
-      const sel = document.getElementById("judgeRoundModeInput");
-      state.judgePreference = sel.value;
+      state.judgePreference = document.getElementById("judgeRoundModeInput").value;
       saveState();
     }
 
-    function startRound() {
-      const statusEl = document.getElementById("setupStatus");
-      if (state.players.length < 5) {
-        statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `عدد اللاعبين الحالي ${state.players.length}. يلزم 5 لاعبين كحد أدنى لبدء الجولة.`;
-        return;
-      }
+    function updateCrimeInputs() {
+      state.location = document.getElementById("crimeLocationInput").value.trim() || KUWAIT_LOCATIONS[0];
+      state.time = document.getElementById("crimeTimeInput").value.trim() || KUWAIT_TIMES[0];
+      state.clue = document.getElementById("crimeClueInput").value.trim() || CLUE_PIECES[0];
+      saveState();
+      renderPlayerCard();
+      renderJudge();
+    }
 
-      const pref = state.judgePreference || "auto";
-      let chosenRoundType = pref;
-
-      if (pref === "auto") {
-        chosenRoundType = state.activeRoundType === "detective_male" ? "detective_female" : "detective_male";
-      }
-
-      const wantsFemaleDetective = chosenRoundType === "detective_female";
-      const candidates = state.players.filter((p) =>
-        wantsFemaleDetective ? p.gender === "female" : p.gender === "male"
-      );
-
-      const detectivePlayer = candidates.length > 0 ? pickRandom(candidates) : pickRandom(state.players);
-      const remainingForKiller = state.players.filter((p) => p.id !== detectivePlayer.id);
-      const killerPlayer = pickRandom(remainingForKiller);
-
-      state.activeRoundType = chosenRoundType;
-      state.detectiveId = detectivePlayer.id;
-      state.killerId = killerPlayer.id;
+    function randomizeCrimeDetails() {
       state.location = pickRandom(KUWAIT_LOCATIONS);
       state.time = pickRandom(KUWAIT_TIMES);
       state.clue = pickRandom(CLUE_PIECES);
+      syncFormInputs();
+      saveState();
+      renderPlayerCard();
+      renderJudge();
+    }
+
+    function getPlayerEffectiveGender(player) {
+      if (state.gameCategory === "male") return "male";
+      if (state.gameCategory === "female") return "female";
+      return player.gender === "female" ? "female" : "male";
+    }
+
+    function getEligiblePlayers() {
+      if (state.gameCategory === "male") {
+        return state.players.map((p) => ({ ...p, effectiveGender: "male" }));
+      }
+      if (state.gameCategory === "female") {
+        return state.players.map((p) => ({ ...p, effectiveGender: "female" }));
+      }
+      return state.players.map((p) => ({
+        ...p,
+        effectiveGender: p.gender === "female" ? "female" : "male"
+      }));
+    }
+
+    function spinRouletteAndStart() {
+      const statusEl = document.getElementById("setupStatus");
+      const rouletteEl = document.getElementById("rouletteDisplay");
+      const eligible = getEligiblePlayers();
+
+      if (eligible.length < MIN_PLAYERS) {
+        statusEl.className = "status-bar status-warn";
+        statusEl.textContent = `عدد اللاعبين الحالي ${eligible.length}. أضف ${MIN_PLAYERS} لاعبين على الأقل لتشغيل الروليت.`;
+        return;
+      }
+
+      if (rouletteTimer) clearInterval(rouletteTimer);
+
+      const spinLabels = eligible.map((p) =>
+        p.effectiveGender === "female"
+          ? `الروليت تدور: ${p.name} (بنت — محققة / قاتلة / مواطنة)`
+          : `الروليت تدور: ${p.name} (رجال — محقق / قاتل / مواطن)`
+      );
+
+      let step = 0;
+      rouletteTimer = setInterval(() => {
+        rouletteEl.textContent = spinLabels[step % spinLabels.length];
+        step++;
+        if (step >= 12) {
+          clearInterval(rouletteTimer);
+          rouletteTimer = null;
+          finalizeRoundDistribution(eligible);
+        }
+      }, 95);
+    }
+
+    function finalizeRoundDistribution(eligible) {
+      const pref = state.judgePreference || "auto";
+      let detectiveCandidates = eligible;
+
+      if (state.gameCategory === "all") {
+        if (pref === "female") {
+          const fList = eligible.filter((p) => p.effectiveGender === "female");
+          if (fList.length > 0) detectiveCandidates = fList;
+        } else if (pref === "male") {
+          const mList = eligible.filter((p) => p.effectiveGender === "male");
+          if (mList.length > 0) detectiveCandidates = mList;
+        }
+      }
+
+      const detectivePlayer = pickRandom(detectiveCandidates);
+      const remaining = shuffleArray(eligible.filter((p) => p.id !== detectivePlayer.id));
+      const killerPlayer = remaining[0];
+
+      const usedFemale = new Set();
+      const usedMale = new Set();
+      const cardsMap = {};
+
+      // تعيين المحقق / المحققة حسب جنسه الفعلي في الجولة
+      if (detectivePlayer.effectiveGender === "female") {
+        cardsMap[detectivePlayer.id] = {
+          gender: "female",
+          roleType: "detective",
+          roleTitle: "محققة",
+          image: FEMALE_DETECTIVE_IMG
+        };
+        usedFemale.add(FEMALE_DETECTIVE_IMG);
+      } else {
+        cardsMap[detectivePlayer.id] = {
+          gender: "male",
+          roleType: "detective",
+          roleTitle: "محقق",
+          image: MALE_DETECTIVE_IMG
+        };
+        usedMale.add(MALE_DETECTIVE_IMG);
+      }
+
+      // تعيين القاتل / القاتلة حسب جنسه الفعلي في الجولة
+      if (killerPlayer.effectiveGender === "female") {
+        cardsMap[killerPlayer.id] = {
+          gender: "female",
+          roleType: "killer",
+          roleTitle: "قاتلة",
+          image: FEMALE_KILLER_IMG
+        };
+        usedFemale.add(FEMALE_KILLER_IMG);
+      } else {
+        cardsMap[killerPlayer.id] = {
+          gender: "male",
+          roleType: "killer",
+          roleTitle: "قاتل",
+          image: MALE_KILLER_IMG
+        };
+        usedMale.add(MALE_KILLER_IMG);
+      }
+
+      // تجهيز صور المواطنين والمواطنات بدون تكرار وبدون خلط بين الجنسين
+      const freeFemales = shuffleArray(FEMALE_CITIZEN_POOL.filter((img) => !usedFemale.has(img)));
+      const fallbackFemales = shuffleArray(FEMALE_CITIZEN_POOL);
+
+      const freeMales = shuffleArray(MALE_CITIZEN_POOL.filter((img) => !usedMale.has(img)));
+      const fallbackMales = shuffleArray(MALE_CITIZEN_POOL);
+
+      let fPtr = 0;
+      let mPtr = 0;
+
+      remaining.slice(1).forEach((p) => {
+        if (p.effectiveGender === "female") {
+          const chosenImg =
+            fPtr < freeFemales.length
+              ? freeFemales[fPtr++]
+              : fallbackFemales[fPtr++ % fallbackFemales.length];
+          cardsMap[p.id] = {
+            gender: "female",
+            roleType: "citizen",
+            roleTitle: "مواطنة",
+            image: chosenImg
+          };
+        } else {
+          const chosenImg =
+            mPtr < freeMales.length
+              ? freeMales[mPtr++]
+              : fallbackMales[mPtr++ % fallbackMales.length];
+          cardsMap[p.id] = {
+            gender: "male",
+            roleType: "citizen",
+            roleTitle: "مواطن",
+            image: chosenImg
+          };
+        }
+      });
+
+      state.detectiveId = detectivePlayer.id;
+      state.killerId = killerPlayer.id;
+      state.playerCardsMap = cardsMap;
+      if (!state.location) state.location = pickRandom(KUWAIT_LOCATIONS);
+      if (!state.time) state.time = pickRandom(KUWAIT_TIMES);
+      if (!state.clue) state.clue = pickRandom(CLUE_PIECES);
       state.roundActive = true;
       revealPlayerCard = true;
       imageCacheBust = Date.now();
 
       saveState();
+      syncFormInputs();
+
+      const statusEl = document.getElementById("setupStatus");
+      const rouletteEl = document.getElementById("rouletteDisplay");
       statusEl.className = "status-bar status-ok";
-      statusEl.textContent = "تم بدء الجولة وتوزيع الأدوار بنجاح (محقق/محققة واحد فقط + قاتل/قاتلة واحد فقط).";
+      statusEl.textContent = "تم توزيع الأدوار بالروليت بنجاح: صور البنات للبنات والرياجيل للرياجيل بدون خلط.";
+      rouletteEl.textContent = "تم اختيار الأدوار عشوائياً — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
 
       renderPlayerSelect();
       renderPlayerCard();
@@ -814,43 +1134,46 @@
     }
 
     function getRoleDetails(player) {
-      if (!state.roundActive || !state.detectiveId || !state.killerId) {
+      const effGender = getPlayerEffectiveGender(player);
+      const savedCard = state.playerCardsMap && state.playerCardsMap[player.id];
+
+      if (!state.roundActive || !savedCard) {
+        const defaultImg = effGender === "female" ? FEMALE_CITIZEN_POOL[0] : MALE_CITIZEN_POOL[0];
         return {
           isKiller: false,
           roleTitle: "لم تبدأ الجولة بعد",
-          images: [IMG_CITIZEN_FEMALE_B],
-          description: "أضف 5 لاعبين على الأقل ثم ابدأ الجولة من لوحة الحكم."
+          image: defaultImg,
+          description: `أضف ${MIN_PLAYERS} لاعبين ثم اضغط «تشغيل الروليت وتوزيع الأدوار».`
         };
       }
 
-      const isFemale = player.gender === "female";
-
-      if (player.id === state.detectiveId) {
-        const isFemaleRound = state.activeRoundType === "detective_female";
-        return {
-          isKiller: false,
-          roleTitle: isFemaleRound ? "محققة" : "محقق",
-          images: [isFemaleRound ? IMG_DETECTIVE_FEMALE : IMG_DETECTIVE_MALE],
-          description: `أنت ${isFemaleRound ? "المحققة" : "المحقق"} الوحيد في هذه الجولة. الدليل المكتشف: ${state.clue}.`
-        };
-      }
-
-      if (player.id === state.killerId) {
+      if (savedCard.roleType === "killer") {
+        const isFemale = savedCard.gender === "female";
         return {
           isKiller: true,
           roleTitle: isFemale ? "قاتلة" : "قاتل",
-          images: [isFemale ? IMG_KILLER_FEMALE : IMG_KILLER_MALE],
+          image: isFemale ? FEMALE_KILLER_IMG : MALE_KILLER_IMG,
           description: isFemale
-            ? `أنتِ القاتلة — ديربالج لا تتوترين. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
-            : `أنت القاتل — ديربالك لا تتوتر. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
+            ? `أنتِ القاتلة — ديربالج لا تتوترين. مكان الجريمة: ${state.location}، الوقت: ${state.time}.`
+            : `أنت القاتل — ديربالك لا تتوتر. مكان الجريمة: ${state.location}، الوقت: ${state.time}.`
         };
       }
 
-      if (isFemale) {
+      if (savedCard.roleType === "detective") {
+        const isFemale = savedCard.gender === "female";
+        return {
+          isKiller: false,
+          roleTitle: isFemale ? "محققة" : "محقق",
+          image: isFemale ? FEMALE_DETECTIVE_IMG : MALE_DETECTIVE_IMG,
+          description: `أنت ${isFemale ? "المحققة" : "المحقق"} في هذه الجولة. الدليل: ${state.clue}.`
+        };
+      }
+
+      if (savedCard.gender === "female") {
         return {
           isKiller: false,
           roleTitle: "مواطنة",
-          images: [IMG_CITIZEN_FEMALE_A, IMG_CITIZEN_FEMALE_B, IMG_CITIZEN_FEMALE_C],
+          image: savedCard.image || FEMALE_CITIZEN_POOL[0],
           description: "أنت مواطنة. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
         };
       }
@@ -858,7 +1181,7 @@
       return {
         isKiller: false,
         roleTitle: "مواطن",
-        images: [IMG_CITIZEN_MALE_BLUE],
+        image: savedCard.image || MALE_CITIZEN_POOL[0],
         description: "أنت مواطن. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
       };
     }
@@ -867,22 +1190,23 @@
       const listEl = document.getElementById("playersList");
       const statusEl = document.getElementById("setupStatus");
 
-      if (state.players.length < 5) {
+      if (state.players.length < MIN_PLAYERS) {
         statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من 5 كحد أدنى لبدء الجولة.`;
+        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${MIN_PLAYERS} كحد أدنى لتشغيل الروليت.`;
       } else {
         statusEl.className = "status-bar status-ok";
-        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين). يمكن للحكم بدء الجولة الآن.`;
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين). اضغط «تشغيل الروليت وتوزيع الأدوار».`;
       }
 
       listEl.innerHTML = "";
       state.players.forEach((p, idx) => {
+        const effGender = getPlayerEffectiveGender(p);
         const div = document.createElement("div");
         div.className = "player-chip";
         div.innerHTML = `
           <div>
             <div><strong>${idx + 1}. ${escapeHtml(p.name)}</strong></div>
-            <div class="player-meta">${p.gender === "female" ? "بنت" : "رجال"}</div>
+            <div class="player-meta">${effGender === "female" ? "بنت" : "رجال"}</div>
           </div>
           <button class="btn-danger" onclick="removePlayer('${p.id}')">حذف</button>
         `;
@@ -904,9 +1228,10 @@
       }
 
       state.players.forEach((p) => {
+        const effGender = getPlayerEffectiveGender(p);
         const opt = document.createElement("option");
         opt.value = p.id;
-        opt.textContent = `${p.name} (${p.gender === "female" ? "بنت" : "رجال"})`;
+        opt.textContent = `${p.name} (${effGender === "female" ? "بنت" : "رجال"})`;
         sel.appendChild(opt);
       });
 
@@ -936,7 +1261,7 @@
       const frame = img.closest(".img-frame");
       const st = frame ? frame.querySelector(".img-status") : null;
       if (st) {
-        st.textContent = `ارفع أو حدّد اسم صورة القاتل (${filename})`;
+        st.textContent = `الصورة (${filename}) غير موجودة في المستودع أو اسمها مختلف`;
       }
     }
 
@@ -955,13 +1280,13 @@
       const player = state.players.find((p) => p.id === sel.value);
 
       if (!player) {
-        area.innerHTML = `<p class="subtitle">أضف لاعبين من تبويب «الباركود واللاعبين» أولاً.</p>`;
+        area.innerHTML = `<p class="subtitle">أضف لاعبين من تبويب «بداية اللعبة واللاعبين» أولاً.</p>`;
         return;
       }
 
       if (!revealPlayerCard) {
         area.innerHTML = `
-          <div class="role-card" style="text-align:center;">
+          <div class="role-card">
             <h3>الكرت مخفي</h3>
             <p class="subtitle">اضغط «إظهار / إخفاء الكرت» لعرض دورك السري.</p>
           </div>
@@ -970,21 +1295,18 @@
       }
 
       const info = getRoleDetails(player);
-      const imgsHtml = info.images
-        .map((src) => `
-          <div class="img-frame">
-            <img src="${getAssetUrl(src)}" alt="${escapeHtml(info.roleTitle)}" loading="eager" onload="handleImgLoad(this)" onerror="handleImgError(this, '${escapeHtml(src)}')" />
-            <div class="img-status"></div>
-            <button type="button" class="img-retry" onclick="retrySingleImage(this, '${escapeHtml(src)}')">تحديث الصورة</button>
-          </div>
-        `)
-        .join("");
 
       area.innerHTML = `
-        <div class="role-card ${info.isKiller ? "killer-alert" : ""}" style="text-align:center;">
-          <div class="card-gallery">${imgsHtml}</div>
+        <div class="role-card ${info.isKiller ? "killer-alert" : ""}">
+          <div class="card-gallery">
+            <div class="img-frame">
+              <img src="${getAssetUrl(info.image)}" alt="${escapeHtml(info.roleTitle)}" loading="eager" onload="handleImgLoad(this)" onerror="handleImgError(this, '${escapeHtml(info.image)}')" />
+              <div class="img-status"></div>
+              <button type="button" class="img-retry" onclick="retrySingleImage(this, '${escapeHtml(info.image)}')">تحديث الصورة</button>
+            </div>
+          </div>
           <h3 style="margin:0 0 8px; color:${info.isKiller ? "#fca5a5" : "var(--gold)"}; font-size:1.35rem;">${escapeHtml(player.name)} — ${escapeHtml(info.roleTitle)}</h3>
-          <p style="margin:0; line-height:1.6;">${escapeHtml(info.description)}</p>
+          <p style="margin:0; line-height:1.65;">${escapeHtml(info.description)}</p>
         </div>
       `;
     }
@@ -1000,20 +1322,25 @@
       const killer = state.players.find((p) => p.id === state.killerId);
 
       if (!state.roundActive || !detective || !killer) {
-        area.innerHTML = `<p class="subtitle">اختر نوع الجولة (محقق أو محققة) وتأكد من وجود 5 لاعبين على الأقل ثم اضغط «توزيع أدوار جولة جديدة».</p>`;
+        area.innerHTML = `<p class="subtitle">شغّل الروليت بعد إضافة اللاعبين لعرض ملف الجريمة والأدوار هنا.</p>`;
         return;
       }
 
-      const roundLabel = state.activeRoundType === "detective_female" ? "جولة محققة واحدة (8.png)" : "جولة محقق واحد (9.png)";
+      const categoryLabel =
+        state.gameCategory === "male"
+          ? "رجال فقط"
+          : state.gameCategory === "female"
+          ? "بنات فقط"
+          : "الجميع (حسب الاسم والجنس)";
 
       area.innerHTML = `
         <div class="judge-grid">
           <div class="judge-box">
-            <strong>نوع الجولة الحالية</strong>
-            <div>${escapeHtml(roundLabel)}</div>
+            <strong>فئة اللعبة المختارة</strong>
+            <div>${escapeHtml(categoryLabel)}</div>
           </div>
           <div class="judge-box">
-            <strong>مكان الجريمة في الكويت</strong>
+            <strong>مكان الجريمة</strong>
             <div>${escapeHtml(state.location)}</div>
           </div>
           <div class="judge-box">
@@ -1021,11 +1348,15 @@
             <div>${escapeHtml(state.time)}</div>
           </div>
           <div class="judge-box">
-            <strong>المحقق / المحققة (واحد فقط)</strong>
+            <strong>دليل المحقق / المحققة</strong>
+            <div>${escapeHtml(state.clue)}</div>
+          </div>
+          <div class="judge-box">
+            <strong>المحقق / المحققة</strong>
             <div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء ملف الجريمة)"}</div>
           </div>
           <div class="judge-box">
-            <strong>القاتل / القاتلة (واحد فقط)</strong>
+            <strong>القاتل / القاتلة</strong>
             <div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء ملف الجريمة)"}</div>
           </div>
         </div>
@@ -1058,9 +1389,7 @@
     }
 
     function initFromQuery() {
-      document.getElementById("baseUrlInput").value = state.baseUrl;
-      document.getElementById("roomInput").value = state.room;
-      document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
+      syncFormInputs();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
