@@ -26,11 +26,9 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        linear-gradient(rgba(9, 19, 38, 0.88), rgba(9, 19, 38, 0.96)),
-        var(--cover-bg, linear-gradient(180deg, #091326 0%, #0d1b36 100%));
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
+        linear-gradient(rgba(9, 19, 38, 0.85), rgba(9, 19, 38, 0.94)),
+        url("Investigator%20and%20Suspects%20Card%20Game%20(1).png") center/cover fixed no-repeat;
+      background-color: var(--bg-dark);
       padding: 20px 14px 48px;
     }
 
@@ -39,30 +37,8 @@
       margin: 0 auto;
     }
 
-    .cover-banner {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      background: rgba(16, 32, 61, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .cover-thumb {
-      width: 72px;
-      height: 96px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-      background: #091326;
-    }
-
     .hero {
-      background: rgba(16, 32, 61, 0.95);
+      background: rgba(16, 32, 61, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -135,7 +111,7 @@
     }
 
     .card {
-      background: rgba(16, 32, 61, 0.95);
+      background: rgba(16, 32, 61, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -291,8 +267,8 @@
     }
 
     .card-gallery img {
-      width: 180px;
-      height: 220px;
+      width: 165px;
+      height: 165px;
       object-fit: cover;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -302,7 +278,7 @@
     .img-status {
       font-size: 0.78rem;
       color: #fca5a5;
-      max-width: 190px;
+      max-width: 180px;
       word-break: break-all;
     }
 
@@ -342,14 +318,6 @@
 </head>
 <body>
   <div class="container">
-    <div id="coverBanner" class="cover-banner">
-      <img id="coverThumbImg" class="cover-thumb" alt="غلاف اللعبة" />
-      <div>
-        <strong style="color: var(--gold); font-size: 1.05rem; display: block;">غلاف وخلفية حبل الجذب والقاتل</strong>
-        <span class="subtitle">صورة الغلاف مخصصة للخلفية والواجهة فقط ولا تظهر ككرت داخل أدوار اللاعبين</span>
-      </div>
-    </div>
-
     <header class="hero">
       <div class="hero-top">
         <div>
@@ -465,20 +433,17 @@
       "مفتاح سيارة قديم عليه أثر خدش"
     ];
 
-    // صورة الغلاف/الخلفية فقط (غير مدرجة في أي كرت لاعب)
-    const COVER_IMAGE = "cover.png";
-
-    // صور الكروت فقط (بدون صورة الغلاف)
+    // كل الصور الظاهرة في الشاشات مجمعة هنا (بدون صورة الخلفية للكروت)
     const CARD_IMAGES = {
-      killerMale: "killer_male.png",
-      killerFemale: "killer_female.png",
-      detectiveMale: "detective_male.png",
-      detectiveFemale: "detective_female.png",
-      citizenMalePool: ["citizen_m1.png", "citizen_m2.png", "citizen_m3.png"],
-      citizenFemalePool: ["citizen_f1.png", "citizen_f2.png"]
+      detectiveMale: "9.png",
+      detectiveFemale: "8.png",
+      killerMale: "15.png",
+      killerFemale: "16.png",
+      citizenFemalePool: ["11.png", "10.png", "14.png", "17.png", "18.png", "19.png", "20.png", "21.png"],
+      citizenMalePool: ["12.png"]
     };
 
-    const STORAGE_KEY = "habal_aljazb_state_v17";
+    const STORAGE_KEY = "habal_aljazb_state_v16";
 
     let state = loadState();
     let revealPlayerCard = true;
@@ -525,7 +490,6 @@
       document.getElementById("baseUrlInput").value = state.baseUrl;
       document.getElementById("roomInput").value = state.room;
       document.getElementById("judgeRoundModeInput").value = state.judgePreference;
-      applyCoverTheme();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
@@ -549,38 +513,20 @@
       return `${encoded}${sep}v=${imageCacheBust}`;
     }
 
-    function applyCoverTheme() {
-      const coverUrl = getAssetUrl(COVER_IMAGE);
-      document.body.style.setProperty("--cover-bg", `url("${coverUrl}")`);
-      const thumb = document.getElementById("coverThumbImg");
-      const banner = document.getElementById("coverBanner");
-      if (thumb) {
-        thumb.onload = () => {
-          if (banner) banner.classList.remove("hidden");
-        };
-        thumb.onerror = () => {
-          document.body.style.setProperty("--cover-bg", "linear-gradient(180deg, #091326 0%, #0d1b36 100%)");
-          if (banner) banner.classList.add("hidden");
-        };
-        thumb.src = coverUrl;
-      }
-    }
-
-    function getCardOnlyImages() {
+    function getAllConfiguredImages() {
       return [
-        CARD_IMAGES.killerMale,
-        CARD_IMAGES.killerFemale,
         CARD_IMAGES.detectiveMale,
         CARD_IMAGES.detectiveFemale,
-        ...CARD_IMAGES.citizenMalePool,
-        ...CARD_IMAGES.citizenFemalePool
+        CARD_IMAGES.killerMale,
+        CARD_IMAGES.killerFemale,
+        ...CARD_IMAGES.citizenFemalePool,
+        ...CARD_IMAGES.citizenMalePool
       ].filter(Boolean);
     }
 
     function forceReloadImages() {
       imageCacheBust = Date.now();
-      applyCoverTheme();
-      getCardOnlyImages().forEach((file) => {
+      getAllConfiguredImages().forEach((file) => {
         const pre = new Image();
         pre.src = getAssetUrl(file);
       });
@@ -881,11 +827,11 @@
       const detectivePlayer =
         detectiveCandidates.length > 0 ? pickRandom(detectiveCandidates) : pickRandom(state.players);
 
-      // 2) قاتل أو قاتلة واحد فقط من بقية اللاعبين
+      // 2) قاتل أو قاتلة واحد فقط مضمون من بقية اللاعبين
       const others = shuffleArray(state.players.filter((p) => p.id !== detectivePlayer.id));
       const killerPlayer = others[0];
 
-      // 3) توزيع صور مختلفة للبقية بدون تكرار مزعج وبدون صورة الغلاف
+      // 3) توزيع صور مختلفة للبقية بدون تكرار مزعج
       const imageMap = {};
       imageMap[detectivePlayer.id] = wantsFemaleDetective
         ? CARD_IMAGES.detectiveFemale
@@ -895,28 +841,32 @@
 
       const usedImages = new Set([imageMap[detectivePlayer.id], imageMap[killerPlayer.id]]);
 
-      const availableMales = shuffleArray(
-        CARD_IMAGES.citizenMalePool.filter((img) => !usedImages.has(img))
-      );
-      const fallbackMales = shuffleArray(CARD_IMAGES.citizenMalePool);
-
       const availableFemales = shuffleArray(
         CARD_IMAGES.citizenFemalePool.filter((img) => !usedImages.has(img))
       );
       const fallbackFemales = shuffleArray(CARD_IMAGES.citizenFemalePool);
 
-      let mIdx = 0;
+      const availableMales = shuffleArray(
+        CARD_IMAGES.citizenMalePool.filter((img) => !usedImages.has(img))
+      );
+      const fallbackMales = shuffleArray(CARD_IMAGES.citizenMalePool);
+
       let fIdx = 0;
+      let mIdx = 0;
 
       others.slice(1).forEach((p) => {
-        if (p.gender === "male") {
-          imageMap[p.id] = mIdx < availableMales.length
-            ? availableMales[mIdx++]
-            : fallbackMales[mIdx++ % fallbackMales.length];
+        if (p.gender === "female") {
+          if (fIdx < availableFemales.length) {
+            imageMap[p.id] = availableFemales[fIdx++];
+          } else {
+            imageMap[p.id] = fallbackFemales[fIdx++ % fallbackFemales.length];
+          }
         } else {
-          imageMap[p.id] = fIdx < availableFemales.length
-            ? availableFemales[fIdx++]
-            : fallbackFemales[fIdx++ % fallbackFemales.length];
+          if (mIdx < availableMales.length) {
+            imageMap[p.id] = availableMales[mIdx++];
+          } else {
+            imageMap[p.id] = fallbackMales[mIdx++ % fallbackMales.length];
+          }
         }
       });
 
@@ -933,7 +883,7 @@
 
       saveState();
       statusEl.className = "status-bar status-ok";
-      statusEl.textContent = "تم بدء الجولة وتوزيع الأدوار بنجاح لـ 6 لاعبين بدون تكرار.";
+      statusEl.textContent = "تم بدء الجولة وتوزيع الأدوار بنجاح لـ 6 لاعبين (محقق/محققة واحد + قاتل/قاتلة واحد).";
 
       renderPlayerSelect();
       renderPlayerCard();
@@ -971,7 +921,7 @@
         return {
           isKiller: true,
           roleTitle: isFemale ? "قاتلة" : "قاتل",
-          images: [mappedImg || (isFemale ? CARD_IMAGES.21.png : CARD_IMAGES.Investigator and Suspects Card Game.png)],
+          images: [mappedImg || (isFemale ? CARD_IMAGES.killerFemale : CARD_IMAGES.killerMale)],
           description: isFemale
             ? `أنتِ القاتلة — ديربالج لا تتوترين. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
             : `أنت القاتل — ديربالك لا تتوتر. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
@@ -983,7 +933,7 @@
           isKiller: false,
           roleTitle: "مواطنة",
           images: [mappedImg || CARD_IMAGES.citizenFemalePool[0]],
-          description: "أنتي مواطنة — خلج واثقة. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
+          description: "أنت مواطنة. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
         };
       }
 
@@ -991,7 +941,7 @@
         isKiller: false,
         roleTitle: "مواطن",
         images: [mappedImg || CARD_IMAGES.citizenMalePool[0]],
-        description: "أنت مواطن — خلك واثق. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
+        description: "أنت مواطن. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
       };
     }
 
@@ -1196,7 +1146,6 @@
       document.getElementById("baseUrlInput").value = state.baseUrl;
       document.getElementById("roomInput").value = state.room;
       document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
-      applyCoverTheme();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
