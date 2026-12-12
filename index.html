@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حبل الجذب والقاتل</title>
+  <title>القاتل بينا</title>
   <style>
     :root {
       --bg-dark: #091326;
@@ -391,7 +391,7 @@
     <header class="hero">
       <div class="hero-top">
         <div>
-          <h1>حبل الجذب والقاتل</h1>
+          <h1>القاتل بينا</h1>
           <p class="subtitle">بداية اللعبة: رجال • بنات • الجميع — روليت عشوائي بدون خلط صور البنات والرياجيل</p>
         </div>
         <div class="nav-tabs">
@@ -492,24 +492,24 @@
 
       <div class="judge-form-grid">
         <div class="field-group">
-          <label for="crimeLocationInput">مكان الجريمة (قابل للتعديل)</label>
+          <label for="crimeLocationInput">المنطقة السكنية (قابل للتعديل)</label>
           <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
         </div>
         <div class="field-group">
-          <label for="blockNumberInput">القطعة / قطعة كم (قابل للتعديل)</label>
+          <label for="blockNumberInput">القطعة السكنية (قابل للتعديل)</label>
           <input id="blockNumberInput" type="text" onchange="updateCrimeInputs()" />
+        </div>
+        <div class="field-group">
+          <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
+          <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
         </div>
         <div class="field-group">
           <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
           <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
         </div>
         <div class="field-group">
-          <label for="crimeClueInput">القطعة / الدليل (قابل للتعديل)</label>
+          <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
           <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
-        </div>
-        <div class="field-group">
-          <label for="pieceSpotInput">مكان القطعة بالضبط (قابل للتعديل)</label>
-          <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
         </div>
       </div>
 
@@ -528,7 +528,9 @@
       "أبراج الكويت",
       "مارينا مول",
       "الفنار",
-      "الجهراء"
+      "الجهراء",
+      "صباح السالم",
+      "العقيلة"
     ];
 
     const KUWAIT_BLOCK_NUMBERS = [
@@ -537,7 +539,22 @@
       "قطعة 3",
       "قطعة 4",
       "قطعة 5",
-      "قطعة 7"
+      "قطعة 6",
+      "قطعة 7",
+      "قطعة 8",
+      "قطعة 9",
+      "قطعة 10"
+    ];
+
+    const CRIME_SCENES = [
+      "خلف المسجد",
+      "بالبراحة",
+      "خلف الجمعية",
+      "مصافط مطعم الجمعية",
+      "مصافط المستوصف",
+      "عند الفرع",
+      "خلف الدوانية",
+      "عند الحديقة الداخلية"
     ];
 
     const KUWAIT_TIMES = [
@@ -554,15 +571,8 @@
       "منديل معطر برائحة عود مميزة",
       "بطاقة دخول منسية قرب الباب",
       "خيط قماش داكن عالق بحافة الطاولة",
-      "مفتاح سيارة قديم عليه أثر خدش"
-    ];
-
-    const PIECE_EXACT_SPOTS = [
-      "تحت الكرسي الخشبي الزاوية اليسرى",
-      "خلف المزهريات قرب الممر الجانبي",
-      "داخل سلة المهملات القريبة من الباب الخلفي",
-      "ملقاة على الدرج السفلي بجانب العمود",
-      "تحت الطاولة المعدنية قرب النافذة"
+      "مفتاح سيارة قديم عليه أثر خدش",
+      "سماعة لاسلكية فردية ملقاة على الأرض"
     ];
 
     // 10.png مخصصة لخلفية الأبلكيشن فقط ولا تدخل ضمن أي كرت لاعب
@@ -578,7 +588,7 @@
     const MALE_KILLER_IMG = "17.png";
     const MALE_CITIZEN_POOL = ["18.png", "20.png"];
 
-    const STORAGE_KEY = "habal_aljazb_state_v20";
+    const STORAGE_KEY = "al_qatel_baynana_state_v22";
 
     let state = loadState();
     let revealPlayerCard = true;
@@ -594,12 +604,12 @@
         players: [],
         roundActive: false,
         judgePreference: "auto",
-        location: KUWAIT_LOCATIONS[0],
-        blockNumber: "قطعة 2",
-        time: KUWAIT_TIMES[0],
-        clue: CLUE_PIECES[0],
-        pieceSpot: PIECE_EXACT_SPOTS[0],
-        killerMissingField: "blockNumber", // blockNumber | pieceSpot | clue | time
+        location: pickRandom(KUWAIT_LOCATIONS),
+        blockNumber: pickRandom(KUWAIT_BLOCK_NUMBERS),
+        pieceSpot: pickRandom(CRIME_SCENES),
+        time: pickRandom(KUWAIT_TIMES),
+        clue: pickRandom(CLUE_PIECES),
+        killerMissingField: "pieceSpot", // pieceSpot | blockNumber
         detectiveId: null,
         killerId: null,
         playerCardsMap: {}
@@ -639,10 +649,10 @@
       document.getElementById("roomInput").value = state.room;
       document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
       document.getElementById("crimeLocationInput").value = state.location || KUWAIT_LOCATIONS[0];
-      document.getElementById("blockNumberInput").value = state.blockNumber || "قطعة 2";
+      document.getElementById("blockNumberInput").value = state.blockNumber || KUWAIT_BLOCK_NUMBERS[0];
+      document.getElementById("pieceSpotInput").value = state.pieceSpot || CRIME_SCENES[0];
       document.getElementById("crimeTimeInput").value = state.time || KUWAIT_TIMES[0];
       document.getElementById("crimeClueInput").value = state.clue || CLUE_PIECES[0];
-      document.getElementById("pieceSpotInput").value = state.pieceSpot || PIECE_EXACT_SPOTS[0];
       updateCategoryButtons();
     }
 
@@ -976,22 +986,26 @@
 
     function updateCrimeInputs() {
       state.location = document.getElementById("crimeLocationInput").value.trim() || KUWAIT_LOCATIONS[0];
-      state.blockNumber = document.getElementById("blockNumberInput").value.trim() || "قطعة 2";
+      state.blockNumber = document.getElementById("blockNumberInput").value.trim() || KUWAIT_BLOCK_NUMBERS[0];
+      state.pieceSpot = document.getElementById("pieceSpotInput").value.trim() || CRIME_SCENES[0];
       state.time = document.getElementById("crimeTimeInput").value.trim() || KUWAIT_TIMES[0];
       state.clue = document.getElementById("crimeClueInput").value.trim() || CLUE_PIECES[0];
-      state.pieceSpot = document.getElementById("pieceSpotInput").value.trim() || PIECE_EXACT_SPOTS[0];
       saveState();
       renderPlayerCard();
       renderJudge();
     }
 
-    function randomizeCrimeDetails() {
+    function generateFreshRandomCrime() {
       state.location = pickRandom(KUWAIT_LOCATIONS);
       state.blockNumber = pickRandom(KUWAIT_BLOCK_NUMBERS);
+      state.pieceSpot = pickRandom(CRIME_SCENES);
       state.time = pickRandom(KUWAIT_TIMES);
       state.clue = pickRandom(CLUE_PIECES);
-      state.pieceSpot = pickRandom(PIECE_EXACT_SPOTS);
-      state.killerMissingField = "blockNumber";
+      state.killerMissingField = pickRandom(["pieceSpot", "blockNumber"]);
+    }
+
+    function randomizeCrimeDetails() {
+      generateFreshRandomCrime();
       syncFormInputs();
       saveState();
       renderPlayerCard();
@@ -1141,15 +1155,11 @@
         }
       });
 
+      generateFreshRandomCrime();
+
       state.detectiveId = detectivePlayer.id;
       state.killerId = killerPlayer.id;
       state.playerCardsMap = cardsMap;
-      if (!state.location) state.location = pickRandom(KUWAIT_LOCATIONS);
-      if (!state.blockNumber) state.blockNumber = "قطعة 2";
-      if (!state.time) state.time = pickRandom(KUWAIT_TIMES);
-      if (!state.clue) state.clue = pickRandom(CLUE_PIECES);
-      if (!state.pieceSpot) state.pieceSpot = pickRandom(PIECE_EXACT_SPOTS);
-      state.killerMissingField = "blockNumber";
       state.roundActive = true;
       revealPlayerCard = true;
       imageCacheBust = Date.now();
@@ -1160,7 +1170,7 @@
       const statusEl = document.getElementById("setupStatus");
       const rouletteEl = document.getElementById("rouletteDisplay");
       statusEl.className = "status-bar status-ok";
-      statusEl.textContent = "تم توزيع الأدوار بالروليت بنجاح: المحقق يملك القطعة والرقم والقاتل ينقصه رقم القطعة.";
+      statusEl.textContent = "تم بدء جولة جديدة في لعبة القاتل بينا بنجاح.";
       rouletteEl.textContent = "تم اختيار الأدوار عشوائياً — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
 
       renderPlayerSelect();
@@ -1169,10 +1179,8 @@
     }
 
     function getMissingPartLabel() {
-      if (state.killerMissingField === "clue") return "القطعة / الدليل مفقود عندك";
-      if (state.killerMissingField === "time") return "وقت الجريمة مفقود عندك";
-      if (state.killerMissingField === "pieceSpot") return "مكان القطعة بالضبط مفقود عندك";
-      return "القطعة / قطعة كم مفقودة عندك";
+      if (state.killerMissingField === "blockNumber") return "القطعة السكنية مفقودة عند القاتل";
+      return "مكان الجريمة (مثل خلف المسجد / البراحة / مصافط الجمعية) مفقود عند القاتل";
     }
 
     function buildKillerDescription(isFemale) {
@@ -1180,25 +1188,19 @@
         ? "أنتِ القاتلة — ديربالج لا تتوترين."
         : "أنت القاتل — ديربالك لا تتوتر.";
 
-      const locLine = `مكان الجريمة: ${state.location}.`;
+      const areaLine = `المنطقة: ${state.location}.`;
       const blockLine =
         state.killerMissingField === "blockNumber"
-          ? "القطعة / قطعة كم: [جزء مفقود — غير ظاهر لك]."
-          : `القطعة / قطعة كم: ${state.blockNumber}.`;
-      const timeLine =
-        state.killerMissingField === "time"
-          ? "الوقت: [جزء مفقود — غير ظاهر لك]."
-          : `الوقت: ${state.time}.`;
-      const clueLine =
-        state.killerMissingField === "clue"
-          ? "القطعة / الدليل: [جزء مفقود — غير ظاهر لك]."
-          : `القطعة / الدليل: ${state.clue}.`;
+          ? "القطعة السكنية: [جزء مفقود — غير ظاهر لك]."
+          : `القطعة السكنية: ${state.blockNumber}.`;
       const spotLine =
         state.killerMissingField === "pieceSpot"
-          ? "مكان القطعة بالضبط: [جزء مفقود — غير ظاهر لك]."
-          : `مكان القطعة بالضبط: ${state.pieceSpot}.`;
+          ? "مكان الجريمة: [جزء مفقود — غير ظاهر لك]."
+          : `مكان الجريمة: ${state.pieceSpot}.`;
+      const timeLine = `الوقت: ${state.time}.`;
+      const clueLine = `الدليل: ${state.clue}.`;
 
-      return `${opener} ${locLine} ${blockLine} ${timeLine} ${clueLine} ${spotLine}`;
+      return `${opener} ${areaLine} ${blockLine} ${spotLine} ${timeLine} ${clueLine}`;
     }
 
     function getRoleDetails(player) {
@@ -1232,7 +1234,7 @@
           isKiller: false,
           roleTitle: isFemale ? "محققة" : "محقق",
           image: isFemale ? FEMALE_DETECTIVE_IMG : MALE_DETECTIVE_IMG,
-          description: `أنت ${roleLabel} — الصورة كاملة عندك: مكان الجريمة (${state.location} — ${state.blockNumber})، الوقت (${state.time})، القطعة (${state.clue})، ومكان القطعة بالضبط (${state.pieceSpot}).`
+          description: `أنت ${roleLabel} — الصورة كاملة عندك: المنطقة (${state.location})، القطعة السكنية (${state.blockNumber})، مكان الجريمة (${state.pieceSpot})، الوقت (${state.time})، والدليل (${state.clue}).`
         };
       }
 
@@ -1407,24 +1409,24 @@
             <div>${escapeHtml(categoryLabel)}</div>
           </div>
           <div class="judge-box">
-            <strong>مكان الجريمة</strong>
+            <strong>المنطقة السكنية</strong>
             <div>${escapeHtml(state.location)}</div>
           </div>
           <div class="judge-box">
-            <strong>القطعة / قطعة كم</strong>
+            <strong>القطعة السكنية</strong>
             <div>${escapeHtml(state.blockNumber)}</div>
+          </div>
+          <div class="judge-box">
+            <strong>مكان الجريمة</strong>
+            <div>${escapeHtml(state.pieceSpot)}</div>
           </div>
           <div class="judge-box">
             <strong>وقت الجريمة</strong>
             <div>${escapeHtml(state.time)}</div>
           </div>
           <div class="judge-box">
-            <strong>القطعة / الدليل</strong>
+            <strong>الدليل / القطعة</strong>
             <div>${escapeHtml(state.clue)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>مكان القطعة بالضبط</strong>
-            <div>${escapeHtml(state.pieceSpot)}</div>
           </div>
           <div class="judge-box">
             <strong>الجزء المفقود عند القاتل</strong>
