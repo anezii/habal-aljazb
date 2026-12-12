@@ -72,6 +72,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
     button {
@@ -108,8 +109,8 @@
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 6px 11px;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      font-size: 0.88rem;
     }
 
     .card {
@@ -125,6 +126,59 @@
       margin: 0 0 12px;
       font-size: 1.2rem;
       color: var(--gold);
+    }
+
+    .auth-box {
+      max-width: 440px;
+      margin: 24px auto;
+      background: #0b162b;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+    }
+
+    .auth-box h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      background: #091326;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
     }
 
     .mode-chooser {
@@ -158,33 +212,6 @@
     .mode-btn span {
       font-size: 0.85rem;
       color: var(--muted);
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    input, select, textarea {
-      background: #091326;
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--gold);
     }
 
     .input-url {
@@ -279,17 +306,9 @@
       font-size: 0.92rem;
     }
 
-    .status-ok {
-      color: #86efac;
-    }
-
-    .status-warn {
-      color: #fde047;
-    }
-
-    .status-err {
-      color: #fca5a5;
-    }
+    .status-ok { color: #86efac; }
+    .status-warn { color: #fde047; }
+    .status-err { color: #fca5a5; }
 
     .roulette-box {
       margin-top: 14px;
@@ -371,36 +390,12 @@
       margin: 14px auto;
     }
 
-    .lock-box h3 {
-      margin: 0 0 8px;
-      color: #fca5a5;
-      font-size: 1.2rem;
-    }
-
-    .lock-box p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
     .judge-form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-top: 12px;
       margin-bottom: 14px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .field-group label {
-      font-size: 0.86rem;
-      color: var(--muted);
     }
 
     .judge-grid {
@@ -423,6 +418,15 @@
       margin-bottom: 6px;
     }
 
+    .user-badge {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #0b162b;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -434,175 +438,191 @@
       <div class="hero-top">
         <div>
           <h1>القاتل بينا</h1>
-          <p class="subtitle">صاحب اللعبة يملك الصلاحيات الكاملة • الحكم فقط يشغّل الروليت ويبدا الجولة</p>
+          <p class="subtitle">دخول بحساب إيميل وباسورد • الحكم فقط يشغّل الروليت ويبدا الجولة</p>
         </div>
-        <div class="nav-tabs">
+        <div id="appHeaderControls" class="nav-tabs hidden">
+          <span id="currentUserBadge" class="user-badge"></span>
           <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">بداية اللعبة واللاعبين</button>
           <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">دخول لاعب</button>
           <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم 🔒</button>
-          <button id="tabOwner" class="btn-panel" onclick="switchTab('owner')">صلاحيات المالك 🛡️</button>
+          <button id="tabOwner" class="btn-panel hidden" onclick="switchTab('owner')">صلاحيات المالك 🛡️</button>
+          <button class="btn-danger" onclick="logoutAccount()">خروج</button>
         </div>
       </div>
     </header>
 
-    <div id="maintenanceBanner" class="card hidden" style="border-color: rgba(239, 68, 68, 0.6);">
-      <h2 style="color:#fca5a5;">اللعبة متوقفة مؤقتاً من صاحب اللعبة</h2>
-      <p class="subtitle">قام صاحب اللعبة بإيقاف بدء الجولات أو الدخول مؤقتاً. يمكن لصاحب اللعبة إعادة تشغيلها من تبويب «صلاحيات المالك 🛡️».</p>
-    </div>
+    <!-- شاشة تسجيل الدخول / إنشاء حساب بإيميل وباسورد -->
+    <section id="viewAuth" class="card">
+      <div class="auth-box">
+        <h2 id="authTitle">تسجيل الدخول إلى «القاتل بينا»</h2>
+        <p class="subtitle" style="text-align:center; margin-bottom:16px;">
+          أدخل الإيميل وكلمة المرور للدخول أو إنشاء حساب لاعب جديد
+        </p>
 
-    <section id="viewSetup" class="card">
-      <h2>1. اختر بداية اللعبة (رجال - بنات - الجميع)</h2>
-      <div class="mode-chooser">
-        <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
-          <strong>رجال</strong>
-          <span>الأدوار والصور للرياجيل فقط بدون أي صورة بنت</span>
-        </button>
-        <button id="modeBtnFemale" type="button" class="mode-btn" onclick="setGameCategory('female')">
-          <strong>بنات</strong>
-          <span>الأدوار والصور للبنات فقط بدون أي صورة رجال</span>
-        </button>
-        <button id="modeBtnAll" type="button" class="mode-btn active" onclick="setGameCategory('all')">
-          <strong>الجميع</strong>
-          <span>حسب اختيار الاسم والجنس لكل لاعب بدقة</span>
-        </button>
-      </div>
-
-      <h2>2. إعداد الجلسة والباركود</h2>
-      <div class="row">
-        <input id="baseUrlInput" class="input-url" type="text" value="https://anezii.github.io/habal-aljazb" placeholder="https://anezii.github.io/habal-aljazb" />
-        <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" title="رمز الغرفة" />
-        <button class="btn-gold" onclick="renderQRs()">توليد الباركود</button>
-        <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
-        <button class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
-      </div>
-
-      <div class="qr-grid">
-        <div class="qr-box">
-          <h3>باركود اللاعبين</h3>
-          <p>كل لاعب يختار اسمه ويشوف كرته لحاله (بدون صلاحية الحكم أو المالك)</p>
-          <div class="qr-canvas-wrap">
-            <canvas id="qrPlayerCanvas" class="qr-canvas" width="175" height="175"></canvas>
-          </div>
+        <div class="field-group">
+          <label for="authEmailInput">البريد الإلكتروني (الإيميل)</label>
+          <input id="authEmailInput" type="email" dir="ltr" placeholder="name@example.com" onkeydown="if(event.key==='Enter') submitAuth();" />
         </div>
 
-        <div class="qr-box">
-          <h3>باركود الحكم (خاص) 🔒</h3>
-          <p>يفتح لوحة الحكم لتشغيل الروليت وبدء الجولة</p>
-          <div class="qr-canvas-wrap">
-            <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
-          </div>
+        <div class="field-group">
+          <label for="authPasswordInput">كلمة المرور (الباسورد)</label>
+          <input id="authPasswordInput" type="password" dir="ltr" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAuth();" />
         </div>
+
+        <div class="row" style="justify-content:center; margin-top:14px;">
+          <button id="authSubmitBtn" class="btn-gold" onclick="submitAuth()">دخول</button>
+          <button type="button" class="btn-panel" onclick="toggleAuthMode()">إنشاء حساب جديد</button>
+        </div>
+
+        <div id="authMsg" class="status-bar status-err hidden"></div>
       </div>
-
-      <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
-
-      <h2>3. إضافة اللاعبين</h2>
-      <div class="row">
-        <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
-        <select id="playerGenderInput">
-          <option value="male">رجال</option>
-          <option value="female">بنت</option>
-        </select>
-        <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
-      </div>
-
-      <div class="roulette-box">
-        <div id="rouletteDisplay" class="roulette-label">بانتظار الحكم لتشغيل الروليت وبدء الجولة</div>
-      </div>
-
-      <div id="setupStatus" class="status-bar"></div>
-      <div id="playersList" class="players-list"></div>
     </section>
 
-    <section id="viewPlayer" class="card hidden">
-      <h2>بطاقة اللاعب السرية</h2>
-      <div class="row">
-        <select id="activePlayerSelect" onchange="renderPlayerCard()"></select>
-        <button class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
-        <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
+    <!-- محتوى اللعبة بعد تسجيل الدخول -->
+    <div id="gameAppWrapper" class="hidden">
+      <div id="maintenanceBanner" class="card hidden" style="border-color: rgba(239, 68, 68, 0.6);">
+        <h2 style="color:#fca5a5;">اللعبة متوقفة مؤقتاً من صاحب اللعبة</h2>
+        <p class="subtitle">قام صاحب اللعبة بإيقاف بدء الجولات مؤقتاً.</p>
       </div>
-      <div id="playerCardArea"></div>
-    </section>
 
-    <section id="viewJudge" class="card hidden">
-      <h2>لوحة الحكم 🔒 (الحكم فقط يضغط الروليت ويبدا الجولة)</h2>
-
-      <div id="judgeLockScreen" class="lock-box">
-        <h3>هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
-        <p>أدخل الرقم السري للحكم لتشغيل الروليت وبدء الجولة ومعرفة القاتل والمحقق.</p>
-        <div class="row" style="justify-content:center;">
-          <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="رقم الحكم" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
-          <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
+      <section id="viewSetup" class="card">
+        <h2>1. اختر بداية اللعبة (رجال - بنات - الجميع)</h2>
+        <div class="mode-chooser">
+          <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
+            <strong>رجال</strong>
+            <span>الأدوار والصور للرياجيل فقط بدون أي صورة بنت</span>
+          </button>
+          <button id="modeBtnFemale" type="button" class="mode-btn" onclick="setGameCategory('female')">
+            <strong>بنات</strong>
+            <span>الأدوار والصور للبنات فقط بدون أي صورة رجال</span>
+          </button>
+          <button id="modeBtnAll" type="button" class="mode-btn active" onclick="setGameCategory('all')">
+            <strong>الجميع</strong>
+            <span>حسب اختيار الاسم والجنس لكل لاعب بدقة</span>
+          </button>
         </div>
-        <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
-      </div>
 
-      <div id="judgeUnlockedContent" class="hidden">
+        <h2>2. إعداد الجلسة والباركود</h2>
         <div class="row">
-          <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
-            <option value="auto">تلقائي حسب الفئة واللاعبين</option>
-            <option value="male">تفضيل محقق (رجال)</option>
-            <option value="female">تفضيل محققة (بنت)</option>
+          <input id="baseUrlInput" class="input-url" type="text" value="https://anezii.github.io/al8atl-bena" placeholder="https://anezii.github.io/al8atl-bena" />
+          <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" title="رمز الغرفة" />
+          <button class="btn-gold" onclick="renderQRs()">توليد الباركود</button>
+          <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
+          <button class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
+        </div>
+
+        <div class="qr-grid">
+          <div class="qr-box">
+            <h3>باركود اللاعبين</h3>
+            <p>كل لاعب يدخل بحسابه ويختار اسمه ويشوف كرته لحاله</p>
+            <div class="qr-canvas-wrap">
+              <canvas id="qrPlayerCanvas" class="qr-canvas" width="175" height="175"></canvas>
+            </div>
+          </div>
+
+          <div class="qr-box">
+            <h3>باركود الحكم (خاص) 🔒</h3>
+            <p>يفتح لوحة الحكم لتشغيل الروليت وبدء الجولة</p>
+            <div class="qr-canvas-wrap">
+              <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
+
+        <h2>3. إضافة اللاعبين</h2>
+        <div class="row">
+          <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
+          <select id="playerGenderInput">
+            <option value="male">رجال</option>
+            <option value="female">بنت</option>
           </select>
-          <button class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
-          <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
-          <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
-          <button class="btn-danger" onclick="lockJudgePanel()">قفل لوحة الحكم 🔒</button>
+          <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
         </div>
 
-        <div class="judge-form-grid">
-          <div class="field-group">
-            <label for="crimeLocationInput">المنطقة السكنية (قابل للتعديل)</label>
-            <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
-          </div>
-          <div class="field-group">
-            <label for="blockNumberInput">القطعة السكنية (قابل للتعديل)</label>
-            <input id="blockNumberInput" type="text" onchange="updateCrimeInputs()" />
-          </div>
-          <div class="field-group">
-            <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
-            <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
-          </div>
-          <div class="field-group">
-            <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
-            <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
-          </div>
-          <div class="field-group">
-            <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
-            <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
-          </div>
+        <div class="roulette-box">
+          <div id="rouletteDisplay" class="roulette-label">بانتظار الحكم لتشغيل الروليت وبدء الجولة</div>
         </div>
 
-        <div id="judgeStatusMsg" class="status-bar hidden"></div>
-        <div id="judgeArea"></div>
-      </div>
-    </section>
+        <div id="setupStatus" class="status-bar"></div>
+        <div id="playersList" class="players-list"></div>
+      </section>
 
-    <section id="viewOwner" class="card hidden">
-      <h2>صلاحيات المالك 🛡️ (تحكم كامل لصاحب اللعبة)</h2>
-
-      <div id="ownerLockScreen" class="lock-box">
-        <h3>لوحة صاحب اللعبة مقفلة</h3>
-        <p>أدخل رمز المالك السري لإدارة إعدادات اللعبة، قفل/فتح اللعبة، وتعديل بيانات الجرائم.</p>
-        <div class="row" style="justify-content:center;">
-          <input id="ownerPinUnlockInput" class="input-pin" type="password" placeholder="رمز المالك" onkeydown="if(event.key==='Enter') unlockOwnerPanel();" />
-          <button class="btn-gold" onclick="unlockOwnerPanel()">دخول المالك</button>
+      <section id="viewPlayer" class="card hidden">
+        <h2>بطاقة اللاعب السرية</h2>
+        <div class="row">
+          <select id="activePlayerSelect" onchange="renderPlayerCard()"></select>
+          <button class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
+          <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
         </div>
-        <div id="ownerLockMsg" class="status-bar status-err hidden"></div>
-      </div>
+        <div id="playerCardArea"></div>
+      </section>
 
-      <div id="ownerUnlockedContent" class="hidden">
+      <section id="viewJudge" class="card hidden">
+        <h2>لوحة الحكم 🔒 (الحكم فقط يضغط الروليت ويبدا الجولة)</h2>
+
+        <div id="judgeLockScreen" class="lock-box">
+          <h3>هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
+          <p>أدخل الرقم السري للحكم لتشغيل الروليت وبدء الجولة ومعرفة القاتل والمحقق.</p>
+          <div class="row" style="justify-content:center;">
+            <input id="judgePinUnlockInput" class="input-pin" type="password" placeholder="رقم الحكم" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
+            <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
+          </div>
+          <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
+        </div>
+
+        <div id="judgeUnlockedContent" class="hidden">
+          <div class="row">
+            <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
+              <option value="auto">تلقائي حسب الفئة واللاعبين</option>
+              <option value="male">تفضيل محقق (رجال)</option>
+              <option value="female">تفضيل محققة (بنت)</option>
+            </select>
+            <button class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
+            <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
+            <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
+            <button class="btn-danger" onclick="lockJudgePanel()">قفل لوحة الحكم 🔒</button>
+          </div>
+
+          <div class="judge-form-grid">
+            <div class="field-group">
+              <label for="crimeLocationInput">المنطقة السكنية (قابل للتعديل)</label>
+              <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="blockNumberInput">القطعة السكنية (قابل للتعديل)</label>
+              <input id="blockNumberInput" type="text" onchange="updateCrimeInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
+              <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
+              <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
+              <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
+            </div>
+          </div>
+
+          <div id="judgeStatusMsg" class="status-bar hidden"></div>
+          <div id="judgeArea"></div>
+        </div>
+      </section>
+
+      <!-- صلاحيات المالك تظهر فقط لحساب المالك OWNER_EMAIL -->
+      <section id="viewOwner" class="card hidden">
+        <h2>صلاحيات المالك 🛡️ (خاصة بك أنت فقط كصاحب اللعبة)</h2>
+
         <div class="row" style="margin-bottom:14px;">
           <button id="toggleGameActiveBtn" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
           <button class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
-          <button class="btn-danger" onclick="lockOwnerPanel()">قفل لوحة المالك 🔒</button>
         </div>
 
         <div class="judge-form-grid">
-          <div class="field-group">
-            <label for="ownerPinInput">تغيير رمز المالك السري</label>
-            <input id="ownerPinInput" class="input-pin" type="password" maxlength="12" onchange="saveOwnerSecuritySettings()" />
-          </div>
           <div class="field-group">
             <label for="judgePinOwnerInput">تغيير رقم الحكم السري</label>
             <input id="judgePinOwnerInput" class="input-pin" type="password" maxlength="12" onchange="saveOwnerSecuritySettings()" />
@@ -614,12 +634,12 @@
         </div>
 
         <div class="field-group">
-          <label for="ownerLocationsTextarea">المناطق السكنية (افصل بين كل منطقة بفاصلة أو سطر جديد)</label>
+          <label for="ownerLocationsTextarea">المناطق السكنية</label>
           <textarea id="ownerLocationsTextarea" onchange="saveOwnerLists()"></textarea>
         </div>
 
         <div class="field-group">
-          <label for="ownerScenesTextarea">أماكن الجريمة (مثل: خلف المسجد، بالبراحة، خلف الجمعية، مصافط مطعم الجمعية)</label>
+          <label for="ownerScenesTextarea">أماكن الجريمة</label>
           <textarea id="ownerScenesTextarea" onchange="saveOwnerLists()"></textarea>
         </div>
 
@@ -629,57 +649,34 @@
         </div>
 
         <div id="ownerStatusMsg" class="status-bar status-ok">
-          ملاحظة أمنية: هذا المستوى يحمي واجهة التحكم والصلاحيات داخل التطبيق. لحماية مطلقة ضد فحص الكود من المتصفح أو التلاعب في المتاجر، نربط لاحقاً قاعدة بيانات وخادماً خلفياً (Backend).
+          الحساب المالك: <strong id="ownerEmailDisplay"></strong> — ولا يستطيع أي حساب آخر الحصول على صلاحيات المالك.
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 
   <script>
+    // غيّر هذا الإيميل إلى إيميلك الحقيقي — لا أحد غير هذا الحساب يملك صلاحيات المالك
+    const OWNER_EMAIL = "owner@al8atl-bena.com";
+
     const DEFAULT_LOCATIONS = [
-      "القرين",
-      "المباركية",
-      "الفحيحيل",
-      "الأفنيوز",
-      "أبراج الكويت",
-      "مارينا مول",
-      "الفنار",
-      "الجهراء",
-      "صباح السالم",
-      "العقيلة"
+      "القرين", "المباركية", "الفحيحيل", "الأفنيوز", "أبراج الكويت",
+      "مارينا مول", "الفنار", "الجهراء", "صباح السالم", "العقيلة"
     ];
 
     const DEFAULT_BLOCK_NUMBERS = [
-      "قطعة 1",
-      "قطعة 2",
-      "قطعة 3",
-      "قطعة 4",
-      "قطعة 5",
-      "قطعة 6",
-      "قطعة 7",
-      "قطعة 8",
-      "قطعة 9",
-      "قطعة 10"
+      "قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5",
+      "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"
     ];
 
     const DEFAULT_SCENES = [
-      "خلف المسجد",
-      "بالبراحة",
-      "خلف الجمعية",
-      "مصافط مطعم الجمعية",
-      "مصافط المستوصف",
-      "عند الفرع",
-      "خلف الدوانية",
-      "عند الحديقة الداخلية"
+      "خلف المسجد", "بالبراحة", "خلف الجمعية", "مصافط مطعم الجمعية",
+      "مصافط المستوصف", "عند الفرع", "خلف الدوانية", "عند الحديقة الداخلية"
     ];
 
     const DEFAULT_TIMES = [
-      "الساعة 12:30 منتصف الليل",
-      "الساعة 4:00 فجراً",
-      "الساعة 9:15 صباحاً",
-      "الساعة 2:00 ظهراً",
-      "الساعة 6:45 مساءً",
-      "الساعة 10:30 ليلاً"
+      "الساعة 12:30 منتصف الليل", "الساعة 4:00 فجراً", "الساعة 9:15 صباحاً",
+      "الساعة 2:00 ظهراً", "الساعة 6:45 مساءً", "الساعة 10:30 ليلاً"
     ];
 
     const DEFAULT_CLUES = [
@@ -691,30 +688,146 @@
       "سماعة لاسلكية فردية ملقاة على الأرض"
     ];
 
-    // 10.png مخصصة لخلفية الأبلكيشن فقط ولا تدخل ضمن أي كرت لاعب
     const APP_BACKGROUND_IMAGE = "10.png";
-
-    // صور البنات فقط (.png)
     const FEMALE_DETECTIVE_IMG = "8.png";
     const FEMALE_KILLER_IMG = "21.png";
     const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
-
-    // صور الرياجيل فقط (.png)
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_KILLER_IMG = "17.png";
     const MALE_CITIZEN_POOL = ["18.png", "20.png"];
 
-    const STORAGE_KEY = "al_qatel_baynana_state_v27";
-    const JUDGE_AUTH_SESSION_KEY = "al_qatel_baynana_judge_unlocked";
-    const OWNER_AUTH_SESSION_KEY = "al_qatel_baynana_owner_unlocked";
+    const STATE_KEY = "al_qatel_bena_state_v30";
+    const ACCOUNTS_KEY = "al_qatel_bena_accounts_v1";
+    const CURRENT_USER_KEY = "al_qatel_bena_current_user";
+    const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
 
+    let authRegisterMode = false;
+    let currentUserEmail = sessionStorage.getItem(CURRENT_USER_KEY) || "";
     let state = loadState();
     let revealPlayerCard = true;
     let revealJudgeSecret = false;
-    let isJudgeUnlocked = sessionStorage.getItem(JUDGE_AUTH_SESSION_KEY) === "1";
-    let isOwnerUnlocked = sessionStorage.getItem(OWNER_AUTH_SESSION_KEY) === "1";
+    let isJudgeUnlocked = sessionStorage.getItem(JUDGE_AUTH_KEY) === "1";
     let imageCacheBust = Date.now();
     let rouletteTimer = null;
+
+    function isCurrentUserOwner() {
+      return Boolean(currentUserEmail) &&
+        currentUserEmail.trim().toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
+    }
+
+    function getAccountsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccountsMap(map) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map));
+    }
+
+    function toggleAuthMode() {
+      authRegisterMode = !authRegisterMode;
+      document.getElementById("authTitle").textContent = authRegisterMode
+        ? "إنشاء حساب جديد في «القاتل بينا»"
+        : "تسجيل الدخول إلى «القاتل بينا»";
+      document.getElementById("authSubmitBtn").textContent = authRegisterMode
+        ? "إنشاء الحساب"
+        : "دخول";
+      document.getElementById("authMsg").classList.add("hidden");
+    }
+
+    function submitAuth() {
+      const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("authPasswordInput").value;
+      const msgEl = document.getElementById("authMsg");
+
+      if (!email || !email.includes("@")) {
+        msgEl.textContent = "اكتب بريد إلكتروني صحيح.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+      if (!pass || pass.length < 4) {
+        msgEl.textContent = "كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      const accounts = getAccountsMap();
+
+      // منع أي شخص من تسجيل حساب جديد بنفس إيميل المالك
+      if (email === OWNER_EMAIL.trim().toLowerCase() && authRegisterMode) {
+        msgEl.textContent = "هذا البريد مخصص لصاحب اللعبة فقط.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (authRegisterMode) {
+        if (accounts[email]) {
+          msgEl.textContent = "هذا الإيميل مسجل مسبقاً، اختر «دخول».";
+          msgEl.classList.remove("hidden");
+          return;
+        }
+        accounts[email] = { password: pass, role: "player" };
+        saveAccountsMap(accounts);
+        completeLogin(email);
+      } else {
+        if (accounts[email]) {
+          if (accounts[email].password !== pass) {
+            msgEl.textContent = "كلمة المرور غير صحيحة.";
+            msgEl.classList.remove("hidden");
+            return;
+          }
+          completeLogin(email);
+        } else {
+          // أول دخول لحساب غير مسجل ينشئ له حساب لاعب عادي فقط (وليس مالكاً)
+          accounts[email] = { password: pass, role: "player" };
+          saveAccountsMap(accounts);
+          completeLogin(email);
+        }
+      }
+    }
+
+    function completeLogin(email) {
+      currentUserEmail = email;
+      sessionStorage.setItem(CURRENT_USER_KEY, email);
+      document.getElementById("authPasswordInput").value = "";
+      document.getElementById("authMsg").classList.add("hidden");
+      updateAuthVisibility();
+      syncFormInputs();
+      renderQRs();
+      renderSetup();
+      renderPlayerSelect();
+      renderPlayerCard();
+      renderJudge();
+    }
+
+    function logoutAccount() {
+      currentUserEmail = "";
+      isJudgeUnlocked = false;
+      revealJudgeSecret = false;
+      sessionStorage.removeItem(CURRENT_USER_KEY);
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
+      switchTab("setup");
+      updateAuthVisibility();
+    }
+
+    function updateAuthVisibility() {
+      const loggedIn = Boolean(currentUserEmail);
+      document.getElementById("viewAuth").classList.toggle("hidden", loggedIn);
+      document.getElementById("gameAppWrapper").classList.toggle("hidden", !loggedIn);
+      document.getElementById("appHeaderControls").classList.toggle("hidden", !loggedIn);
+
+      if (loggedIn) {
+        const ownerFlag = isCurrentUserOwner();
+        document.getElementById("currentUserBadge").textContent = ownerFlag
+          ? `${currentUserEmail} (المالك)`
+          : currentUserEmail;
+        document.getElementById("tabOwner").classList.toggle("hidden", !ownerFlag);
+        document.getElementById("ownerEmailDisplay").textContent = OWNER_EMAIL;
+      }
+    }
 
     function getMinPlayers() {
       const n = Number(state.minPlayers);
@@ -741,10 +854,9 @@
 
     function defaultState() {
       return {
-        baseUrl: "https://anezii.github.io/habal-aljazb",
+        baseUrl: "https://anezii.github.io/al8atl-bena",
         room: "KWT505",
         judgePin: "5050",
-        ownerPin: "9090",
         gameEnabled: true,
         minPlayers: 3,
         customLocations: DEFAULT_LOCATIONS.slice(),
@@ -768,7 +880,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STATE_KEY);
         if (!raw) return defaultState();
         return { ...defaultState(), ...JSON.parse(raw) };
       } catch {
@@ -777,11 +889,10 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
     function resetSession() {
-      const keptOwnerPin = state.ownerPin || "9090";
       const keptJudgePin = state.judgePin || "5050";
       const keptGameEnabled = state.gameEnabled !== false;
       const keptMinPlayers = getMinPlayers();
@@ -789,13 +900,11 @@
       const keptScenes = getScenesList();
       const keptClues = getCluesList();
 
-      localStorage.removeItem(STORAGE_KEY);
-      sessionStorage.removeItem(JUDGE_AUTH_SESSION_KEY);
-      sessionStorage.removeItem(OWNER_AUTH_SESSION_KEY);
+      localStorage.removeItem(STATE_KEY);
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
 
       state = {
         ...defaultState(),
-        ownerPin: keptOwnerPin,
         judgePin: keptJudgePin,
         gameEnabled: keptGameEnabled,
         minPlayers: keptMinPlayers,
@@ -807,7 +916,6 @@
       revealPlayerCard = true;
       revealJudgeSecret = false;
       isJudgeUnlocked = false;
-      isOwnerUnlocked = false;
       imageCacheBust = Date.now();
       syncFormInputs();
       renderQRs();
@@ -815,7 +923,6 @@
       renderPlayerSelect();
       renderPlayerCard();
       renderJudge();
-      renderOwner();
     }
 
     function syncFormInputs() {
@@ -828,7 +935,6 @@
       document.getElementById("crimeTimeInput").value = state.time || DEFAULT_TIMES[0];
       document.getElementById("crimeClueInput").value = state.clue || getCluesList()[0];
 
-      document.getElementById("ownerPinInput").value = state.ownerPin || "9090";
       document.getElementById("judgePinOwnerInput").value = state.judgePin || "5050";
       document.getElementById("minPlayersOwnerInput").value = getMinPlayers();
       document.getElementById("ownerLocationsTextarea").value = getLocationsList().join("، ");
@@ -855,7 +961,7 @@
 
       if (entered === expected) {
         isJudgeUnlocked = true;
-        sessionStorage.setItem(JUDGE_AUTH_SESSION_KEY, "1");
+        sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
         document.getElementById("judgePinUnlockInput").value = "";
         msgEl.classList.add("hidden");
         renderJudge();
@@ -868,49 +974,22 @@
     function lockJudgePanel() {
       isJudgeUnlocked = false;
       revealJudgeSecret = false;
-      sessionStorage.removeItem(JUDGE_AUTH_SESSION_KEY);
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
       renderJudge();
     }
 
-    function unlockOwnerPanel() {
-      const entered = document.getElementById("ownerPinUnlockInput").value.trim();
-      const expected = String(state.ownerPin || "9090").trim();
-      const msgEl = document.getElementById("ownerLockMsg");
-
-      if (entered === expected) {
-        isOwnerUnlocked = true;
-        sessionStorage.setItem(OWNER_AUTH_SESSION_KEY, "1");
-        document.getElementById("ownerPinUnlockInput").value = "";
-        msgEl.classList.add("hidden");
-        syncFormInputs();
-        renderOwner();
-      } else {
-        msgEl.textContent = "رمز المالك السري غير صحيح — هذه اللوحة خاصة بصاحب اللعبة فقط.";
-        msgEl.classList.remove("hidden");
-      }
-    }
-
-    function lockOwnerPanel() {
-      isOwnerUnlocked = false;
-      sessionStorage.removeItem(OWNER_AUTH_SESSION_KEY);
-      renderOwner();
-    }
-
     function toggleGameActiveStatus() {
-      if (!isOwnerUnlocked) return;
+      if (!isCurrentUserOwner()) return;
       state.gameEnabled = state.gameEnabled === false ? true : false;
       saveState();
       syncFormInputs();
-      renderOwner();
     }
 
     function saveOwnerSecuritySettings() {
-      if (!isOwnerUnlocked) return;
-      const newOwnerPin = document.getElementById("ownerPinInput").value.trim();
+      if (!isCurrentUserOwner()) return;
       const newJudgePin = document.getElementById("judgePinOwnerInput").value.trim();
       const newMin = Number(document.getElementById("minPlayersOwnerInput").value);
 
-      if (newOwnerPin) state.ownerPin = newOwnerPin;
       if (newJudgePin) state.judgePin = newJudgePin;
       if (Number.isFinite(newMin) && newMin >= 2 && newMin <= 20) {
         state.minPlayers = Math.floor(newMin);
@@ -930,7 +1009,7 @@
     }
 
     function saveOwnerLists() {
-      if (!isOwnerUnlocked) return;
+      if (!isCurrentUserOwner()) return;
       state.customLocations = parseListText(
         document.getElementById("ownerLocationsTextarea").value,
         DEFAULT_LOCATIONS
@@ -947,7 +1026,7 @@
     }
 
     function restoreDefaultOwnerLists() {
-      if (!isOwnerUnlocked) return;
+      if (!isCurrentUserOwner()) return;
       state.customLocations = DEFAULT_LOCATIONS.slice();
       state.customScenes = DEFAULT_SCENES.slice();
       state.customClues = DEFAULT_CLUES.slice();
@@ -956,17 +1035,13 @@
       saveState();
       syncFormInputs();
       renderSetup();
-      renderOwner();
     }
 
     function setGameCategory(cat) {
       state.gameCategory = ["male", "female", "all"].includes(cat) ? cat : "all";
       const genderSel = document.getElementById("playerGenderInput");
-      if (state.gameCategory === "male") {
-        genderSel.value = "male";
-      } else if (state.gameCategory === "female") {
-        genderSel.value = "female";
-      }
+      if (state.gameCategory === "male") genderSel.value = "male";
+      else if (state.gameCategory === "female") genderSel.value = "female";
       saveState();
       updateCategoryButtons();
       renderSetup();
@@ -979,11 +1054,9 @@
     }
 
     function normalizeBaseUrl(raw) {
-      let val = (raw || "").trim();
-      if (!val) val = "https://anezii.github.io/habal-aljazb";
-      if (!/^https?:\/\//i.test(val)) {
-        val = "https://" + val;
-      }
+      let val = (raw || "").trim().replace(/\s+/g, "-");
+      if (!val) val = "https://anezii.github.io/al8atl-bena";
+      if (!/^https?:\/\//i.test(val)) val = "https://" + val;
       return val.replace(/\/+$/, "");
     }
 
@@ -996,12 +1069,8 @@
 
     function getAllCardImages() {
       return [
-        FEMALE_DETECTIVE_IMG,
-        FEMALE_KILLER_IMG,
-        ...FEMALE_CITIZEN_POOL,
-        MALE_DETECTIVE_IMG,
-        MALE_KILLER_IMG,
-        ...MALE_CITIZEN_POOL
+        FEMALE_DETECTIVE_IMG, FEMALE_KILLER_IMG, ...FEMALE_CITIZEN_POOL,
+        MALE_DETECTIVE_IMG, MALE_KILLER_IMG, ...MALE_CITIZEN_POOL
       ].filter((img) => img !== APP_BACKGROUND_IMAGE);
     }
 
@@ -1088,9 +1157,7 @@
 
         pushBits(0b0100, 4);
         pushBits(utf8.length, 8);
-        for (let i = 0; i < utf8.length; i++) {
-          pushBits(utf8[i], 8);
-        }
+        for (let i = 0; i < utf8.length; i++) pushBits(utf8[i], 8);
         pushBits(0, Math.min(4, totalDataBytes * 8 - bits.length));
         while (bits.length % 8 !== 0) bits.push(0);
 
@@ -1243,6 +1310,7 @@
     }
 
     function addPlayer() {
+      if (!currentUserEmail) return;
       const nameInput = document.getElementById("playerNameInput");
       const name = nameInput.value.trim();
       if (!name) return;
@@ -1251,7 +1319,8 @@
       const newPlayer = {
         id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         name,
-        gender
+        gender,
+        accountEmail: currentUserEmail
       };
 
       state.players.push(newPlayer);
@@ -1354,7 +1423,7 @@
 
       if (state.gameEnabled === false) {
         judgeMsg.className = "status-bar status-err";
-        judgeMsg.textContent = "اللعبة متوقفة حالياً من صاحب اللعبة — فعّلها من تبويب «صلاحيات المالك 🛡️».";
+        judgeMsg.textContent = "اللعبة متوقفة حالياً من صاحب اللعبة.";
         judgeMsg.classList.remove("hidden");
         return;
       }
@@ -1416,44 +1485,23 @@
       const cardsMap = {};
 
       if (detectivePlayer.effectiveGender === "female") {
-        cardsMap[detectivePlayer.id] = {
-          gender: "female",
-          roleType: "detective",
-          roleTitle: "محققة",
-          image: FEMALE_DETECTIVE_IMG
-        };
+        cardsMap[detectivePlayer.id] = { gender: "female", roleType: "detective", roleTitle: "محققة", image: FEMALE_DETECTIVE_IMG };
         usedFemale.add(FEMALE_DETECTIVE_IMG);
       } else {
-        cardsMap[detectivePlayer.id] = {
-          gender: "male",
-          roleType: "detective",
-          roleTitle: "محقق",
-          image: MALE_DETECTIVE_IMG
-        };
+        cardsMap[detectivePlayer.id] = { gender: "male", roleType: "detective", roleTitle: "محقق", image: MALE_DETECTIVE_IMG };
         usedMale.add(MALE_DETECTIVE_IMG);
       }
 
       if (killerPlayer.effectiveGender === "female") {
-        cardsMap[killerPlayer.id] = {
-          gender: "female",
-          roleType: "killer",
-          roleTitle: "قاتلة",
-          image: FEMALE_KILLER_IMG
-        };
+        cardsMap[killerPlayer.id] = { gender: "female", roleType: "killer", roleTitle: "قاتلة", image: FEMALE_KILLER_IMG };
         usedFemale.add(FEMALE_KILLER_IMG);
       } else {
-        cardsMap[killerPlayer.id] = {
-          gender: "male",
-          roleType: "killer",
-          roleTitle: "قاتل",
-          image: MALE_KILLER_IMG
-        };
+        cardsMap[killerPlayer.id] = { gender: "male", roleType: "killer", roleTitle: "قاتل", image: MALE_KILLER_IMG };
         usedMale.add(MALE_KILLER_IMG);
       }
 
       const freeFemales = shuffleArray(FEMALE_CITIZEN_POOL.filter((img) => !usedFemale.has(img)));
       const fallbackFemales = shuffleArray(FEMALE_CITIZEN_POOL);
-
       const freeMales = shuffleArray(MALE_CITIZEN_POOL.filter((img) => !usedMale.has(img)));
       const fallbackMales = shuffleArray(MALE_CITIZEN_POOL);
 
@@ -1462,27 +1510,11 @@
 
       remaining.slice(1).forEach((p) => {
         if (p.effectiveGender === "female") {
-          const chosenImg =
-            fPtr < freeFemales.length
-              ? freeFemales[fPtr++]
-              : fallbackFemales[fPtr++ % fallbackFemales.length];
-          cardsMap[p.id] = {
-            gender: "female",
-            roleType: "citizen",
-            roleTitle: "مواطنة",
-            image: chosenImg
-          };
+          const chosenImg = fPtr < freeFemales.length ? freeFemales[fPtr++] : fallbackFemales[fPtr++ % fallbackFemales.length];
+          cardsMap[p.id] = { gender: "female", roleType: "citizen", roleTitle: "مواطنة", image: chosenImg };
         } else {
-          const chosenImg =
-            mPtr < freeMales.length
-              ? freeMales[mPtr++]
-              : fallbackMales[mPtr++ % fallbackMales.length];
-          cardsMap[p.id] = {
-            gender: "male",
-            roleType: "citizen",
-            roleTitle: "مواطن",
-            image: chosenImg
-          };
+          const chosenImg = mPtr < freeMales.length ? freeMales[mPtr++] : fallbackMales[mPtr++ % fallbackMales.length];
+          cardsMap[p.id] = { gender: "male", roleType: "citizen", roleTitle: "مواطن", image: chosenImg };
         }
       });
 
@@ -1498,14 +1530,11 @@
       saveState();
       syncFormInputs();
 
-      const statusEl = document.getElementById("setupStatus");
-      const rouletteEl = document.getElementById("rouletteDisplay");
+      document.getElementById("setupStatus").className = "status-bar status-ok";
+      document.getElementById("setupStatus").textContent = "بدأ الحكم الجولة الجديدة — كل لاعب يقدر يشوف كرته من تبويب «دخول لاعب».";
+      document.getElementById("rouletteDisplay").textContent = "بدأ الحكم الجولة — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
+
       const judgeMsg = document.getElementById("judgeStatusMsg");
-
-      statusEl.className = "status-bar status-ok";
-      statusEl.textContent = "بدأ الحكم الجولة الجديدة — كل لاعب يقدر يشوف كرته من تبويب «دخول لاعب».";
-      rouletteEl.textContent = "بدأ الحكم الجولة — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
-
       judgeMsg.className = "status-bar status-ok";
       judgeMsg.textContent = "تم تشغيل الروليت وبدء الجولة بنجاح.";
       judgeMsg.classList.remove("hidden");
@@ -1521,22 +1550,16 @@
     }
 
     function buildKillerDescription(isFemale) {
-      const opener = isFemale
-        ? "أنتِ القاتلة — ديربالج لا تتوترين."
-        : "أنت القاتل — ديربالك لا تتوتر.";
-
+      const opener = isFemale ? "أنتِ القاتلة — ديربالج لا تتوترين." : "أنت القاتل — ديربالك لا تتوتر.";
       const areaLine = `المنطقة: ${state.location}.`;
-      const blockLine =
-        state.killerMissingField === "blockNumber"
-          ? "القطعة السكنية: [جزء مفقود — غير ظاهر لك]."
-          : `القطعة السكنية: ${state.blockNumber}.`;
-      const spotLine =
-        state.killerMissingField === "pieceSpot"
-          ? "مكان الجريمة: [جزء مفقود — غير ظاهر لك]."
-          : `مكان الجريمة: ${state.pieceSpot}.`;
+      const blockLine = state.killerMissingField === "blockNumber"
+        ? "القطعة السكنية: [جزء مفقود — غير ظاهر لك]."
+        : `القطعة السكنية: ${state.blockNumber}.`;
+      const spotLine = state.killerMissingField === "pieceSpot"
+        ? "مكان الجريمة: [جزء مفقود — غير ظاهر لك]."
+        : `مكان الجريمة: ${state.pieceSpot}.`;
       const timeLine = `الوقت: ${state.time}.`;
       const clueLine = `الدليل: ${state.clue}.`;
-
       return `${opener} ${areaLine} ${blockLine} ${spotLine} ${timeLine} ${clueLine}`;
     }
 
@@ -1667,18 +1690,14 @@
       img.style.opacity = "0.35";
       const frame = img.closest(".img-frame");
       const st = frame ? frame.querySelector(".img-status") : null;
-      if (st) {
-        st.textContent = `الصورة (${filename}) غير موجودة في المستودع أو اسمها مختلف`;
-      }
+      if (st) st.textContent = `الصورة (${filename}) غير موجودة في المستودع أو اسمها مختلف`;
     }
 
     function handleImgLoad(img) {
       img.style.opacity = "1";
       const frame = img.closest(".img-frame");
       const st = frame ? frame.querySelector(".img-status") : null;
-      if (st) {
-        st.textContent = "";
-      }
+      if (st) st.textContent = "";
     }
 
     function renderPlayerCard() {
@@ -1755,62 +1774,24 @@
 
       area.innerHTML = `
         <div class="judge-grid">
-          <div class="judge-box">
-            <strong>فئة اللعبة المختارة</strong>
-            <div>${escapeHtml(categoryLabel)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>المنطقة السكنية</strong>
-            <div>${escapeHtml(state.location)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>القطعة السكنية</strong>
-            <div>${escapeHtml(state.blockNumber)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>مكان الجريمة</strong>
-            <div>${escapeHtml(state.pieceSpot)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>وقت الجريمة</strong>
-            <div>${escapeHtml(state.time)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>الدليل / القطعة</strong>
-            <div>${escapeHtml(state.clue)}</div>
-          </div>
-          <div class="judge-box">
-            <strong>الجزء المفقود عند القاتل</strong>
-            <div>${escapeHtml(getMissingPartLabel())}</div>
-          </div>
-          <div class="judge-box">
-            <strong>المحقق / المحققة</strong>
-            <div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div>
-          </div>
-          <div class="judge-box">
-            <strong>القاتل / القاتلة</strong>
-            <div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div>
-          </div>
+          <div class="judge-box"><strong>فئة اللعبة المختارة</strong><div>${escapeHtml(categoryLabel)}</div></div>
+          <div class="judge-box"><strong>المنطقة السكنية</strong><div>${escapeHtml(state.location)}</div></div>
+          <div class="judge-box"><strong>القطعة السكنية</strong><div>${escapeHtml(state.blockNumber)}</div></div>
+          <div class="judge-box"><strong>مكان الجريمة</strong><div>${escapeHtml(state.pieceSpot)}</div></div>
+          <div class="judge-box"><strong>وقت الجريمة</strong><div>${escapeHtml(state.time)}</div></div>
+          <div class="judge-box"><strong>الدليل / القطعة</strong><div>${escapeHtml(state.clue)}</div></div>
+          <div class="judge-box"><strong>الجزء المفقود عند القاتل</strong><div>${escapeHtml(getMissingPartLabel())}</div></div>
+          <div class="judge-box"><strong>المحقق / المحققة</strong><div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div></div>
+          <div class="judge-box"><strong>القاتل / القاتلة</strong><div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div></div>
         </div>
       `;
     }
 
-    function renderOwner() {
-      const lockScreen = document.getElementById("ownerLockScreen");
-      const unlockedContent = document.getElementById("ownerUnlockedContent");
-
-      if (!isOwnerUnlocked) {
-        lockScreen.classList.remove("hidden");
-        unlockedContent.classList.add("hidden");
-        return;
+    function switchTab(tab) {
+      if (tab === "owner" && !isCurrentUserOwner()) {
+        tab = "setup";
       }
 
-      lockScreen.classList.add("hidden");
-      unlockedContent.classList.remove("hidden");
-      syncFormInputs();
-    }
-
-    function switchTab(tab) {
       document.getElementById("viewSetup").classList.toggle("hidden", tab !== "setup");
       document.getElementById("viewPlayer").classList.toggle("hidden", tab !== "player");
       document.getElementById("viewJudge").classList.toggle("hidden", tab !== "judge");
@@ -1827,7 +1808,7 @@
       } else if (tab === "judge") {
         renderJudge();
       } else if (tab === "owner") {
-        renderOwner();
+        syncFormInputs();
       }
     }
 
@@ -1839,7 +1820,8 @@
         .replace(/"/g, "&quot;");
     }
 
-    function initFromQuery() {
+    function initApp() {
+      updateAuthVisibility();
       syncFormInputs();
       renderQRs();
       renderSetup();
@@ -1859,20 +1841,18 @@
 
       if (key && key === String(state.judgePin || "5050")) {
         isJudgeUnlocked = true;
-        sessionStorage.setItem(JUDGE_AUTH_SESSION_KEY, "1");
+        sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
       }
 
       renderJudge();
-      renderOwner();
 
-      if (mode === "player") {
-        switchTab("player");
-      } else if (mode === "judge") {
-        switchTab("judge");
+      if (currentUserEmail) {
+        if (mode === "player") switchTab("player");
+        else if (mode === "judge") switchTab("judge");
       }
     }
 
-    initFromQuery();
+    initApp();
   </script>
 </body>
 </html>
