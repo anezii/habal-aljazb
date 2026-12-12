@@ -38,7 +38,7 @@
     }
 
     .hero {
-      background: rgba(16, 32, 61, 0.94);
+      background: rgba(16, 32, 61, 0.92);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -111,7 +111,7 @@
     }
 
     .card {
-      background: rgba(16, 32, 61, 0.94);
+      background: rgba(16, 32, 61, 0.92);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -267,8 +267,8 @@
     }
 
     .card-gallery img {
-      width: 165px;
-      height: 165px;
+      width: 155px;
+      height: 155px;
       object-fit: cover;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -278,8 +278,6 @@
     .img-status {
       font-size: 0.78rem;
       color: #fca5a5;
-      max-width: 180px;
-      word-break: break-all;
     }
 
     .img-retry {
@@ -322,7 +320,7 @@
       <div class="hero-top">
         <div>
           <h1>حبل الجذب والقاتل</h1>
-          <p class="subtitle">محقق/محققة واحد • قاتل/قاتلة واحد • 6 لاعبين • أماكن وأوقات الكويت بدون مؤقت</p>
+          <p class="subtitle">محقق/محققة واحد • قاتل/قاتلة واحد مضمون • 6 لاعبين • أماكن وأوقات الكويت بدون مؤقت</p>
         </div>
         <div class="nav-tabs">
           <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">الباركود واللاعبين</button>
@@ -392,8 +390,8 @@
       <div class="row">
         <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
           <option value="auto">تلقائي (يتبدل بين محقق ومحققة)</option>
-          <option value="detective_male">اختيار الحكم: محقق رجال</option>
-          <option value="detective_female">اختيار الحكم: محققة بنت</option>
+          <option value="detective_male">اختيار الحكم: محقق رجال (9.png)</option>
+          <option value="detective_female">اختيار الحكم: محققة بنت (8.png)</option>
         </select>
         <button class="btn-gold" onclick="startRound()">توزيع أدوار جولة جديدة</button>
         <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء ملف الجريمة</button>
@@ -433,17 +431,14 @@
       "مفتاح سيارة قديم عليه أثر خدش"
     ];
 
-    // كل الصور الظاهرة في الشاشات مجمعة هنا (بدون صورة الخلفية للكروت)
-    const CARD_IMAGES = {
-      detectiveMale: "9.png",
-      detectiveFemale: "8.png",
-      killerMale: "15.png",
-      killerFemale: "16.png",
-      citizenFemalePool: ["11.png", "10.png", "14.png", "17.png", "18.png", "19.png", "20.png", "21.png"],
-      citizenMalePool: ["12.png"]
-    };
+    const IMG_DETECTIVE_FEMALE = "8.png";
+    const IMG_DETECTIVE_MALE = "9.png";
+    const IMG_CITIZEN_FEMALE_UNIQUE = ["11.png", "10.png", "14.png"];
+    const IMG_CITIZEN_MALE_BLUE = "12.png";
+    const IMG_KILLER_MALE = "15.png";
+    const IMG_KILLER_FEMALE = "16.png";
 
-    const STORAGE_KEY = "habal_aljazb_state_v16";
+    const STORAGE_KEY = "habal_aljazb_state_v14";
 
     let state = loadState();
     let revealPlayerCard = true;
@@ -507,26 +502,22 @@
     }
 
     function getAssetUrl(filename) {
-      const cleanName = String(filename || "").trim();
-      const encoded = encodeURI(cleanName);
+      const encoded = encodeURI(filename);
       const sep = encoded.includes("?") ? "&" : "?";
-      return `${encoded}${sep}v=${imageCacheBust}`;
-    }
-
-    function getAllConfiguredImages() {
-      return [
-        CARD_IMAGES.detectiveMale,
-        CARD_IMAGES.detectiveFemale,
-        CARD_IMAGES.killerMale,
-        CARD_IMAGES.killerFemale,
-        ...CARD_IMAGES.citizenFemalePool,
-        ...CARD_IMAGES.citizenMalePool
-      ].filter(Boolean);
+      return `${encoded}${sep}t=${imageCacheBust}`;
     }
 
     function forceReloadImages() {
       imageCacheBust = Date.now();
-      getAllConfiguredImages().forEach((file) => {
+      const allImgs = [
+        IMG_DETECTIVE_FEMALE,
+        IMG_DETECTIVE_MALE,
+        ...IMG_CITIZEN_FEMALE_UNIQUE,
+        IMG_CITIZEN_MALE_BLUE,
+        IMG_KILLER_MALE,
+        IMG_KILLER_FEMALE
+      ];
+      allImgs.forEach((file) => {
         const pre = new Image();
         pre.src = getAssetUrl(file);
       });
@@ -819,54 +810,42 @@
       }
 
       const wantsFemaleDetective = chosenRoundType === "detective_female";
-      const detectiveCandidates = state.players.filter((p) =>
+      const detectivePool = state.players.filter((p) =>
         wantsFemaleDetective ? p.gender === "female" : p.gender === "male"
       );
 
       // 1) محقق أو محققة واحد فقط
-      const detectivePlayer =
-        detectiveCandidates.length > 0 ? pickRandom(detectiveCandidates) : pickRandom(state.players);
+      const detectivePlayer = detectivePool.length > 0 ? pickRandom(detectivePool) : pickRandom(state.players);
 
-      // 2) قاتل أو قاتلة واحد فقط مضمون من بقية اللاعبين
-      const others = shuffleArray(state.players.filter((p) => p.id !== detectivePlayer.id));
-      const killerPlayer = others[0];
+      // 2) قاتل أو قاتلة واحد فقط من بقية اللاعبين (مضمون 100%)
+      const remainingPlayers = shuffleArray(state.players.filter((p) => p.id !== detectivePlayer.id));
+      const killerPlayer = remainingPlayers[0];
 
-      // 3) توزيع صور مختلفة للبقية بدون تكرار مزعج
+      // 3) توزيع صور فريدة بدون تكرار لباقي اللاعبين (المواطنين والمواطنات)
       const imageMap = {};
-      imageMap[detectivePlayer.id] = wantsFemaleDetective
-        ? CARD_IMAGES.detectiveFemale
-        : CARD_IMAGES.detectiveMale;
-      imageMap[killerPlayer.id] =
-        killerPlayer.gender === "female" ? CARD_IMAGES.killerFemale : CARD_IMAGES.killerMale;
+      imageMap[detectivePlayer.id] = wantsFemaleDetective ? IMG_DETECTIVE_FEMALE : IMG_DETECTIVE_MALE;
+      imageMap[killerPlayer.id] = killerPlayer.gender === "female" ? IMG_KILLER_FEMALE : IMG_KILLER_MALE;
 
-      const usedImages = new Set([imageMap[detectivePlayer.id], imageMap[killerPlayer.id]]);
+      const usedFemaleImages = new Set();
+      if (detectivePlayer.id !== killerPlayer.id && imageMap[detectivePlayer.id] === IMG_DETECTIVE_FEMALE) {
+        usedFemaleImages.add(IMG_DETECTIVE_FEMALE);
+      }
+      if (killerPlayer.gender === "female") {
+        usedFemaleImages.add(IMG_KILLER_FEMALE);
+      }
 
-      const availableFemales = shuffleArray(
-        CARD_IMAGES.citizenFemalePool.filter((img) => !usedImages.has(img))
-      );
-      const fallbackFemales = shuffleArray(CARD_IMAGES.citizenFemalePool);
+      const availableFemalePool = IMG_CITIZEN_FEMALE_UNIQUE.filter((img) => !usedFemaleImages.has(img));
+      let femalePtr = 0;
 
-      const availableMales = shuffleArray(
-        CARD_IMAGES.citizenMalePool.filter((img) => !usedImages.has(img))
-      );
-      const fallbackMales = shuffleArray(CARD_IMAGES.citizenMalePool);
-
-      let fIdx = 0;
-      let mIdx = 0;
-
-      others.slice(1).forEach((p) => {
+      remainingPlayers.slice(1).forEach((p) => {
         if (p.gender === "female") {
-          if (fIdx < availableFemales.length) {
-            imageMap[p.id] = availableFemales[fIdx++];
+          if (femalePtr < availableFemalePool.length) {
+            imageMap[p.id] = availableFemalePool[femalePtr++];
           } else {
-            imageMap[p.id] = fallbackFemales[fIdx++ % fallbackFemales.length];
+            imageMap[p.id] = IMG_CITIZEN_FEMALE_UNIQUE[femalePtr++ % IMG_CITIZEN_FEMALE_UNIQUE.length];
           }
         } else {
-          if (mIdx < availableMales.length) {
-            imageMap[p.id] = availableMales[mIdx++];
-          } else {
-            imageMap[p.id] = fallbackMales[mIdx++ % fallbackMales.length];
-          }
+          imageMap[p.id] = IMG_CITIZEN_MALE_BLUE;
         }
       });
 
@@ -883,7 +862,7 @@
 
       saveState();
       statusEl.className = "status-bar status-ok";
-      statusEl.textContent = "تم بدء الجولة وتوزيع الأدوار بنجاح لـ 6 لاعبين (محقق/محققة واحد + قاتل/قاتلة واحد).";
+      statusEl.textContent = "تم بدء الجولة بنجاح: محقق/محققة واحد + قاتل/قاتلة واحد مضمون بدون تكرار.";
 
       renderPlayerSelect();
       renderPlayerCard();
@@ -895,33 +874,30 @@
         return {
           isKiller: false,
           roleTitle: "لم تبدأ الجولة بعد",
-          images: [
-            player.gender === "female"
-              ? CARD_IMAGES.citizenFemalePool[0]
-              : CARD_IMAGES.citizenMalePool[0]
-          ],
+          images: [player.gender === "female" ? IMG_CITIZEN_FEMALE_UNIQUE[0] : IMG_CITIZEN_MALE_BLUE],
           description: `أضف ${MIN_PLAYERS} لاعبين ثم ابدأ الجولة من لوحة الحكم.`
         };
       }
 
       const isFemale = player.gender === "female";
-      const mappedImg = state.playerImagesMap && state.playerImagesMap[player.id];
 
       if (player.id === state.detectiveId) {
         const isFemaleRound = state.activeRoundType === "detective_female";
+        const detImg = (state.playerImagesMap && state.playerImagesMap[player.id]) || (isFemaleRound ? IMG_DETECTIVE_FEMALE : IMG_DETECTIVE_MALE);
         return {
           isKiller: false,
           roleTitle: isFemaleRound ? "محققة" : "محقق",
-          images: [mappedImg || (isFemaleRound ? CARD_IMAGES.detectiveFemale : CARD_IMAGES.detectiveMale)],
+          images: [detImg],
           description: `أنت ${isFemaleRound ? "المحققة" : "المحقق"} الوحيد في هذه الجولة. الدليل المكتشف: ${state.clue}.`
         };
       }
 
       if (player.id === state.killerId) {
+        const killerImg = (state.playerImagesMap && state.playerImagesMap[player.id]) || (isFemale ? IMG_KILLER_FEMALE : IMG_KILLER_MALE);
         return {
           isKiller: true,
           roleTitle: isFemale ? "قاتلة" : "قاتل",
-          images: [mappedImg || (isFemale ? CARD_IMAGES.killerFemale : CARD_IMAGES.killerMale)],
+          images: [killerImg],
           description: isFemale
             ? `أنتِ القاتلة — ديربالج لا تتوترين. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
             : `أنت القاتل — ديربالك لا تتوتر. مكان الجريمة في الكويت: ${state.location}، والوقت: ${state.time}.`
@@ -929,10 +905,11 @@
       }
 
       if (isFemale) {
+        const citizenFemaleImg = (state.playerImagesMap && state.playerImagesMap[player.id]) || IMG_CITIZEN_FEMALE_UNIQUE[0];
         return {
           isKiller: false,
           roleTitle: "مواطنة",
-          images: [mappedImg || CARD_IMAGES.citizenFemalePool[0]],
+          images: [citizenFemaleImg],
           description: "أنت مواطنة. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
         };
       }
@@ -940,7 +917,7 @@
       return {
         isKiller: false,
         roleTitle: "مواطن",
-        images: [mappedImg || CARD_IMAGES.citizenMalePool[0]],
+        images: [IMG_CITIZEN_MALE_BLUE],
         description: "أنت مواطن. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
       };
     }
@@ -1018,7 +995,7 @@
       const frame = img.closest(".img-frame");
       const st = frame ? frame.querySelector(".img-status") : null;
       if (st) {
-        st.textContent = `الصورة (${filename}) غير موجودة في المستودع أو اسمها مختلف`;
+        st.textContent = `الصورة ${filename} غير متوفرة أو ما تحمّلت`;
       }
     }
 
@@ -1086,10 +1063,7 @@
         return;
       }
 
-      const roundLabel =
-        state.activeRoundType === "detective_female"
-          ? `جولة محققة واحدة (${CARD_IMAGES.detectiveFemale})`
-          : `جولة محقق واحد (${CARD_IMAGES.detectiveMale})`;
+      const roundLabel = state.activeRoundType === "detective_female" ? "جولة محققة واحدة (8.png)" : "جولة محقق واحد (9.png)";
 
       area.innerHTML = `
         <div class="judge-grid">
