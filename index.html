@@ -486,7 +486,6 @@
       </div>
     </header>
 
-    <!-- شاشة تسجيل الدخول أو إنشاء حساب جديد -->
     <section id="viewAuth" class="card">
       <div class="auth-box">
         <h2 id="authHeading">تسجيل الدخول إلى «القاتل بينا»</h2>
@@ -496,7 +495,6 @@
           <button id="btnModeRegister" type="button" class="btn-panel" onclick="setAuthMode('register')">إنشاء حساب جديد</button>
         </div>
 
-        <!-- حقول إنشاء الحساب الجديد -->
         <div id="registerFields" class="hidden">
           <div class="two-col">
             <div class="field-group">
@@ -538,7 +536,6 @@
       </div>
     </section>
 
-    <!-- محتوى اللعبة بعد تسجيل الدخول -->
     <div id="gameAppWrapper" class="hidden">
       <div id="maintenanceBanner" class="card hidden" style="border-color: rgba(239, 68, 68, 0.6);">
         <h2 style="color:#fca5a5;">اللعبة متوقفة مؤقتاً من صاحب اللعبة</h2>
@@ -681,7 +678,6 @@
         </div>
       </section>
 
-      <!-- صلاحيات المالك تظهر فقط لحساب المالك OWNER_EMAIL -->
       <section id="viewOwner" class="card hidden">
         <h2>صلاحيات المالك 🛡️ (خاصة بك أنت فقط كصاحب اللعبة)</h2>
 
@@ -761,10 +757,10 @@
     const FEMALE_KILLER_IMG = "21.png";
     const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
     const MALE_DETECTIVE_IMG = "9.png";
-    const MALE_KILLER_IMG = "17.png";
-    const MALE_CITIZEN_POOL = ["18.png", "20.png"];
+    const MALE_KILLER_IMG = "Investigator and Suspects Card Game (8).png";
+    const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v33";
+    const STATE_KEY = "al_qatel_bena_state_v34";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -1134,7 +1130,6 @@
           return;
         }
 
-        // شخص آخر حاول دخول باركود الحكم بعد أن حجزه الأول
         isJudgeUnlocked = false;
         revealJudgeSecret = false;
         sessionStorage.removeItem(JUDGE_AUTH_KEY);
