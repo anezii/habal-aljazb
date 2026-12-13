@@ -117,6 +117,29 @@
       align-items: center;
     }
 
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-pill {
+      background: #0b162b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .step-pill.active {
+      border-color: var(--gold);
+      background: rgba(245, 183, 39, 0.18);
+      color: var(--gold);
+    }
+
     button {
       cursor: pointer;
       border: none;
@@ -262,6 +285,16 @@
       align-items: center;
     }
 
+    .step-nav-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
     .mode-chooser {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -271,7 +304,7 @@
 
     .mode-btn {
       text-align: right;
-      padding: 14px 16px;
+      padding: 16px;
       border-radius: 14px;
       background: #0b162b;
       color: var(--text);
@@ -285,7 +318,7 @@
 
     .mode-btn strong {
       display: block;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       color: var(--gold);
       margin-bottom: 4px;
     }
@@ -317,38 +350,39 @@
       letter-spacing: 5px;
     }
 
-    .qr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
+    .qr-single-wrap {
+      display: flex;
+      justify-content: center;
       margin-top: 14px;
     }
 
     .qr-box {
+      width: 100%;
+      max-width: 340px;
       background: #0b162b;
-      border: 1px solid rgba(245, 183, 39, 0.22);
+      border: 1px solid rgba(245, 183, 39, 0.25);
       border-radius: 14px;
-      padding: 16px;
+      padding: 20px;
       text-align: center;
     }
 
     .qr-box h3 {
-      margin: 0 0 12px;
+      margin: 0 0 14px;
       color: var(--gold);
-      font-size: 1.05rem;
+      font-size: 1.1rem;
     }
 
     .qr-canvas-wrap {
       display: inline-flex;
-      padding: 10px;
+      padding: 12px;
       background: #ffffff;
       border-radius: 12px;
     }
 
     canvas.qr-canvas {
       display: block;
-      width: 175px;
-      height: 175px;
+      width: 190px;
+      height: 190px;
     }
 
     .players-list {
@@ -391,7 +425,7 @@
       background: #0b162b;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 16px;
       text-align: center;
     }
 
@@ -513,8 +547,8 @@
     <section id="viewSplash" class="splash-screen">
       <div class="splash-box">
         <h1 class="splash-title">القاتل بينا</h1>
-        <p class="splash-sub">لعبة غموض وتحقيق — اضغط ابدأ اللعبة لتسجيل الدخول والانطلاق</p>
-        <button type="button" class="btn-launch" onclick="openAuthFromSplash()">ابدأ اللعبة</button>
+        <p class="splash-sub">لعبة غموض وتحقيق — اضغط ابدأ اللعب لتسجيل الدخول أو إنشاء حساب والانطلاق</p>
+        <button type="button" class="btn-launch" onclick="openAuthFromSplash()">ابدأ اللعب</button>
       </div>
     </section>
 
@@ -574,13 +608,12 @@
         <div class="hero-top">
           <div>
             <h1>القاتل بينا</h1>
-            <p class="subtitle">إدارة الغرفة واللاعبين وكود الحكم (6 أرقام) • الحد الأدنى للاعبين 5 فأكثر</p>
+            <p class="subtitle">مسار اللعب: 1. الفئة ← 2. أسماء اللاعبين ← 3. باركود الحكم ← 4. باركود اللاعبين ← 5. بدء اللعب والروليت</p>
           </div>
           <div id="appHeaderControls" class="nav-tabs">
             <span id="currentUserBadge" class="user-badge"></span>
-            <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">الغرفة واللاعبين</button>
-            <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">دخول لاعب</button>
-            <button id="tabJudge" class="btn-panel" onclick="switchTab('judge')">لوحة الحكم 🔒</button>
+            <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">خطوات اللعبة</button>
+            <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">كرت اللاعب</button>
             <button id="tabOwner" class="btn-panel hidden" onclick="switchTab('owner')">صلاحيات المالك 🛡️</button>
             <button class="btn-danger" onclick="logoutAccount()">خروج</button>
           </div>
@@ -598,164 +631,211 @@
       </div>
 
       <section id="viewSetup" class="card">
-        <h2>1. اختر بداية اللعبة (رجال - بنات - الجميع)</h2>
-        <div class="mode-chooser">
-          <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
-            <strong>رجال</strong>
-            <span>الأدوار والصور للرياجيل فقط بدون أي صورة بنت</span>
-          </button>
-          <button id="modeBtnFemale" type="button" class="mode-btn" onclick="setGameCategory('female')">
-            <strong>بنات</strong>
-            <span>الأدوار والصور للبنات فقط بدون أي صورة رجال</span>
-          </button>
-          <button id="modeBtnAll" type="button" class="mode-btn active" onclick="setGameCategory('all')">
-            <strong>الجميع</strong>
-            <span>حسب اختيار الاسم والجنس لكل لاعب بدقة</span>
-          </button>
+        <div class="step-bar">
+          <button type="button" id="stepPill1" class="step-pill active" onclick="goToFlowStep(1)">1. رجال / بنات / الجميع</button>
+          <button type="button" id="stepPill2" class="step-pill" onclick="goToFlowStep(2)">2. أسماء اللاعبين</button>
+          <button type="button" id="stepPill3" class="step-pill" onclick="goToFlowStep(3)">3. باركود الحكم</button>
+          <button type="button" id="stepPill4" class="step-pill" onclick="goToFlowStep(4)">4. باركود اللاعبين</button>
+          <button type="button" id="stepPill5" class="step-pill" onclick="goToFlowStep(5)">5. بدء اللعب والروليت</button>
         </div>
 
-        <h2>2. إعداد الغرفة والباركود</h2>
-        <div class="row">
-          <input id="baseUrlInput" class="input-url" type="text" value="القاتل بينا" placeholder="القاتل بينا" />
-          <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" title="رمز الغرفة" />
-          <button class="btn-gold" onclick="renderQRs()">توليد الباركود</button>
-          <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
-          <button class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
-        </div>
-
-        <div class="qr-grid">
-          <div class="qr-box">
-            <h3>باركود اللاعبين</h3>
-            <div class="qr-canvas-wrap">
-              <canvas id="qrPlayerCanvas" class="qr-canvas" width="175" height="175"></canvas>
-            </div>
+        <!-- الخطوة 1: اختيار الفئة -->
+        <div id="flowStep1">
+          <h2>الخطوة 1: اختر فئة اللعبة (رجال - بنات - الجميع)</h2>
+          <div class="mode-chooser">
+            <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
+              <strong>رجال</strong>
+              <span>الأدوار والصور للرياجيل فقط بدون أي صورة بنت</span>
+            </button>
+            <button id="modeBtnFemale" type="button" class="mode-btn" onclick="setGameCategory('female')">
+              <strong>بنات</strong>
+              <span>الأدوار والصور للبنات فقط بدون أي صورة رجال</span>
+            </button>
+            <button id="modeBtnAll" type="button" class="mode-btn active" onclick="setGameCategory('all')">
+              <strong>الجميع</strong>
+              <span>حسب اختيار الاسم والجنس لكل لاعب بدقة</span>
+            </button>
           </div>
 
-          <div class="qr-box">
-            <h3>باركود الحكم</h3>
-            <div class="qr-canvas-wrap">
-              <canvas id="qrJudgeCanvas" class="qr-canvas" width="175" height="175"></canvas>
-            </div>
+          <div class="row" style="margin-top:12px;">
+            <input id="baseUrlInput" class="input-url" type="text" value="القاتل بينا" placeholder="القاتل بينا" />
+            <input id="roomInput" class="input-room" type="text" value="KWT505" maxlength="12" title="رمز الغرفة" />
+            <button type="button" class="btn-panel" onclick="renderQRs()">تحديث رمز الغرفة</button>
+            <button type="button" class="btn-danger" onclick="resetSession()">تصفير الجلسة</button>
+          </div>
+
+          <div class="step-nav-footer">
+            <div></div>
+            <button type="button" class="btn-gold" onclick="goToFlowStep(2)">التالي: اختيار أسماء اللاعبين ←</button>
           </div>
         </div>
 
-        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 22px 0;" />
-
-        <h2>3. إضافة اللاعبين وكود الحكم (الحد الأدنى 5 لاعبين فأكثر)</h2>
-        <div class="row">
-          <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
-          <select id="playerGenderInput">
-            <option value="male">رجال</option>
-            <option value="female">بنت</option>
-          </select>
-          <button class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
-          <button type="button" class="btn-panel" onclick="openJudgeCodeSection()">كود الحكم 🔒</button>
-        </div>
-
-        <div id="judgeCodeBesidePlayers" class="judge-code-strip">
-          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-            <strong style="color:var(--gold);">كود الحكم (اكتب رقم من كيفك مكوّن من 6 أرقام — حكم واحد فقط)</strong>
-            <span id="setupJudgeSeatBadge" class="user-badge"></span>
-          </div>
+        <!-- الخطوة 2: أسماء اللاعبين -->
+        <div id="flowStep2" class="hidden">
+          <h2>الخطوة 2: اختَر وأضِف أسماء اللاعبين (الحد الأدنى 5 لاعبين فأكثر)</h2>
           <div class="row">
-            <input id="setupJudgePinInput" class="input-code6" type="password" maxlength="6" inputmode="numeric" placeholder="000000" onkeydown="if(event.key==='Enter') handleSetupJudgeCodeAction();" />
-            <button type="button" class="btn-gold" onclick="handleSetupJudgeCodeAction()">تثبيت كود الحكم (6 أرقام)</button>
-            <button type="button" class="btn-panel" onclick="switchTab('judge')">فتح لوحة الحكم</button>
+            <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
+            <select id="playerGenderInput">
+              <option value="male">رجال</option>
+              <option value="female">بنت</option>
+            </select>
+            <button type="button" class="btn-gold" onclick="addPlayer()">إضافة لاعب</button>
           </div>
-          <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
+
+          <div id="setupStatus" class="status-bar"></div>
+          <div id="playersList" class="players-list"></div>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn-panel" onclick="goToFlowStep(1)">→ السابق: الفئة</button>
+            <button type="button" class="btn-gold" onclick="goToFlowStep(3)">التالي: باركود الحكم ←</button>
+          </div>
         </div>
 
-        <div class="roulette-box">
-          <div id="rouletteDisplay" class="roulette-label">بانتظار الحكم لتشغيل الروليت وبدء الجولة (5 لاعبين فأكثر)</div>
+        <!-- الخطوة 3: باركود الحكم -->
+        <div id="flowStep3" class="hidden">
+          <h2>الخطوة 3: باركود الحكم</h2>
+          <p class="subtitle">امسح باركود الحكم أو ثبّت كود الحكم (6 أرقام) قبل الانتقال إلى باركود اللاعبين.</p>
+
+          <div class="qr-single-wrap">
+            <div class="qr-box">
+              <h3>باركود الحكم</h3>
+              <div class="qr-canvas-wrap">
+                <canvas id="qrJudgeCanvas" class="qr-canvas" width="190" height="190"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div id="judgeCodeBesidePlayers" class="judge-code-strip">
+            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+              <strong style="color:var(--gold);">كود الحكم (اكتب رقم من كيفك مكوّن من 6 أرقام — حكم واحد فقط)</strong>
+              <span id="setupJudgeSeatBadge" class="user-badge"></span>
+            </div>
+            <div class="row">
+              <input id="setupJudgePinInput" class="input-code6" type="password" maxlength="6" inputmode="numeric" placeholder="000000" onkeydown="if(event.key==='Enter') handleSetupJudgeCodeAction();" />
+              <button type="button" class="btn-gold" onclick="handleSetupJudgeCodeAction()">تثبيت كود الحكم (6 أرقام)</button>
+              <button type="button" class="btn-danger" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
+            </div>
+            <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
+          </div>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn-panel" onclick="goToFlowStep(2)">→ السابق: أسماء اللاعبين</button>
+            <button type="button" class="btn-gold" onclick="goToFlowStep(4)">التالي: باركود اللاعبين ←</button>
+          </div>
         </div>
 
-        <div id="setupStatus" class="status-bar"></div>
-        <div id="playersList" class="players-list"></div>
+        <!-- الخطوة 4: باركود اللاعبين -->
+        <div id="flowStep4" class="hidden">
+          <h2>الخطوة 4: باركود اللاعبين</h2>
+          <p class="subtitle">امسح باركود اللاعبين لدخول اللاعبين للغرفة، ثم انتقل لبدء اللعب وتوزيع الكروت من الروليت.</p>
+
+          <div class="qr-single-wrap">
+            <div class="qr-box">
+              <h3>باركود اللاعبين</h3>
+              <div class="qr-canvas-wrap">
+                <canvas id="qrPlayerCanvas" class="qr-canvas" width="190" height="190"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn-panel" onclick="goToFlowStep(3)">→ السابق: باركود الحكم</button>
+            <button type="button" class="btn-gold" onclick="goToFlowStep(5)">التالي: بدء اللعب وتوزيع الكروت ←</button>
+          </div>
+        </div>
+
+        <!-- الخطوة 5: بدء اللعب وتوزيع الكروت من الروليت -->
+        <div id="flowStep5" class="hidden">
+          <h2>الخطوة 5: بدء اللعب وتوزيع الكروت من الروليت</h2>
+
+          <div id="judgeLockScreen" class="lock-box">
+            <h3 id="judgeLockTitle">هذه الخطوة خاصة بالحكم لتشغيل الروليت وبدء اللعب</h3>
+            <p id="judgeLockDesc">اكتب كود الحكم الخاص بك (6 أرقام من كيفك) لفتح التحكم وتوزيع الكروت.</p>
+            <div id="judgePinControls" class="row" style="justify-content:center;">
+              <input id="judgePinUnlockInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
+              <button type="button" class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
+            </div>
+            <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
+          </div>
+
+          <div id="judgeUnlockedContent" class="hidden">
+            <div class="room-vault-card">
+              <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.05rem;">تحديث كود الحكم (6 أرقام)</h3>
+              <div class="row">
+                <input id="judgeSecretPinInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" />
+                <button type="button" class="btn-gold" onclick="saveJudgeRoomSettings()">حفظ كود الحكم</button>
+              </div>
+              <div id="judgeRoomVaultMsg" class="status-bar status-ok hidden"></div>
+            </div>
+
+            <div class="row">
+              <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
+                <option value="auto">تلقائي حسب الفئة واللاعبين</option>
+                <option value="male">تفضيل محقق (رجال)</option>
+                <option value="female">تفضيل محققة (بنت)</option>
+              </select>
+              <button type="button" class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وتوزيع الكروت</button>
+              <button type="button" class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
+              <button type="button" class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
+              <button type="button" class="btn-panel" onclick="switchTab('player')">فتح كروت اللاعبين</button>
+            </div>
+
+            <div class="roulette-box">
+              <div id="rouletteDisplay" class="roulette-label">اضغط «تشغيل الروليت وتوزيع الكروت» لبدء الجولة (5 لاعبين فأكثر)</div>
+            </div>
+
+            <div class="judge-form-grid">
+              <div class="field-group">
+                <label for="crimeLocationInput">المنطقة السكنية (مناطق الكويت)</label>
+                <select id="crimeLocationInput" onchange="onJudgeLocationSelect()"></select>
+              </div>
+              <div class="field-group">
+                <label for="blockNumberInput">القطعة السكنية (قطع المنطقة)</label>
+                <select id="blockNumberInput" onchange="updateCrimeInputs()"></select>
+              </div>
+              <div class="field-group">
+                <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
+                <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
+              </div>
+              <div class="field-group">
+                <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
+                <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
+              </div>
+              <div class="field-group">
+                <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
+                <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
+              </div>
+            </div>
+
+            <div id="judgeStatusMsg" class="status-bar hidden"></div>
+            <div id="judgeArea"></div>
+          </div>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn-panel" onclick="goToFlowStep(4)">→ السابق: باركود اللاعبين</button>
+            <button type="button" class="btn-gold" onclick="switchTab('player')">عرض الكروت الموزعة للاعبين ←</button>
+          </div>
+        </div>
       </section>
 
       <section id="viewPlayer" class="card hidden">
-        <h2>بطاقة اللاعب السرية</h2>
+        <h2>بطاقة اللاعب السرية (بعد توزيع الروليت)</h2>
         <div class="row">
           <select id="activePlayerSelect" onchange="renderPlayerCard()"></select>
-          <button class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
-          <button class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
+          <button type="button" class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
+          <button type="button" class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
+          <button type="button" class="btn-panel" onclick="switchTab('setup'); goToFlowStep(5);">الرجوع للروليت</button>
         </div>
         <div id="playerCardArea"></div>
-      </section>
-
-      <section id="viewJudge" class="card hidden">
-        <h2>لوحة الحكم 🔒 (حكم واحد فقط)</h2>
-
-        <div id="judgeLockScreen" class="lock-box">
-          <h3 id="judgeLockTitle">هذه اللوحة مقفلة — خاصة بالحكم فقط</h3>
-          <p id="judgeLockDesc">اكتب كود الحكم الخاص بك (6 أرقام من كيفك) لفتح اللوحة أو تثبيته لأول مرة.</p>
-          <div id="judgePinControls" class="row" style="justify-content:center;">
-            <input id="judgePinUnlockInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" onkeydown="if(event.key==='Enter') unlockJudgePanel();" />
-            <button class="btn-gold" onclick="unlockJudgePanel()">دخول الحكم</button>
-          </div>
-          <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
-        </div>
-
-        <div id="judgeUnlockedContent" class="hidden">
-          <div class="room-vault-card">
-            <h3 style="margin:0 0 8px; color:var(--gold); font-size:1.1rem;">كود الحكم (6 أرقام — للحكم فقط)</h3>
-            <p class="subtitle" style="margin:0 0 14px;">الحكم يحدد كود الحكم (6 أرقام) من كيفه.</p>
-
-            <div class="row">
-              <input id="judgeSecretPinInput" class="input-code6" type="text" maxlength="6" inputmode="numeric" placeholder="000000" />
-              <button type="button" class="btn-gold" onclick="saveJudgeRoomSettings()">حفظ كود الحكم</button>
-            </div>
-
-            <div id="judgeRoomVaultMsg" class="status-bar status-ok hidden"></div>
-          </div>
-
-          <div class="row">
-            <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
-              <option value="auto">تلقائي حسب الفئة واللاعبين</option>
-              <option value="male">تفضيل محقق (رجال)</option>
-              <option value="female">تفضيل محققة (بنت)</option>
-            </select>
-            <button class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
-            <button class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
-            <button class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
-            <button class="btn-danger" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
-          </div>
-
-          <div class="judge-form-grid">
-            <div class="field-group">
-              <label for="crimeLocationInput">المنطقة السكنية (مناطق الكويت)</label>
-              <select id="crimeLocationInput" onchange="onJudgeLocationSelect()"></select>
-            </div>
-            <div class="field-group">
-              <label for="blockNumberInput">القطعة السكنية (قطع المنطقة)</label>
-              <select id="blockNumberInput" onchange="updateCrimeInputs()"></select>
-            </div>
-            <div class="field-group">
-              <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
-              <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
-            </div>
-            <div class="field-group">
-              <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
-              <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
-            </div>
-            <div class="field-group">
-              <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
-              <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
-            </div>
-          </div>
-
-          <div id="judgeStatusMsg" class="status-bar hidden"></div>
-          <div id="judgeArea"></div>
-        </div>
       </section>
 
       <section id="viewOwner" class="card hidden">
         <h2>صلاحيات المالك 🛡️ (خاصة بك أنت فقط كصاحب اللعبة)</h2>
 
         <div class="row" style="margin-bottom:14px;">
-          <button id="toggleGameActiveBtn" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
-          <button class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
-          <button class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
+          <button id="toggleGameActiveBtn" type="button" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
+          <button type="button" class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
+          <button type="button" class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
         </div>
 
         <div class="judge-form-grid">
@@ -928,7 +1008,7 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v43";
+    const STATE_KEY = "al_qatel_bena_state_v44";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -949,6 +1029,7 @@
     let authMode = "login";
     let currentUserEmail = sessionStorage.getItem(CURRENT_USER_KEY) || "";
     let screenStage = sessionStorage.getItem(SCREEN_STAGE_KEY) || "splash";
+    let currentFlowStep = 1;
     let state = loadState();
     let revealPlayerCard = true;
     let revealJudgeSecret = false;
@@ -963,6 +1044,23 @@
 
     function canManageJudgeRoom() {
       return Boolean(currentUserEmail) && (isCurrentUserOwner() || isJudgeUnlocked);
+    }
+
+    function goToFlowStep(stepNum) {
+      const clamped = Math.max(1, Math.min(5, Number(stepNum) || 1));
+      currentFlowStep = clamped;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`flowStep${i}`);
+        const pill = document.getElementById(`stepPill${i}`);
+        if (el) el.classList.toggle("hidden", i !== clamped);
+        if (pill) pill.classList.toggle("active", i === clamped);
+      }
+      if (clamped === 3 || clamped === 4) {
+        renderQRs();
+      }
+      if (clamped === 5) {
+        renderJudge();
+      }
     }
 
     function setScreenStage(stage) {
@@ -1137,6 +1235,8 @@
         sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
       }
 
+      switchTab("setup");
+      goToFlowStep(1);
       setScreenStage("game");
       syncFormInputs();
       renderQRs();
@@ -1156,6 +1256,7 @@
       currentUserEmail = "";
       isJudgeUnlocked = false;
       revealJudgeSecret = false;
+      currentFlowStep = 1;
       sessionStorage.removeItem(CURRENT_USER_KEY);
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
       document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
@@ -1265,18 +1366,6 @@
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
-    function openJudgeCodeSection() {
-      const box = document.getElementById("judgeCodeBesidePlayers");
-      if (box) {
-        box.classList.remove("hidden");
-        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      const pinInp = document.getElementById("setupJudgePinInput");
-      if (pinInp) {
-        pinInp.focus();
-      }
-    }
-
     function handleSetupJudgeCodeAction() {
       const msgEl = document.getElementById("setupJudgeCodeMsg");
       const userLower = currentUserEmail ? currentUserEmail.trim().toLowerCase() : "";
@@ -1372,6 +1461,7 @@
       isJudgeUnlocked = isCurrentUserOwner();
       if (isJudgeUnlocked) sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
       imageCacheBust = Date.now();
+      goToFlowStep(1);
       syncFormInputs();
       renderQRs();
       renderSetup();
@@ -1406,7 +1496,8 @@
 
       if (mode === "player") {
         document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
-        switchTab("player");
+        switchTab("setup");
+        goToFlowStep(4);
         return;
       }
 
@@ -1420,7 +1511,8 @@
           saveState();
           syncFormInputs();
           renderQRs();
-          switchTab("judge");
+          switchTab("setup");
+          goToFlowStep(5);
           return;
         }
 
@@ -1432,7 +1524,8 @@
           document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
           syncFormInputs();
           renderQRs();
-          switchTab("judge");
+          switchTab("setup");
+          goToFlowStep(5);
           return;
         }
 
@@ -1448,6 +1541,7 @@
         syncFormInputs();
         renderQRs();
         switchTab("setup");
+        goToFlowStep(3);
       }
     }
 
@@ -1871,6 +1965,7 @@
     })();
 
     function drawRealQR(canvas, text) {
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const sizePx = canvas.width;
       ctx.clearRect(0, 0, sizePx, sizePx);
@@ -2018,9 +2113,8 @@
     function spinRouletteAndStart() {
       const judgeMsg = document.getElementById("judgeStatusMsg");
       if (!canManageJudgeRoom()) {
-        switchTab("judge");
         const lockMsg = document.getElementById("judgeLockMsg");
-        lockMsg.textContent = "الحكم فقط هو من يضغط الروليت ويبدا الجولة.";
+        lockMsg.textContent = "الحكم فقط هو من يضغط الروليت ويبدا اللعب.";
         lockMsg.classList.remove("hidden");
         return;
       }
@@ -2038,7 +2132,7 @@
 
       if (eligible.length < minP) {
         judgeMsg.className = "status-bar status-warn";
-        judgeMsg.textContent = `عدد اللاعبين الحالي ${eligible.length}. يجب إضافة ${minP} لاعبين على الأقل قبل بدء الجولة.`;
+        judgeMsg.textContent = `عدد اللاعبين الحالي ${eligible.length}. يجب إضافة ${minP} لاعبين على الأقل قبل بدء اللعب.`;
         judgeMsg.classList.remove("hidden");
         return;
       }
@@ -2048,8 +2142,8 @@
 
       const spinLabels = eligible.map((p) =>
         p.effectiveGender === "female"
-          ? `الحكم يشغل الروليت: ${p.name} (بنت — محققة / قاتلة / مواطنة)`
-          : `الحكم يشغل الروليت: ${p.name} (رجال — محقق / قاتل / مواطن)`
+          ? `الروليت يوزع الكروت: ${p.name} (بنت — محققة / قاتلة / مواطنة)`
+          : `الروليت يوزع الكروت: ${p.name} (رجال — محقق / قاتل / مواطن)`
       );
 
       let step = 0;
@@ -2135,12 +2229,12 @@
       syncFormInputs();
 
       document.getElementById("setupStatus").className = "status-bar status-ok";
-      document.getElementById("setupStatus").textContent = "بدأ الحكم الجولة الجديدة — كل لاعب يقدر يشوف كرته من تبويب «دخول لاعب».";
-      document.getElementById("rouletteDisplay").textContent = "بدأ الحكم الجولة — كل لاعب يشوف كرته من تبويب «دخول لاعب»";
+      document.getElementById("setupStatus").textContent = "بدأت اللعبة وتوزعت الكروت من الروليت — كل لاعب يقدر يشوف كرته من «كرت اللاعب».";
+      document.getElementById("rouletteDisplay").textContent = "تم توزيع الكروت من الروليت — افتح «كرت اللاعب» لمعرفة دور كل لاعب";
 
       const judgeMsg = document.getElementById("judgeStatusMsg");
       judgeMsg.className = "status-bar status-ok";
-      judgeMsg.textContent = "تم تشغيل الروليت وبدء الجولة بنجاح.";
+      judgeMsg.textContent = "تم تشغيل الروليت وتوزيع الكروت بنجاح.";
       judgeMsg.classList.remove("hidden");
 
       renderPlayerSelect();
@@ -2185,9 +2279,9 @@
         const defaultImg = effGender === "female" ? FEMALE_CITIZEN_POOL[0] : MALE_CITIZEN_POOL[0];
         return {
           isKiller: false,
-          roleTitle: "بانتظار بدء الجولة من الحكم",
+          roleTitle: "بانتظار توزيع الكروت من الروليت",
           image: defaultImg,
-          description: "الجولة لم تبدأ بعد — الحكم فقط هو من يشغل الروليت ويبدا الجولة."
+          description: "لم يتم توزيع الكروت بعد — انتقل للخطوة 5 وشغّل الروليت."
         };
       }
 
@@ -2235,10 +2329,10 @@
 
       if (state.players.length < minP) {
         statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${minP} كحد أدنى — يجب إكمال ${minP} لاعبين فأكثر ثم يشغل الحكم الروليت.`;
+        statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${minP} كحد أدنى — أضف ${minP} لاعبين فأكثر ثم أكمل الخطوات.`;
       } else {
         statusEl.className = "status-bar status-ok";
-        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين، والحد الأدنى ${minP}) — الحكم فقط يضغط الروليت ويبدا الجولة من لوحة الحكم.`;
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين، والحد الأدنى ${minP}) — انتقل لباركود الحكم ثم باركود اللاعبين ثم الروليت.`;
       }
 
       listEl.innerHTML = "";
@@ -2251,7 +2345,7 @@
             <div><strong>${idx + 1}. ${escapeHtml(p.name)}</strong></div>
             <div class="player-meta">${effGender === "female" ? "بنت" : "رجال"}</div>
           </div>
-          <button class="btn-danger" onclick="removePlayer('${p.id}')">حذف</button>
+          <button type="button" class="btn-danger" onclick="removePlayer('${p.id}')">حذف</button>
         `;
         listEl.appendChild(div);
       });
@@ -2319,7 +2413,7 @@
       const player = state.players.find((p) => p.id === sel.value);
 
       if (!player) {
-        area.innerHTML = `<p class="subtitle">أضف لاعبين من تبويب «الغرفة واللاعبين» أولاً.</p>`;
+        area.innerHTML = `<p class="subtitle">أضف لاعبين من الخطوة 2 أولاً.</p>`;
         return;
       }
 
@@ -2386,10 +2480,10 @@
       }
 
       pinControls.classList.remove("hidden");
-      lockTitle.textContent = "هذه اللوحة مقفلة — خاصة بالحكم فقط";
+      lockTitle.textContent = "هذه الخطوة خاصة بالحكم لتشغيل الروليت وبدء اللعب";
       lockDesc.textContent = isSixDigitCode(state.judgePin)
-        ? "اكتب كود الحكم الخاص بك (6 أرقام) لفتح اللوحة."
-        : "اكتب رقم من كيفك مكوّن من 6 أرقام لتثبيته ككود حكم وفتح اللوحة.";
+        ? "اكتب كود الحكم الخاص بك (6 أرقام) لفتح التحكم وتوزيع الكروت."
+        : "اكتب رقم من كيفك مكوّن من 6 أرقام لتثبيته ككود حكم وفتح التحكم.";
 
       if (!isJudgeUnlocked) {
         lockScreen.classList.remove("hidden");
@@ -2405,7 +2499,7 @@
       const killer = state.players.find((p) => p.id === state.killerId);
 
       if (!state.roundActive || !detective || !killer) {
-        area.innerHTML = `<p class="subtitle">تأكد من وجود ${getMinPlayers()} لاعبين فأكثر ثم اضغط «تشغيل الروليت وبدء الجولة».</p>`;
+        area.innerHTML = `<p class="subtitle">تأكد من وجود ${getMinPlayers()} لاعبين فأكثر ثم اضغط «تشغيل الروليت وتوزيع الكروت».</p>`;
         return;
       }
 
@@ -2438,19 +2532,17 @@
 
       document.getElementById("viewSetup").classList.toggle("hidden", tab !== "setup");
       document.getElementById("viewPlayer").classList.toggle("hidden", tab !== "player");
-      document.getElementById("viewJudge").classList.toggle("hidden", tab !== "judge");
       document.getElementById("viewOwner").classList.toggle("hidden", tab !== "owner");
 
       document.getElementById("tabSetup").classList.toggle("active", tab === "setup");
       document.getElementById("tabPlayer").classList.toggle("active", tab === "player");
-      document.getElementById("tabJudge").classList.toggle("active", tab === "judge");
       document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
 
-      if (tab === "player") {
+      if (tab === "setup") {
+        goToFlowStep(currentFlowStep);
+      } else if (tab === "player") {
         renderPlayerSelect();
         renderPlayerCard();
-      } else if (tab === "judge") {
-        renderJudge();
       } else if (tab === "owner") {
         syncFormInputs();
       }
@@ -2467,6 +2559,7 @@
     function initApp() {
       setAuthMode("login");
       updateScreenVisibility();
+      goToFlowStep(1);
       syncFormInputs();
       renderQRs();
       renderSetup();
