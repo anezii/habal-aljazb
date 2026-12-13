@@ -723,12 +723,12 @@
 
           <div class="judge-form-grid">
             <div class="field-group">
-              <label for="crimeLocationInput">المنطقة السكنية (قابل للتعديل)</label>
-              <input id="crimeLocationInput" type="text" onchange="updateCrimeInputs()" />
+              <label for="crimeLocationInput">المنطقة السكنية (مناطق الكويت)</label>
+              <select id="crimeLocationInput" onchange="onJudgeLocationSelect()"></select>
             </div>
             <div class="field-group">
-              <label for="blockNumberInput">القطعة السكنية (قابل للتعديل)</label>
-              <input id="blockNumberInput" type="text" onchange="updateCrimeInputs()" />
+              <label for="blockNumberInput">القطعة السكنية (قطع المنطقة)</label>
+              <select id="blockNumberInput" onchange="updateCrimeInputs()"></select>
             </div>
             <div class="field-group">
               <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
@@ -795,15 +795,111 @@
     const OWNER_EMAIL = "anezii123@gmail.com";
     const MIN_PLAYERS_FLOOR = 5;
 
-    const DEFAULT_LOCATIONS = [
-      "القرين", "المباركية", "الفحيحيل", "الأفنيوز", "أبراج الكويت",
-      "مارينا مول", "الفنار", "الجهراء", "صباح السالم", "العقيلة"
-    ];
+    const KUWAIT_AREA_BLOCKS = {
+      "مدينة الكويت": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "شرق": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "القبلة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"],
+      "المرقاب": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "الدسمة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"],
+      "الدعية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "المنصورية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "عبدالله السالم": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "النزهة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4"],
+      "الفيحاء": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "الشامية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "الروضة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "العديلية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4"],
+      "الخالدية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4"],
+      "القادسية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "قرطبة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "السرة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"],
+      "يرموك": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4"],
+      "كيفان": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7"],
+      "الشويخ": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "غرناطة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "الصليبخات": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "الدوحة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "النهضة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "جابر الأحمد": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13"],
+      "القيروان": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "شمال غرب الصليبخات": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"],
+      "حولي": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "السالمية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الرميثية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الجابرية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "مشرف": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7"],
+      "بيان": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13"],
+      "البدع": ["قطعة 1", "قطعة 2", "قطعة 3"],
+      "النقرة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "ميدان حولي": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11"],
+      "سلوى": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13"],
+      "الشهداء": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "الزهراء": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "الصديق": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "حطين": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "السلام": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الفروانية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"],
+      "خيطان": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "الأندلس": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الرابية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4"],
+      "الرحاب": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "الرقعي": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "العارضية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "العارضية الحرفية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "الصباحية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الري": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "الفردوس": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "عمرية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "إشبيلية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"],
+      "جليب الشيوخ": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الشدادية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "جنوب عبدالله المبارك": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9"],
+      "صباح الناصر": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "مبارك الكبير": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "القرين": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "العدان": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "القصور": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "صباح السالم": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "المسيلة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7"],
+      "أبو فطيرة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "أبو الحصانية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11"],
+      "الفنيطيس": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13"],
+      "صبحان": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "غرب أبو فطيرة الحرفية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
+      "الأحمدي": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "الفحيحيل": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "المنقف": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "أبو حليفة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "الظهر": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "الرقة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "هدية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "جابر العلي": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "فهد الأحمد": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "الصليبية الصناعية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "الشعيبة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "ميناء عبدالله": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "الوفرة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الوفرة السكنية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "الخيران": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "النويصيب": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "صباح الأحمد": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "صباح الأحمد البحرية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "علي صباح السالم (أم الهيمان)": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15"],
+      "الجهراء": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12", "قطعة 13", "قطعة 14", "قطعة 15", "قطعة 16", "قطعة 17", "قطعة 18", "قطعة 19", "قطعة 20"],
+      "الواحة": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "العيون": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "النسيم": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "تيماء": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "القصر": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "النعيم": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"],
+      "سعد العبدالله": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "الصليبية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "المطلاع": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10", "قطعة 11", "قطعة 12"],
+      "العبدلي": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
+      "الصبية": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6"]
+    };
 
-    const DEFAULT_BLOCK_NUMBERS = [
-      "قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5",
-      "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"
-    ];
+    const DEFAULT_LOCATIONS = Object.keys(KUWAIT_AREA_BLOCKS);
 
     const DEFAULT_SCENES = [
       "خلف المسجد", "بالبراحة", "خلف الجمعية", "مصافط مطعم الجمعية",
@@ -827,13 +923,13 @@
     const KILLER_CARD_IMAGE = "Investigator and Suspects Card Game (9).png";
     const APP_BACKGROUND_IMAGE = "10.png";
     const FEMALE_DETECTIVE_IMG = "8.png";
-    const FEMALE_KILLER_IMG = KILLER_CARD_IMAGE;
+    const FEMALE_KILLER_IMG = "21.png";
     const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_KILLER_IMG = KILLER_CARD_IMAGE;
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v41";
+    const STATE_KEY = "al_qatel_bena_state_v42";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -842,6 +938,13 @@
 
     function isSixDigitCode(val) {
       return /^\d{6}$/.test(String(val || "").trim());
+    }
+
+    function getBlocksForArea(areaName) {
+      if (KUWAIT_AREA_BLOCKS[areaName] && KUWAIT_AREA_BLOCKS[areaName].length > 0) {
+        return KUWAIT_AREA_BLOCKS[areaName];
+      }
+      return ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8", "قطعة 9", "قطعة 10"];
     }
 
     let authMode = "login";
@@ -1114,6 +1217,8 @@
     }
 
     function defaultState() {
+      const initialArea = pickRandom(DEFAULT_LOCATIONS);
+      const initialBlocks = getBlocksForArea(initialArea);
       return {
         baseUrl: "القاتل بينا",
         room: "KWT505",
@@ -1128,12 +1233,12 @@
         players: [],
         roundActive: false,
         judgePreference: "auto",
-        location: pickRandom(DEFAULT_LOCATIONS),
-        blockNumber: pickRandom(DEFAULT_BLOCK_NUMBERS),
+        location: initialArea,
+        blockNumber: pickRandom(initialBlocks),
         pieceSpot: pickRandom(DEFAULT_SCENES),
         time: pickRandom(DEFAULT_TIMES),
         clue: pickRandom(DEFAULT_CLUES),
-        killerMissingField: "pieceSpot",
+        detectiveMissingField: "pieceSpot",
         detectiveId: null,
         killerId: null,
         playerCardsMap: {}
@@ -1347,14 +1452,58 @@
       }
     }
 
+    function populateAreaAndBlockSelects() {
+      const areas = getLocationsList();
+      const locSel = document.getElementById("crimeLocationInput");
+      const blkSel = document.getElementById("blockNumberInput");
+      if (!locSel || !blkSel) return;
+
+      const currentArea = areas.includes(state.location) ? state.location : areas[0];
+      state.location = currentArea;
+
+      locSel.innerHTML = "";
+      areas.forEach((area) => {
+        const opt = document.createElement("option");
+        opt.value = area;
+        opt.textContent = area;
+        locSel.appendChild(opt);
+      });
+      locSel.value = currentArea;
+
+      const blocks = getBlocksForArea(currentArea);
+      const currentBlock = blocks.includes(state.blockNumber) ? state.blockNumber : blocks[0];
+      state.blockNumber = currentBlock;
+
+      blkSel.innerHTML = "";
+      blocks.forEach((blk) => {
+        const opt = document.createElement("option");
+        opt.value = blk;
+        opt.textContent = blk;
+        blkSel.appendChild(opt);
+      });
+      blkSel.value = currentBlock;
+    }
+
+    function onJudgeLocationSelect() {
+      if (!canManageJudgeRoom()) return;
+      const locSel = document.getElementById("crimeLocationInput");
+      const chosenArea = locSel.value;
+      const blocks = getBlocksForArea(chosenArea);
+      state.location = chosenArea;
+      state.blockNumber = pickRandom(blocks);
+      populateAreaAndBlockSelects();
+      saveState();
+      renderPlayerCard();
+      renderJudge();
+    }
+
     function syncFormInputs() {
       document.getElementById("baseUrlInput").value = state.baseUrl || "القاتل بينا";
       document.getElementById("roomInput").value = state.room;
       document.getElementById("setupJudgePinInput").value = state.judgePin || "";
       document.getElementById("judgeSecretPinInput").value = state.judgePin || "";
       document.getElementById("judgeRoundModeInput").value = state.judgePreference || "auto";
-      document.getElementById("crimeLocationInput").value = state.location || getLocationsList()[0];
-      document.getElementById("blockNumberInput").value = state.blockNumber || DEFAULT_BLOCK_NUMBERS[0];
+      populateAreaAndBlockSelects();
       document.getElementById("pieceSpotInput").value = state.pieceSpot || getScenesList()[0];
       document.getElementById("crimeTimeInput").value = state.time || DEFAULT_TIMES[0];
       document.getElementById("crimeClueInput").value = state.clue || getCluesList()[0];
@@ -1815,8 +1964,11 @@
 
     function updateCrimeInputs() {
       if (!canManageJudgeRoom()) return;
-      state.location = document.getElementById("crimeLocationInput").value.trim() || getLocationsList()[0];
-      state.blockNumber = document.getElementById("blockNumberInput").value.trim() || DEFAULT_BLOCK_NUMBERS[0];
+      const chosenArea = document.getElementById("crimeLocationInput").value || getLocationsList()[0];
+      const areaBlocks = getBlocksForArea(chosenArea);
+      const chosenBlock = document.getElementById("blockNumberInput").value;
+      state.location = chosenArea;
+      state.blockNumber = areaBlocks.includes(chosenBlock) ? chosenBlock : areaBlocks[0];
       state.pieceSpot = document.getElementById("pieceSpotInput").value.trim() || getScenesList()[0];
       state.time = document.getElementById("crimeTimeInput").value.trim() || DEFAULT_TIMES[0];
       state.clue = document.getElementById("crimeClueInput").value.trim() || getCluesList()[0];
@@ -1826,12 +1978,14 @@
     }
 
     function generateFreshRandomCrime() {
-      state.location = pickRandom(getLocationsList());
-      state.blockNumber = pickRandom(DEFAULT_BLOCK_NUMBERS);
+      const chosenArea = pickRandom(getLocationsList());
+      const areaBlocks = getBlocksForArea(chosenArea);
+      state.location = chosenArea;
+      state.blockNumber = pickRandom(areaBlocks);
       state.pieceSpot = pickRandom(getScenesList());
       state.time = pickRandom(DEFAULT_TIMES);
       state.clue = pickRandom(getCluesList());
-      state.killerMissingField = pickRandom(["pieceSpot", "blockNumber"]);
+      state.detectiveMissingField = pickRandom(["pieceSpot", "blockNumber", "clue"]);
     }
 
     function randomizeCrimeDetails() {
@@ -1947,10 +2101,8 @@
 
       if (killerPlayer.effectiveGender === "female") {
         cardsMap[killerPlayer.id] = { gender: "female", roleType: "killer", roleTitle: "قاتلة", image: FEMALE_KILLER_IMG };
-        usedFemale.add(FEMALE_KILLER_IMG);
       } else {
         cardsMap[killerPlayer.id] = { gender: "male", roleType: "killer", roleTitle: "قاتل", image: MALE_KILLER_IMG };
-        usedMale.add(MALE_KILLER_IMG);
       }
 
       const freeFemales = shuffleArray(FEMALE_CITIZEN_POOL.filter((img) => !usedFemale.has(img)));
@@ -1998,22 +2150,32 @@
     }
 
     function getMissingPartLabel() {
-      if (state.killerMissingField === "blockNumber") return "القطعة السكنية مفقودة عند القاتل";
-      return "مكان الجريمة (مثل خلف المسجد / البراحة / مصافط الجمعية) مفقود عند القاتل";
+      if (state.detectiveMissingField === "blockNumber") return "القطعة السكنية مفقودة عند المحقق";
+      if (state.detectiveMissingField === "clue") return "الدليل / القطعة مفقود عند المحقق";
+      return "مكان الجريمة (مثل خلف المسجد / البراحة / مصافط الجمعية) مفقود عند المحقق";
     }
 
     function buildKillerDescription(isFemale) {
-      const opener = isFemale ? "أنتِ القاتلة — ديربالج لا تتوترين." : "أنت القاتل — ديربالك لا تتوتر.";
+      const opener = isFemale
+        ? "أنتِ القاتلة — الصورة كاملة عندك ولا تتوترين."
+        : "أنت القاتل — الصورة كاملة عندك ولا تتوتر.";
+      return `${opener} المنطقة: ${state.location}، القطعة السكنية: ${state.blockNumber}، مكان الجريمة: ${state.pieceSpot}، الوقت: ${state.time}، الدليل: ${state.clue}.`;
+    }
+
+    function buildDetectiveDescription(isFemale) {
+      const roleLabel = isFemale ? "المحققة" : "المحقق";
       const areaLine = `المنطقة: ${state.location}.`;
-      const blockLine = state.killerMissingField === "blockNumber"
-        ? "القطعة السكنية: [جزء مفقود — غير ظاهر لك]."
+      const blockLine = state.detectiveMissingField === "blockNumber"
+        ? "القطعة السكنية: [جزء مفقود عندك — ابحث عنه]."
         : `القطعة السكنية: ${state.blockNumber}.`;
-      const spotLine = state.killerMissingField === "pieceSpot"
-        ? "مكان الجريمة: [جزء مفقود — غير ظاهر لك]."
+      const spotLine = state.detectiveMissingField === "pieceSpot"
+        ? "مكان الجريمة: [جزء مفقود عندك — ابحث عنه]."
         : `مكان الجريمة: ${state.pieceSpot}.`;
       const timeLine = `الوقت: ${state.time}.`;
-      const clueLine = `الدليل: ${state.clue}.`;
-      return `${opener} ${areaLine} ${blockLine} ${spotLine} ${timeLine} ${clueLine}`;
+      const clueLine = state.detectiveMissingField === "clue"
+        ? "الدليل: [جزء مفقود عندك — ابحث عنه]."
+        : `الدليل: ${state.clue}.`;
+      return `أنت ${roleLabel} — يوجد جزء مفقود من القضية عندك: ${areaLine} ${blockLine} ${spotLine} ${timeLine} ${clueLine}`;
     }
 
     function getRoleDetails(player) {
@@ -2035,19 +2197,18 @@
         return {
           isKiller: true,
           roleTitle: isFemale ? "قاتلة" : "قاتل",
-          image: KILLER_CARD_IMAGE,
+          image: isFemale ? FEMALE_KILLER_IMG : MALE_KILLER_IMG,
           description: buildKillerDescription(isFemale)
         };
       }
 
       if (savedCard.roleType === "detective") {
         const isFemale = savedCard.gender === "female";
-        const roleLabel = isFemale ? "المحققة" : "المحقق";
         return {
           isKiller: false,
           roleTitle: isFemale ? "محققة" : "محقق",
           image: isFemale ? FEMALE_DETECTIVE_IMG : MALE_DETECTIVE_IMG,
-          description: `أنت ${roleLabel} — الصورة كاملة عندك: المنطقة (${state.location})، القطعة السكنية (${state.blockNumber})، مكان الجريمة (${state.pieceSpot})، الوقت (${state.time})، والدليل (${state.clue}).`
+          description: buildDetectiveDescription(isFemale)
         };
       }
 
@@ -2264,7 +2425,7 @@
           <div class="judge-box"><strong>مكان الجريمة</strong><div>${escapeHtml(state.pieceSpot)}</div></div>
           <div class="judge-box"><strong>وقت الجريمة</strong><div>${escapeHtml(state.time)}</div></div>
           <div class="judge-box"><strong>الدليل / القطعة</strong><div>${escapeHtml(state.clue)}</div></div>
-          <div class="judge-box"><strong>الجزء المفقود عند القاتل</strong><div>${escapeHtml(getMissingPartLabel())}</div></div>
+          <div class="judge-box"><strong>الجزء المفقود عند المحقق</strong><div>${escapeHtml(getMissingPartLabel())}</div></div>
           <div class="judge-box"><strong>المحقق / المحققة</strong><div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div></div>
           <div class="judge-box"><strong>القاتل / القاتلة</strong><div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div></div>
         </div>
