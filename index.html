@@ -381,14 +381,6 @@
       height: 190px;
     }
 
-    .qr-custom-img {
-      display: block;
-      width: 210px;
-      height: 210px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-
     .players-list {
       margin-top: 14px;
       display: grid;
@@ -704,9 +696,8 @@
             <div class="qr-box">
               <h3>باركود الحكم</h3>
               <div class="qr-canvas-wrap">
-                <img id="qrJudgeImage" class="qr-custom-img" src="تصميم بدون عنوان.png" alt="باركود الحكم" onload="handleImgLoad(this)" onerror="handleImgError(this, 'تصميم بدون عنوان.png')" />
+                <canvas id="qrJudgeCanvas" class="qr-canvas" width="190" height="190"></canvas>
               </div>
-              <div class="img-status" style="margin-top:6px;"></div>
               <div id="judgeQrLinkText" class="qr-link-box"></div>
             </div>
           </div>
@@ -718,7 +709,7 @@
             </div>
             <div class="row">
               <button type="button" class="btn-gold" onclick="enterJudgeDirectWithoutPin()">دخول الحكم الآن (بدون رقم سري)</button>
-              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">توليد رابط حكم جديد</button>
+              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">توليد باركود حكم جديد</button>
               <button type="button" class="btn-danger" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
             </div>
             <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
@@ -832,7 +823,7 @@
         <div class="row" style="margin-bottom:14px;">
           <button id="toggleGameActiveBtn" type="button" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
           <button type="button" class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
-          <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">توليد رابط حكم جديد</button>
+          <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">توليد باركود حكم جديد</button>
           <button type="button" class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
         </div>
 
@@ -1001,13 +992,12 @@
     const MALE_KILLER_IMG = "Investigator and Suspects Card Game (9).png";
     const FEMALE_KILLER_IMG = "21.png";
     const APP_BACKGROUND_IMAGE = "10.png";
-    const JUDGE_QR_IMAGE = "تصميم بدون عنوان.png";
     const FEMALE_DETECTIVE_IMG = "8.png";
     const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v47";
+    const STATE_KEY = "al_qatel_bena_state_v48";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -1411,7 +1401,7 @@
       const msgEl = document.getElementById("setupJudgeCodeMsg");
       if (msgEl) {
         msgEl.className = "status-bar status-ok";
-        msgEl.textContent = `تم توليد رابط باركود حكم جديد: ${state.judgeAccessKey}`;
+        msgEl.textContent = `تم توليد باركود حكم جديد: ${state.judgeAccessKey}`;
         msgEl.classList.remove("hidden");
       }
     }
@@ -1699,8 +1689,7 @@
     function getAllCardImages() {
       return [
         FEMALE_DETECTIVE_IMG, FEMALE_KILLER_IMG, ...FEMALE_CITIZEN_POOL,
-        MALE_DETECTIVE_IMG, MALE_KILLER_IMG, ...MALE_CITIZEN_POOL,
-        JUDGE_QR_IMAGE
+        MALE_DETECTIVE_IMG, MALE_KILLER_IMG, ...MALE_CITIZEN_POOL
       ].filter((img) => img !== APP_BACKGROUND_IMAGE);
     }
 
@@ -1938,12 +1927,7 @@
       const playerUrl = buildQrPayload("player");
       const judgeUrl = buildQrPayload("judge");
       drawRealQR(document.getElementById("qrPlayerCanvas"), playerUrl);
-
-      const judgeImg = document.getElementById("qrJudgeImage");
-      if (judgeImg) {
-        judgeImg.style.opacity = "1";
-        judgeImg.src = getAssetUrl(JUDGE_QR_IMAGE);
-      }
+      drawRealQR(document.getElementById("qrJudgeCanvas"), judgeUrl);
 
       const judgeLinkEl = document.getElementById("judgeQrLinkText");
       if (judgeLinkEl) judgeLinkEl.textContent = judgeUrl;
@@ -2350,15 +2334,15 @@
 
     function handleImgError(img, filename) {
       img.style.opacity = "0.35";
-      const parent = img.closest(".img-frame, .qr-box");
-      const st = parent ? parent.querySelector(".img-status") : null;
+      const frame = img.closest(".img-frame");
+      const st = frame ? frame.querySelector(".img-status") : null;
       if (st) st.textContent = `الصورة (${filename}) غير موجودة في المستودع أو اسمها مختلف`;
     }
 
     function handleImgLoad(img) {
       img.style.opacity = "1";
-      const parent = img.closest(".img-frame, .qr-box");
-      const st = parent ? parent.querySelector(".img-status") : null;
+      const frame = img.closest(".img-frame");
+      const st = frame ? frame.querySelector(".img-status") : null;
       if (st) st.textContent = "";
     }
 
