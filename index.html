@@ -230,23 +230,6 @@
       margin-bottom: 8px;
     }
 
-    .rooms-quick-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .room-chip-btn {
-      background: var(--bg-panel);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      direction: ltr;
-    }
-
     .qr-link-box {
       margin-top: 12px;
       font-size: 0.82rem;
@@ -552,14 +535,22 @@
       border-radius: 18px;
       padding: 28px 22px;
       text-align: center;
-      max-width: 520px;
+      max-width: 540px;
       margin: 18px auto;
+    }
+
+    .lock-box.judge-taken {
+      border-color: var(--danger);
     }
 
     .lock-box h3 {
       margin: 0 0 10px;
       color: var(--gold);
       font-size: 1.35rem;
+    }
+
+    .lock-box.judge-taken h3 {
+      color: #fca5a5;
     }
 
     .lock-box p {
@@ -677,12 +668,13 @@
         <div class="hero-top">
           <div>
             <h1>القاتل بينا</h1>
-            <p class="subtitle">مسار اللعب: 1. الغرفة والفئة ← 2. أسماء اللاعبين ← 3. باركود الحكم ← 4. باركود اللاعبين ← 5. الحكم وبدء الجولة</p>
+            <p class="subtitle">مسار اللعب: 1. الغرفة والفئة ← 2. أسماء اللاعبين ← 3. باركود الحكم ← 4. باركود اللاعبين</p>
           </div>
           <div id="appHeaderControls" class="nav-tabs">
             <span id="currentUserBadge" class="user-badge"></span>
             <button id="tabSetup" class="btn-panel active" onclick="switchTab('setup')">خطوات اللعبة</button>
             <button id="tabPlayer" class="btn-panel" onclick="switchTab('player')">كرت اللاعب</button>
+            <button id="tabJudgeBoard" class="btn-panel hidden" onclick="openJudgeBoardFromTab()">لوحة الحكم</button>
             <button id="tabOwner" class="btn-panel hidden" onclick="switchTab('owner')">صلاحيات المالك 🛡️</button>
             <button class="btn-danger" onclick="logoutAccount()">خروج</button>
           </div>
@@ -700,11 +692,10 @@
           <button type="button" id="stepPill2" class="step-pill" onclick="goToFlowStep(2)">2. أسماء اللاعبين</button>
           <button type="button" id="stepPill3" class="step-pill" onclick="goToFlowStep(3)">3. باركود الحكم</button>
           <button type="button" id="stepPill4" class="step-pill" onclick="goToFlowStep(4)">4. باركود اللاعبين</button>
-          <button type="button" id="stepPill5" class="step-pill" onclick="goToFlowStep(5)">5. الحكم وبدء الجولة</button>
         </div>
 
         <div id="flowStep1">
-          <h2>الخطوة 1: إنشاء غرفة أو الانضمام إلى غرفة + اختيار الفئة</h2>
+          <h2>الخطوة 1: إنشاء غرفة أونلاين أو الانضمام إلى غرفة + اختيار الفئة</h2>
           <div class="mode-chooser">
             <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
               <strong>رجال</strong>
@@ -733,22 +724,30 @@
               </div>
             </div>
 
-            <div id="joinCodePanel" class="join-code-panel hidden">
-              <div class="join-code-prompt">حط الكود هني عشان تدخل الغرفة:</div>
+            <div id="joinCodePanel" class="join-code-panel">
+              <div class="join-code-prompt">اكتب كود الغرفة والاسم عشان تدخل معاي في الغرفة:</div>
               <div class="row">
-                <input id="roomInput" class="input-room" type="text" value="KWT-505" maxlength="14" placeholder="حط الكود" onkeydown="if(event.key==='Enter') joinRoomByCode();" />
-                <button type="button" class="btn-gold" onclick="joinRoomByCode()">تأكيد الانضمام</button>
+                <input id="roomInput" class="input-room" type="text" value="KWT-505" maxlength="14" placeholder="كود الغرفة" onkeydown="if(event.key==='Enter') joinRoomByCode();" />
+                <input id="joinPlayerNameInput" type="text" placeholder="اكتب اسمك للدخول معاي..." onkeydown="if(event.key==='Enter') joinRoomByCode();" />
+                <select id="joinPlayerGenderInput">
+                  <option value="male">رجال</option>
+                  <option value="female">بنت</option>
+                </select>
+                <button type="button" class="btn-gold" onclick="joinRoomByCode()">دخول الغرفة</button>
                 <input id="baseUrlInput" class="input-url" type="text" value="القاتل بينا" placeholder="اسم اللعبة" />
                 <button type="button" class="btn-danger" onclick="resetSession()">تصفير الغرفة</button>
               </div>
             </div>
 
             <div id="roomActionStatus" class="status-bar status-ok">
-              اضغط «إنشاء غرفة» ليطلع لك كود عشوائي تعطيه لربعك، أو اضغط «انضمام إلى الغرفة» وحط الكود.
+              اضغط «إنشاء غرفة» ليطلع لك كود تعطيه لربعك، أو اكتب الكود واسمك واضغط «دخول الغرفة».
             </div>
 
-            <div style="margin-top:10px; font-size:0.88rem; color:var(--muted);">غرف محفوظة (اضغط للانضمام السريع):</div>
-            <div id="savedRoomsList" class="rooms-quick-list"></div>
+            <div class="status-bar" style="margin-top:12px;">
+              <strong>أسامي اللي دخلوا الغرفة:</strong>
+              <span id="roomJoinedCountText" class="player-meta"> (0 لاعبين)</span>
+            </div>
+            <div id="roomJoinedNamesList" class="players-list"></div>
           </div>
 
           <div class="step-nav-footer">
@@ -758,7 +757,7 @@
         </div>
 
         <div id="flowStep2" class="hidden">
-          <h2>الخطوة 2: اختَر وأضِف أسماء اللاعبين (الحد الأدنى 5 لاعبين فأكثر)</h2>
+          <h2>الخطوة 2: أسماء اللي دخلوا الغرفة وإضافة لاعبين (الحد الأدنى 5 لاعبين فأكثر)</h2>
           <div class="row">
             <input id="playerNameInput" type="text" placeholder="اسم اللاعب (مثلاً: ناصر)" onkeydown="if(event.key==='Enter') addPlayer();" />
             <select id="playerGenderInput">
@@ -779,7 +778,7 @@
 
         <div id="flowStep3" class="hidden">
           <h2>الخطوة 3: باركود الحكم</h2>
-          <p class="subtitle">امسح باركود الحكم فقط لفتح صفحة الحكم المستقلة.</p>
+          <p class="subtitle">امسح باركود الحكم للدخول كحكم للجولة — أول حكم يدخل يثبّت المقعد، وإذا كان الحكم موجود يطلع تنبيه إن الحكم موجود بالجولة.</p>
 
           <div class="qr-single-wrap">
             <div class="qr-box">
@@ -788,7 +787,16 @@
                 <div id="qrJudgeMount" class="qr-mount"></div>
               </div>
               <div id="judgeQrLinkText" class="qr-link-box"></div>
+              <div class="row" style="justify-content:center; margin-top:12px;">
+                <button type="button" class="btn-gold" onclick="enterViaJudgeBarcode()">دخول عبر باركود الحكم</button>
+              </div>
             </div>
+          </div>
+
+          <div id="judgeBarcodeGateBox" class="lock-box hidden">
+            <h3 id="judgeGateTitle">الحكم موجود بالجولة</h3>
+            <p id="judgeGateDesc">الحكم موجود بالجولة حالياً ولا يمكن دخول حكم آخر الآن.</p>
+            <div id="judgeGateActions" class="row" style="justify-content:center;"></div>
           </div>
 
           <div class="step-nav-footer">
@@ -799,7 +807,7 @@
 
         <div id="flowStep4" class="hidden">
           <h2>الخطوة 4: باركود اللاعبين</h2>
-          <p class="subtitle">امسح باركود اللاعبين لدخول اللاعبين للغرفة، ثم انتقل لبدء اللعب وتوزيع الكروت من الروليت.</p>
+          <p class="subtitle">امسح باركود اللاعبين لدخول اللاعبين للغرفة، ثم انتقل لصفحة كرت اللاعب لمشاهدة دورك بعد توزيع الروليت.</p>
 
           <div class="qr-single-wrap">
             <div class="qr-box">
@@ -813,69 +821,61 @@
 
           <div class="step-nav-footer">
             <button type="button" class="btn-panel" onclick="goToFlowStep(3)">→ السابق: باركود الحكم</button>
-            <button type="button" class="btn-gold" onclick="goToFlowStep(5)">التالي: الحكم وبدء الجولة ←</button>
+            <button type="button" class="btn-gold" onclick="switchTab('player')">الانتقال إلى كرت اللاعب ←</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="viewJudgeBoard" class="card hidden">
+        <h2>لوحة الحكم وبدء الجولة</h2>
+        <p class="subtitle" id="activeJudgeBadgeText"></p>
+
+        <div class="row" style="margin-top:10px;">
+          <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
+            <option value="auto">تلقائي حسب الفئة واللاعبين</option>
+            <option value="male">تفضيل محقق (رجال)</option>
+            <option value="female">تفضيل محققة (بنت)</option>
+          </select>
+          <button type="button" class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
+          <button type="button" class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
+          <button type="button" class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
+          <button type="button" class="btn-panel" onclick="switchTab('player')">فتح كروت اللاعبين</button>
+          <button type="button" class="btn-danger" onclick="leaveJudgeSeat()">خروج الحكم من الجولة</button>
+        </div>
+
+        <div class="roulette-box">
+          <div id="rouletteDisplay" class="roulette-label">اضغط «تشغيل الروليت وبدء الجولة» لتوزيع الكروت (5 لاعبين فأكثر)</div>
+        </div>
+
+        <div class="judge-form-grid">
+          <div class="field-group">
+            <label for="crimeLocationInput">المنطقة السكنية (مناطق الكويت)</label>
+            <select id="crimeLocationInput" onchange="onJudgeLocationSelect()"></select>
+          </div>
+          <div class="field-group">
+            <label for="blockNumberInput">القطعة السكنية (قطع المنطقة)</label>
+            <select id="blockNumberInput" onchange="updateCrimeInputs()"></select>
+          </div>
+          <div class="field-group">
+            <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
+            <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+          <div class="field-group">
+            <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
+            <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
+          </div>
+          <div class="field-group">
+            <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
+            <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
           </div>
         </div>
 
-        <div id="flowStep5" class="hidden">
-          <div id="judgeOathScreen" class="lock-box">
-            <h3 id="judgeOathTitle">أنت الحكم في هذي الجولة</h3>
-            <p id="judgeOathDesc">أنت الحكم في هذي الجولة وتدير اللعبة بعدالة بين جميع اللاعبين. اضغط «موافق» للانتقال إلى صفحة لوحة الحكم وبدء الجولة.</p>
-            <div class="row" style="justify-content:center;">
-              <button type="button" class="btn-gold" onclick="confirmJudgeAndGoToBoard()">موافق</button>
-            </div>
-            <div id="judgeOathMsg" class="status-bar status-err hidden"></div>
-          </div>
+        <div id="judgeStatusMsg" class="status-bar hidden"></div>
+        <div id="judgeArea"></div>
 
-          <div id="judgeBoardPage" class="hidden">
-            <h2>لوحة الحكم وبدء الجولة</h2>
-            <div class="row">
-              <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
-                <option value="auto">تلقائي حسب الفئة واللاعبين</option>
-                <option value="male">تفضيل محقق (رجال)</option>
-                <option value="female">تفضيل محققة (بنت)</option>
-              </select>
-              <button type="button" class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
-              <button type="button" class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
-              <button type="button" class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
-              <button type="button" class="btn-panel" onclick="switchTab('player')">فتح كروت اللاعبين</button>
-            </div>
-
-            <div class="roulette-box">
-              <div id="rouletteDisplay" class="roulette-label">اضغط «تشغيل الروليت وبدء الجولة» لتوزيع الكروت (5 لاعبين فأكثر)</div>
-            </div>
-
-            <div class="judge-form-grid">
-              <div class="field-group">
-                <label for="crimeLocationInput">المنطقة السكنية (مناطق الكويت)</label>
-                <select id="crimeLocationInput" onchange="onJudgeLocationSelect()"></select>
-              </div>
-              <div class="field-group">
-                <label for="blockNumberInput">القطعة السكنية (قطع المنطقة)</label>
-                <select id="blockNumberInput" onchange="updateCrimeInputs()"></select>
-              </div>
-              <div class="field-group">
-                <label for="pieceSpotInput">مكان الجريمة (قابل للتعديل)</label>
-                <input id="pieceSpotInput" type="text" onchange="updateCrimeInputs()" />
-              </div>
-              <div class="field-group">
-                <label for="crimeTimeInput">وقت الجريمة (قابل للتعديل)</label>
-                <input id="crimeTimeInput" type="text" onchange="updateCrimeInputs()" />
-              </div>
-              <div class="field-group">
-                <label for="crimeClueInput">الدليل / القطعة (قابل للتعديل)</label>
-                <input id="crimeClueInput" type="text" onchange="updateCrimeInputs()" />
-              </div>
-            </div>
-
-            <div id="judgeStatusMsg" class="status-bar hidden"></div>
-            <div id="judgeArea"></div>
-
-            <div class="step-nav-footer">
-              <button type="button" class="btn-panel" onclick="returnToJudgeOathScreen()">→ رجوع لشاشة الحكم</button>
-              <button type="button" class="btn-gold" onclick="switchTab('player')">عرض الكروت الموزعة للاعبين ←</button>
-            </div>
-          </div>
+        <div class="step-nav-footer">
+          <button type="button" class="btn-panel" onclick="switchTab('setup'); goToFlowStep(3);">→ رجوع لباركود الحكم</button>
+          <button type="button" class="btn-gold" onclick="switchTab('player')">عرض الكروت الموزعة للاعبين ←</button>
         </div>
       </section>
 
@@ -885,7 +885,7 @@
           <select id="activePlayerSelect" onchange="renderPlayerCard()"></select>
           <button type="button" class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
           <button type="button" class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
-          <button type="button" class="btn-panel" onclick="switchTab('setup'); goToFlowStep(5);">الرجوع لصفحة الحكم</button>
+          <button type="button" class="btn-panel" onclick="switchTab('setup'); goToFlowStep(1);">الرجوع للغرفة والأسامي</button>
         </div>
         <div id="playerCardArea"></div>
       </section>
@@ -895,7 +895,7 @@
 
         <div class="row" style="margin-bottom:14px;">
           <button id="toggleGameActiveBtn" type="button" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
-          <button type="button" class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
+          <button type="button" class="btn-panel" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
           <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث مفتاح باركود الحكم</button>
           <button type="button" class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
         </div>
@@ -937,8 +937,7 @@
     const OWNER_EMAIL = "anezii123@gmail.com";
     const MIN_PLAYERS_FLOOR = 5;
 
-    // لربط الأونلاين الحقيقي بين أجهزة/تلفونات مختلفة: ضع رابط ومفتاح مشروع Supabase هنا
-    // جدول مقترح: game_rooms (room_code text primary key, payload jsonb, updated_at timestamptz)
+    // أضف بيانات مشروع Supabase هنا لتفعيل الدخول والمزامنة الحية بين الأجهزة المختلفة عبر الإنترنت
     const SUPABASE_CONFIG = {
       url: "",
       anonKey: "",
@@ -1078,15 +1077,15 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v59";
-    const ROOMS_STORE_KEY = "al_qatel_bena_rooms_v1";
+    const STATE_KEY = "al_qatel_bena_state_v61";
+    const ROOMS_STORE_KEY = "al_qatel_bena_rooms_v2";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
     const PENDING_QR_MODE_KEY = "al_qatel_bena_pending_qr_mode";
     const PENDING_QR_JKEY_KEY = "al_qatel_bena_pending_qr_jkey";
     const SCREEN_STAGE_KEY = "al_qatel_bena_screen_stage";
-    const ROOM_CHANNEL_NAME = "al_qatel_bena_live_rooms_v1";
+    const ROOM_CHANNEL_NAME = "al_qatel_bena_live_rooms_v2";
 
     function getBlocksForArea(areaName) {
       if (KUWAIT_AREA_BLOCKS[areaName] && KUWAIT_AREA_BLOCKS[areaName].length > 0) {
@@ -1099,6 +1098,7 @@
     let currentUserEmail = sessionStorage.getItem(CURRENT_USER_KEY) || "";
     let screenStage = sessionStorage.getItem(SCREEN_STAGE_KEY) || "splash";
     let currentFlowStep = 1;
+    let activeMainTab = "setup";
     let state = loadState();
     let revealPlayerCard = true;
     let revealJudgeSecret = true;
@@ -1181,6 +1181,8 @@
       return {
         room: state.room,
         hostEmail: state.hostEmail || currentUserEmail || "",
+        judgeClaimedBy: state.judgeClaimedBy || null,
+        judgeName: state.judgeName || "",
         gameCategory: state.gameCategory,
         players: state.players,
         roundActive: state.roundActive,
@@ -1206,7 +1208,6 @@
       const store = getRoomsStore();
       store[code] = snap;
       saveRoomsStore(store);
-      renderSavedRoomsList();
       if (broadcast && roomChannel) {
         roomChannel.postMessage({ type: "ROOM_SYNC", roomCode: code, roomData: snap });
       }
@@ -1219,6 +1220,8 @@
       if (!roomData || !roomData.room) return;
       state.room = normalizeRoomCode(roomData.room);
       state.hostEmail = roomData.hostEmail || state.hostEmail;
+      state.judgeClaimedBy = roomData.judgeClaimedBy || null;
+      state.judgeName = roomData.judgeName || "";
       state.gameCategory = roomData.gameCategory || "all";
       state.players = Array.isArray(roomData.players) ? roomData.players : [];
       state.roundActive = Boolean(roomData.roundActive);
@@ -1233,13 +1236,21 @@
       state.killerId = roomData.killerId || null;
       state.playerCardsMap = roomData.playerCardsMap || {};
       state.lastSyncedAt = Number(roomData.updatedAt || Date.now());
+
+      const myEmail = (currentUserEmail || "").trim().toLowerCase();
+      if (!state.judgeClaimedBy || state.judgeClaimedBy !== myEmail) {
+        isJudgeUnlocked = false;
+        sessionStorage.removeItem(JUDGE_AUTH_KEY);
+      }
+
       saveState(false);
+      updateJudgeTabVisibility();
       syncFormInputs();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
-      renderJudge();
+      renderJudgeBoard();
     }
 
     function setupLiveRoomChannel() {
@@ -1252,7 +1263,6 @@
         if (normalizeRoomCode(msg.roomCode) === normalizeRoomCode(state.room)) {
           applyRoomSnapshot(msg.roomData);
         }
-        renderSavedRoomsList();
       };
     }
 
@@ -1280,12 +1290,11 @@
     function openJoinCodePrompt() {
       const panel = document.getElementById("joinCodePanel");
       if (panel) panel.classList.remove("hidden");
-      const inputEl = document.getElementById("roomInput");
-      if (inputEl) {
-        inputEl.value = "";
-        inputEl.focus();
+      const nameInput = document.getElementById("joinPlayerNameInput");
+      if (nameInput) {
+        nameInput.focus();
       }
-      setRoomActionMessage("حط الكود بالخانة واضغط «تأكيد الانضمام» عشان تدخل الغرفة.", "warn");
+      setRoomActionMessage("اكتب كود الغرفة واكتب اسمك واضغط «دخول الغرفة» عشان تنضم معاي.", "warn");
     }
 
     function createRandomRoom() {
@@ -1294,6 +1303,10 @@
 
       state.room = newCode;
       state.hostEmail = currentUserEmail || "";
+      state.judgeClaimedBy = null;
+      state.judgeName = "";
+      isJudgeUnlocked = false;
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
       state.players = [];
       state.roundActive = false;
       state.detectiveId = null;
@@ -1304,34 +1317,71 @@
       store[newCode] = snapshotRoomState();
       saveRoomsStore(store);
       saveState(false);
+      updateJudgeTabVisibility();
       syncFormInputs();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
-      renderJudge();
-      renderSavedRoomsList();
+      renderJudgeBoard();
       persistCurrentRoomToStore(true);
 
       const onlineNote = hasCloudBackend()
         ? "الغرفة مرفوعة أونلاين وتظهر لربعك من أي جهاز."
-        : "ملاحظة: حالياً المزامنة شغالة على نفس الجهاز/المتصفح؛ لظهور الغرفة بين أجهزة مختلفة عبر الإنترنت فعّل SUPABASE_CONFIG في الكود.";
-      setRoomActionMessage(`طلع لك كود عشوائي: ${newCode} — أعطِ الكود للي بيلعبون معك. ${onlineNote}`, "ok");
+        : "ملاحظة: المزامنة تعمل حالياً على نفس الجهاز/المتصفح؛ لربط أجهزة مختلفة عبر الإنترنت ضع بيانات SUPABASE_CONFIG في الكود.";
+      setRoomActionMessage(`تم إنشاء الغرفة بالكود: ${newCode} — أعطِ الكود للي بيلعبون معك. ${onlineNote}`, "ok");
+    }
+
+    function addPlayerEntryToRoom(rawName, rawGender) {
+      const cleanName = String(rawName || "").trim();
+      if (!cleanName) return null;
+      const gender = rawGender === "female" ? "female" : "male";
+      const email = (currentUserEmail || "").trim().toLowerCase();
+
+      const existing = state.players.find(
+        (p) => p.name.trim().toLowerCase() === cleanName.toLowerCase()
+      );
+      if (existing) {
+        return existing;
+      }
+
+      const newPlayer = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        gender,
+        accountEmail: email
+      };
+      state.players.push(newPlayer);
+      return newPlayer;
     }
 
     async function joinRoomByCode(overrideCode = null) {
       const panel = document.getElementById("joinCodePanel");
       if (panel) panel.classList.remove("hidden");
 
-      const inputEl = document.getElementById("roomInput");
-      const rawValue = overrideCode !== null ? overrideCode : inputEl.value;
-      if (!String(rawValue || "").trim()) {
-        setRoomActionMessage("حط الكود أولاً (مثلاً: KWT-4829) ثم اضغط «تأكيد الانضمام».", "warn");
-        if (inputEl) inputEl.focus();
+      const codeInput = document.getElementById("roomInput");
+      const rawCode = overrideCode !== null ? overrideCode : codeInput.value;
+      if (!String(rawCode || "").trim()) {
+        setRoomActionMessage("اكتب كود الغرفة أولاً (مثلاً: KWT-4829).", "warn");
+        if (codeInput) codeInput.focus();
         return;
       }
 
-      const targetCode = normalizeRoomCode(rawValue);
+      const nameInput = document.getElementById("joinPlayerNameInput");
+      const genderInput = document.getElementById("joinPlayerGenderInput");
+      let enteredName = nameInput ? nameInput.value.trim() : "";
+      if (!enteredName && currentUserEmail) {
+        const accName = getUserDisplayName(currentUserEmail);
+        if (accName && !accName.includes("@")) enteredName = accName;
+      }
+
+      if (!enteredName) {
+        setRoomActionMessage("اكتب اسمك في خانة الاسم عشان يطلع اسمك داخل الغرفة.", "warn");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      const targetCode = normalizeRoomCode(rawCode);
       const store = getRoomsStore();
       state.room = targetCode;
 
@@ -1339,33 +1389,31 @@
         const remote = await fetchRoomFromCloud(targetCode);
         if (remote) {
           applyRoomSnapshot(remote);
-          setRoomActionMessage(`دخلت الغرفة أونلاين بكود: ${targetCode} (${remote.players?.length || 0} لاعبين).`, "ok");
-          return;
+        } else if (store[targetCode]) {
+          applyRoomSnapshot(store[targetCode]);
         }
+      } else if (store[targetCode]) {
+        applyRoomSnapshot(store[targetCode]);
       }
 
-      if (store[targetCode]) {
-        applyRoomSnapshot(store[targetCode]);
-        setRoomActionMessage(`تم الانضمام إلى الغرفة: ${targetCode} (${store[targetCode].players?.length || 0} لاعبين).`, "ok");
-      } else {
-        state.players = [];
-        state.roundActive = false;
-        state.detectiveId = null;
-        state.killerId = null;
-        state.playerCardsMap = {};
-        store[targetCode] = snapshotRoomState();
-        saveRoomsStore(store);
-        saveState(false);
-        syncFormInputs();
-        renderQRs();
-        renderSetup();
-        renderPlayerSelect();
-        renderPlayerCard();
-        renderJudge();
-        renderSavedRoomsList();
-        persistCurrentRoomToStore(true);
-        setRoomActionMessage(`دخلت الغرفة بكود: ${targetCode}.`, "ok");
-      }
+      const chosenGender = state.gameCategory === "male"
+        ? "male"
+        : state.gameCategory === "female"
+          ? "female"
+          : (genderInput ? genderInput.value : "male");
+
+      const addedPlayer = addPlayerEntryToRoom(enteredName, chosenGender);
+      if (nameInput) nameInput.value = "";
+
+      saveState(false);
+      syncFormInputs();
+      renderQRs();
+      renderSetup();
+      renderPlayerSelect(addedPlayer ? addedPlayer.id : null);
+      renderPlayerCard();
+      persistCurrentRoomToStore(true);
+
+      setRoomActionMessage(`دخلت الغرفة «${targetCode}» باسم (${enteredName}) — ظهر اسمك في قائمة الغرفة.`, "ok");
     }
 
     function copyCurrentRoomCode() {
@@ -1374,29 +1422,6 @@
         navigator.clipboard.writeText(code).catch(() => {});
       }
       setRoomActionMessage(`تم نسخ كود الغرفة (${code}) — أرسله للي بيلعبون معك.`, "ok");
-    }
-
-    function renderSavedRoomsList() {
-      const wrap = document.getElementById("savedRoomsList");
-      if (!wrap) return;
-      const store = getRoomsStore();
-      const codes = Object.keys(store);
-      wrap.innerHTML = "";
-
-      if (codes.length === 0) {
-        wrap.innerHTML = `<span class="player-meta">لا توجد غرف محفوظة بعد.</span>`;
-        return;
-      }
-
-      codes.slice(-8).reverse().forEach((code) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const pCount = Array.isArray(store[code].players) ? store[code].players.length : 0;
-        btn.className = "room-chip-btn";
-        btn.textContent = `${code} (${pCount})`;
-        btn.onclick = () => joinRoomByCode(code);
-        wrap.appendChild(btn);
-      });
     }
 
     function isValidRegisteredAccount(email) {
@@ -1412,58 +1437,105 @@
         currentUserEmail.trim().toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
     }
 
-    function canManageJudgeRoom() {
-      return Boolean(currentUserEmail) &&
-        isValidRegisteredAccount(currentUserEmail) &&
+    function isCurrentUserActiveJudge() {
+      const myEmail = (currentUserEmail || "").trim().toLowerCase();
+      return Boolean(myEmail) &&
+        isValidRegisteredAccount(myEmail) &&
+        state.judgeClaimedBy === myEmail &&
         isJudgeUnlocked;
     }
 
+    function updateJudgeTabVisibility() {
+      const tabBtn = document.getElementById("tabJudgeBoard");
+      if (!tabBtn) return;
+      tabBtn.classList.toggle("hidden", !isCurrentUserActiveJudge());
+    }
+
+    function openJudgeBoardFromTab() {
+      if (!isCurrentUserActiveJudge()) {
+        switchTab("setup");
+        goToFlowStep(3);
+        return;
+      }
+      activeMainTab = "judgeBoard";
+      document.getElementById("tabSetup").classList.remove("active");
+      document.getElementById("tabPlayer").classList.remove("active");
+      document.getElementById("tabOwner").classList.remove("active");
+      document.getElementById("tabJudgeBoard").classList.add("active");
+
+      document.getElementById("viewSetup").classList.add("hidden");
+      document.getElementById("viewPlayer").classList.add("hidden");
+      document.getElementById("viewOwner").classList.add("hidden");
+      document.getElementById("viewJudgeBoard").classList.remove("hidden");
+      renderJudgeBoard();
+    }
+
+    function enterViaJudgeBarcode() {
+      const gateBox = document.getElementById("judgeBarcodeGateBox");
+      const titleEl = document.getElementById("judgeGateTitle");
+      const descEl = document.getElementById("judgeGateDesc");
+      const actionsEl = document.getElementById("judgeGateActions");
+
+      if (!isValidRegisteredAccount(currentUserEmail)) {
+        sessionStorage.setItem(PENDING_QR_MODE_KEY, "judge");
+        sessionStorage.setItem(PENDING_QR_JKEY_KEY, state.judgeAccessKey || "JUDGE_DIRECT_ROOM");
+        setAuthMode("login");
+        showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً للدخول عبر باركود الحكم.");
+        setScreenStage("auth");
+        return;
+      }
+
+      const myEmail = currentUserEmail.trim().toLowerCase();
+      const myDisplayName = getUserDisplayName(myEmail) || myEmail;
+
+      if (state.judgeClaimedBy && state.judgeClaimedBy !== myEmail) {
+        gateBox.className = "lock-box judge-taken";
+        gateBox.classList.remove("hidden");
+        titleEl.textContent = "الحكم موجود بالجولة";
+        descEl.textContent = `الحكم موجود بالجولة حالياً${state.judgeName ? " (" + state.judgeName + ")" : ""} ولا يمكن دخول حكم آخر الآن.`;
+        actionsEl.innerHTML = `<button type="button" class="btn-panel" onclick="goToFlowStep(4)">الذهاب لباركود اللاعبين</button>`;
+        return;
+      }
+
+      state.judgeClaimedBy = myEmail;
+      state.judgeName = myDisplayName;
+      isJudgeUnlocked = true;
+      revealJudgeSecret = true;
+      sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
+      saveState();
+      updateJudgeTabVisibility();
+      openJudgeBoardFromTab();
+    }
+
+    function leaveJudgeSeat() {
+      const myEmail = (currentUserEmail || "").trim().toLowerCase();
+      if (state.judgeClaimedBy === myEmail) {
+        state.judgeClaimedBy = null;
+        state.judgeName = "";
+      }
+      isJudgeUnlocked = false;
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
+      saveState();
+      updateJudgeTabVisibility();
+      switchTab("setup");
+      goToFlowStep(3);
+    }
+
     function goToFlowStep(stepNum) {
-      const clamped = Math.max(1, Math.min(5, Number(stepNum) || 1));
+      const clamped = Math.max(1, Math.min(4, Number(stepNum) || 1));
       currentFlowStep = clamped;
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 4; i++) {
         const el = document.getElementById(`flowStep${i}`);
         const pill = document.getElementById(`stepPill${i}`);
         if (el) el.classList.toggle("hidden", i !== clamped);
         if (pill) pill.classList.toggle("active", i === clamped);
       }
-      if (clamped === 1) {
-        renderSavedRoomsList();
+      if (clamped === 1 || clamped === 2) {
+        renderSetup();
       }
       if (clamped === 3 || clamped === 4) {
         renderQRs();
       }
-      if (clamped === 5) {
-        renderJudge();
-      }
-    }
-
-    function returnToJudgeOathScreen() {
-      isJudgeUnlocked = false;
-      sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      renderJudge();
-    }
-
-    function confirmJudgeAndGoToBoard() {
-      const msgEl = document.getElementById("judgeOathMsg");
-      if (!isValidRegisteredAccount(currentUserEmail)) {
-        sessionStorage.setItem(PENDING_QR_MODE_KEY, "judge");
-        sessionStorage.setItem(PENDING_QR_JKEY_KEY, state.judgeAccessKey || "JUDGE_DIRECT_ROOM");
-        setAuthMode("login");
-        showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً للدخول كحكم.");
-        setScreenStage("auth");
-        return;
-      }
-
-      state.judgeClaimedBy = currentUserEmail.trim().toLowerCase();
-      isJudgeUnlocked = true;
-      revealJudgeSecret = true;
-      sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
-      if (msgEl) msgEl.classList.add("hidden");
-      saveState();
-      syncFormInputs();
-      switchTab("setup");
-      goToFlowStep(5);
     }
 
     function setScreenStage(stage) {
@@ -1628,21 +1700,21 @@
       document.getElementById("authConfirmPasswordInput").value = "";
       document.getElementById("authMsg").classList.add("hidden");
 
-      const playerNameInput = document.getElementById("playerNameInput");
-      if (playerNameInput && !playerNameInput.value && displayName && !displayName.includes("@")) {
-        playerNameInput.value = displayName;
+      const joinNameInput = document.getElementById("joinPlayerNameInput");
+      if (joinNameInput && !joinNameInput.value && displayName && !displayName.includes("@")) {
+        joinNameInput.value = displayName;
       }
 
       switchTab("setup");
       goToFlowStep(1);
       setScreenStage("game");
+      updateJudgeTabVisibility();
       syncFormInputs();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
-      renderJudge();
-      renderSavedRoomsList();
+      renderJudgeBoard();
 
       const pendingMode = sessionStorage.getItem(PENDING_QR_MODE_KEY);
       const pendingJkey = sessionStorage.getItem(PENDING_QR_JKEY_KEY);
@@ -1659,6 +1731,7 @@
       currentFlowStep = 1;
       sessionStorage.removeItem(CURRENT_USER_KEY);
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
+      updateJudgeTabVisibility();
       switchTab("setup");
       setScreenStage("splash");
     }
@@ -1728,6 +1801,7 @@
         hostEmail: "",
         judgeAccessKey: "JUDGE_DIRECT_ROOM",
         judgeClaimedBy: null,
+        judgeName: "",
         gameEnabled: true,
         minPlayers: MIN_PLAYERS_FLOOR,
         customLocations: DEFAULT_LOCATIONS.slice(),
@@ -1804,6 +1878,7 @@
         room: keptRoom,
         judgeAccessKey: keptJudgeKey,
         judgeClaimedBy: null,
+        judgeName: "",
         gameEnabled: keptGameEnabled,
         minPlayers: keptMinPlayers,
         customLocations: keptLocations,
@@ -1816,24 +1891,27 @@
       isJudgeUnlocked = false;
       imageCacheBust = Date.now();
       goToFlowStep(1);
+      updateJudgeTabVisibility();
       syncFormInputs();
       renderQRs();
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
-      renderJudge();
+      renderJudgeBoard();
       persistCurrentRoomToStore(true);
       setRoomActionMessage(`تم تصفير بيانات الغرفة (${keptRoom}) وجاهزة للعب من جديد.`, "ok");
     }
 
     function releaseJudgeSeat() {
       state.judgeClaimedBy = null;
+      state.judgeName = "";
       isJudgeUnlocked = false;
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
       saveState();
+      updateJudgeTabVisibility();
       syncFormInputs();
       renderQRs();
-      renderJudge();
+      renderJudgeBoard();
     }
 
     function handleQrModeEntry(mode, scannedKey = "") {
@@ -1853,10 +1931,9 @@
       }
 
       if (mode === "judge") {
-        isJudgeUnlocked = false;
-        sessionStorage.removeItem(JUDGE_AUTH_KEY);
         switchTab("setup");
-        goToFlowStep(5);
+        goToFlowStep(3);
+        enterViaJudgeBarcode();
       }
     }
 
@@ -1893,7 +1970,7 @@
     }
 
     function onJudgeLocationSelect() {
-      if (!canManageJudgeRoom()) return;
+      if (!isCurrentUserActiveJudge()) return;
       const locSel = document.getElementById("crimeLocationInput");
       const chosenArea = locSel.value;
       const blocks = getBlocksForArea(chosenArea);
@@ -1902,7 +1979,7 @@
       populateAreaAndBlockSelects();
       saveState();
       renderPlayerCard();
-      renderJudge();
+      renderJudgeBoard();
     }
 
     function syncFormInputs() {
@@ -2000,8 +2077,14 @@
     function setGameCategory(cat) {
       state.gameCategory = ["male", "female", "all"].includes(cat) ? cat : "all";
       const genderSel = document.getElementById("playerGenderInput");
-      if (state.gameCategory === "male") genderSel.value = "male";
-      else if (state.gameCategory === "female") genderSel.value = "female";
+      const joinGenderSel = document.getElementById("joinPlayerGenderInput");
+      if (state.gameCategory === "male") {
+        genderSel.value = "male";
+        if (joinGenderSel) joinGenderSel.value = "male";
+      } else if (state.gameCategory === "female") {
+        genderSel.value = "female";
+        if (joinGenderSel) joinGenderSel.value = "female";
+      }
       saveState();
       updateCategoryButtons();
       renderSetup();
@@ -2098,18 +2181,11 @@
       if (!name) return;
 
       const gender = getEffectiveGenderForNewPlayer();
-      const newPlayer = {
-        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        name,
-        gender,
-        accountEmail: currentUserEmail
-      };
-
-      state.players.push(newPlayer);
+      const newPlayer = addPlayerEntryToRoom(name, gender);
       nameInput.value = "";
       saveState();
       renderSetup();
-      renderPlayerSelect(newPlayer.id);
+      renderPlayerSelect(newPlayer ? newPlayer.id : null);
       renderPlayerCard();
     }
 
@@ -2122,7 +2198,7 @@
       renderSetup();
       renderPlayerSelect();
       renderPlayerCard();
-      renderJudge();
+      renderJudgeBoard();
     }
 
     function pickRandom(arr) {
@@ -2139,329 +2215,246 @@
     }
 
     function updateJudgeRoundMode() {
-      if (!canManageJudgeRoom()) return;
+      if (!isCurrentUserActiveJudge()) return;
       state.judgePreference = document.getElementById("judgeRoundModeInput").value;
       saveState();
     }
 
     function updateCrimeInputs() {
-      if (!canManageJudgeRoom()) return;
-      const chosenArea = document.getElementById("crimeLocationInput").value || getLocationsList()[0];
-      const areaBlocks = getBlocksForArea(chosenArea);
-      const chosenBlock = document.getElementById("blockNumberInput").value;
-      state.location = chosenArea;
-      state.blockNumber = areaBlocks.includes(chosenBlock) ? chosenBlock : areaBlocks[0];
+      if (!isCurrentUserActiveJudge()) return;
+      const areas = getLocationsList();
+      const chosenLoc = document.getElementById("crimeLocationInput").value;
+      const validLoc = areas.includes(chosenLoc) ? chosenLoc : areas[0];
+      const blocks = getBlocksForArea(validLoc);
+      const chosenBlk = document.getElementById("blockNumberInput").value;
+      const validBlk = blocks.includes(chosenBlk) ? chosenBlk : blocks[0];
+
+      state.location = validLoc;
+      state.blockNumber = validBlk;
       state.pieceSpot = document.getElementById("pieceSpotInput").value.trim() || getScenesList()[0];
       state.time = document.getElementById("crimeTimeInput").value.trim() || DEFAULT_TIMES[0];
       state.clue = document.getElementById("crimeClueInput").value.trim() || getCluesList()[0];
       saveState();
       renderPlayerCard();
-      renderJudge();
     }
 
     function generateFreshRandomCrime() {
-      const chosenArea = pickRandom(getLocationsList());
-      const areaBlocks = getBlocksForArea(chosenArea);
-      state.location = chosenArea;
-      state.blockNumber = pickRandom(areaBlocks);
+      const areas = getLocationsList();
+      const loc = pickRandom(areas);
+      const blocks = getBlocksForArea(loc);
+      state.location = loc;
+      state.blockNumber = pickRandom(blocks);
       state.pieceSpot = pickRandom(getScenesList());
       state.time = pickRandom(DEFAULT_TIMES);
       state.clue = pickRandom(getCluesList());
-      state.detectiveMissingField = pickRandom(["pieceSpot", "blockNumber", "clue"]);
+      state.detectiveMissingField = pickRandom(["pieceSpot", "time", "clue"]);
     }
 
     function randomizeCrimeDetails() {
-      if (!canManageJudgeRoom()) return;
+      if (!isCurrentUserActiveJudge()) return;
       generateFreshRandomCrime();
-      syncFormInputs();
       saveState();
+      syncFormInputs();
       renderPlayerCard();
-      renderJudge();
+      renderJudgeBoard();
     }
 
-    function getPlayerEffectiveGender(player) {
-      if (state.gameCategory === "male") return "male";
-      if (state.gameCategory === "female") return "female";
-      return player.gender === "female" ? "female" : "male";
+    function chooseDetectiveAndKiller(players, preference) {
+      let detective = null;
+      if (preference === "male") {
+        const males = players.filter((p) => p.gender === "male");
+        if (males.length > 0) detective = pickRandom(males);
+      } else if (preference === "female") {
+        const females = players.filter((p) => p.gender === "female");
+        if (females.length > 0) detective = pickRandom(females);
+      }
+      if (!detective) detective = pickRandom(players);
+
+      const remainingForKiller = players.filter((p) => p.id !== detective.id);
+      const killer = pickRandom(remainingForKiller);
+      return { detective, killer };
     }
 
-    function getEligiblePlayers() {
-      if (state.gameCategory === "male") {
-        return state.players.map((p) => ({ ...p, effectiveGender: "male" }));
-      }
-      if (state.gameCategory === "female") {
-        return state.players.map((p) => ({ ...p, effectiveGender: "female" }));
-      }
-      return state.players.map((p) => ({
-        ...p,
-        effectiveGender: p.gender === "female" ? "female" : "male"
-      }));
-    }
-
-    function spinRouletteAndStart() {
-      const judgeMsg = document.getElementById("judgeStatusMsg");
-      if (!canManageJudgeRoom()) {
-        const lockMsg = document.getElementById("judgeOathMsg");
-        lockMsg.textContent = "اضغط «موافق» لتأكيد أنك الحكم وبدء الجولة.";
-        lockMsg.classList.remove("hidden");
-        return;
-      }
-
-      if (state.gameEnabled === false && !isCurrentUserOwner()) {
-        judgeMsg.className = "status-bar status-err";
-        judgeMsg.textContent = "اللعبة متوقفة حالياً من صاحب اللعبة.";
-        judgeMsg.classList.remove("hidden");
-        return;
-      }
-
-      const minP = getMinPlayers();
-      const rouletteEl = document.getElementById("rouletteDisplay");
-      const eligible = getEligiblePlayers();
-
-      if (eligible.length < minP) {
-        judgeMsg.className = "status-bar status-warn";
-        judgeMsg.textContent = `عدد اللاعبين الحالي ${eligible.length}. يجب إضافة ${minP} لاعبين على الأقل قبل بدء اللعب.`;
-        judgeMsg.classList.remove("hidden");
-        return;
-      }
-
-      judgeMsg.classList.add("hidden");
-      if (rouletteTimer) clearInterval(rouletteTimer);
-
-      const spinLabels = eligible.map((p) =>
-        p.effectiveGender === "female"
-          ? `الروليت يوزع الكروت: ${p.name} (بنت — محققة / قاتلة / مواطنة)`
-          : `الروليت يوزع الكروت: ${p.name} (رجال — محقق / قاتل / مواطن)`
-      );
-
-      let step = 0;
-      rouletteTimer = setInterval(() => {
-        rouletteEl.textContent = spinLabels[step % spinLabels.length];
-        step++;
-        if (step >= 12) {
-          clearInterval(rouletteTimer);
-          rouletteTimer = null;
-          finalizeRoundDistribution(eligible);
+    function pickCitizenImageForPlayer(player, usedFemalePool, usedMalePool) {
+      if (player.gender === "female") {
+        let pool = FEMALE_CITIZEN_POOL.filter((img) => !usedFemalePool.has(img));
+        if (pool.length === 0) {
+          usedFemalePool.clear();
+          pool = FEMALE_CITIZEN_POOL.slice();
         }
-      }, 95);
+        const chosen = pickRandom(pool);
+        usedFemalePool.add(chosen);
+        return chosen;
+      } else {
+        let pool = MALE_CITIZEN_POOL.filter((img) => !usedMalePool.has(img));
+        if (pool.length === 0) {
+          usedMalePool.clear();
+          pool = MALE_CITIZEN_POOL.slice();
+        }
+        const chosen = pickRandom(pool);
+        usedMalePool.add(chosen);
+        return chosen;
+      }
     }
 
-    function finalizeRoundDistribution(eligible) {
-      if (!canManageJudgeRoom()) return;
-      if (eligible.length < getMinPlayers()) return;
-      if (state.gameEnabled === false && !isCurrentUserOwner()) return;
-
-      const pref = state.judgePreference || "auto";
-      let detectiveCandidates = eligible;
-
-      if (state.gameCategory === "all") {
-        if (pref === "female") {
-          const fList = eligible.filter((p) => p.effectiveGender === "female");
-          if (fList.length > 0) detectiveCandidates = fList;
-        } else if (pref === "male") {
-          const mList = eligible.filter((p) => p.effectiveGender === "male");
-          if (mList.length > 0) detectiveCandidates = mList;
-        }
-      }
-
-      const detectivePlayer = pickRandom(detectiveCandidates);
-      const remaining = shuffleArray(eligible.filter((p) => p.id !== detectivePlayer.id));
-      const killerPlayer = remaining[0];
-
-      const usedFemale = new Set();
-      const usedMale = new Set();
+    function assignRolesToPlayers(players, preference) {
+      const { detective, killer } = chooseDetectiveAndKiller(players, preference);
       const cardsMap = {};
+      const usedFemaleCitizens = new Set();
+      const usedMaleCitizens = new Set();
 
-      if (detectivePlayer.effectiveGender === "female") {
-        cardsMap[detectivePlayer.id] = { gender: "female", roleType: "detective", roleTitle: "محققة", image: FEMALE_DETECTIVE_IMG };
-        usedFemale.add(FEMALE_DETECTIVE_IMG);
-      } else {
-        cardsMap[detectivePlayer.id] = { gender: "male", roleType: "detective", roleTitle: "محقق", image: MALE_DETECTIVE_IMG };
-        usedMale.add(MALE_DETECTIVE_IMG);
-      }
-
-      if (killerPlayer.effectiveGender === "female") {
-        cardsMap[killerPlayer.id] = { gender: "female", roleType: "killer", roleTitle: "قاتلة", image: FEMALE_KILLER_IMG };
-      } else {
-        cardsMap[killerPlayer.id] = { gender: "male", roleType: "killer", roleTitle: "قاتل", image: MALE_KILLER_IMG };
-      }
-
-      const freeFemales = shuffleArray(FEMALE_CITIZEN_POOL.filter((img) => !usedFemale.has(img)));
-      const fallbackFemales = shuffleArray(FEMALE_CITIZEN_POOL);
-      const freeMales = shuffleArray(MALE_CITIZEN_POOL.filter((img) => !usedMale.has(img)));
-      const fallbackMales = shuffleArray(MALE_CITIZEN_POOL);
-
-      let fPtr = 0;
-      let mPtr = 0;
-
-      remaining.slice(1).forEach((p) => {
-        if (p.effectiveGender === "female") {
-          const chosenImg = fPtr < freeFemales.length ? freeFemales[fPtr++] : fallbackFemales[fPtr++ % fallbackFemales.length];
-          cardsMap[p.id] = { gender: "female", roleType: "citizen", roleTitle: "مواطنة", image: chosenImg };
+      players.forEach((p) => {
+        if (p.id === detective.id) {
+          cardsMap[p.id] = {
+            roleType: "detective",
+            roleName: p.gender === "female" ? "محققة" : "محقق",
+            images: [p.gender === "female" ? FEMALE_DETECTIVE_IMG : MALE_DETECTIVE_IMG]
+          };
+        } else if (p.id === killer.id) {
+          cardsMap[p.id] = {
+            roleType: "killer",
+            roleName: p.gender === "female" ? "قاتلة" : "قاتل",
+            images: [p.gender === "female" ? FEMALE_KILLER_IMG : MALE_KILLER_IMG]
+          };
         } else {
-          const chosenImg = mPtr < freeMales.length ? freeMales[mPtr++] : fallbackMales[mPtr++ % fallbackMales.length];
-          cardsMap[p.id] = { gender: "male", roleType: "citizen", roleTitle: "مواطن", image: chosenImg };
+          cardsMap[p.id] = {
+            roleType: "citizen",
+            roleName: p.gender === "female" ? "مواطنة" : "مواطن",
+            images: [pickCitizenImageForPlayer(p, usedFemaleCitizens, usedMaleCitizens)]
+          };
         }
       });
 
-      generateFreshRandomCrime();
-
-      state.detectiveId = detectivePlayer.id;
-      state.killerId = killerPlayer.id;
-      state.playerCardsMap = cardsMap;
-      state.roundActive = true;
-      revealPlayerCard = true;
-      imageCacheBust = Date.now();
-
-      saveState();
-      syncFormInputs();
-
-      document.getElementById("setupStatus").className = "status-bar status-ok";
-      document.getElementById("setupStatus").textContent = "بدأت الجولة وتوزعت الكروت من الروليت — كل لاعب يقدر يشوف كرته من «كرت اللاعب».";
-      document.getElementById("rouletteDisplay").textContent = "تم توزيع الكروت من الروليت — افتح «كرت اللاعب» لمعرفة دور كل لاعب";
-
-      const judgeMsg = document.getElementById("judgeStatusMsg");
-      judgeMsg.className = "status-bar status-ok";
-      judgeMsg.textContent = "تم تشغيل الروليت وبدء الجولة بنجاح.";
-      judgeMsg.classList.remove("hidden");
-
-      renderPlayerSelect();
-      renderPlayerCard();
-      renderJudge();
+      return { detectiveId: detective.id, killerId: killer.id, cardsMap };
     }
 
-    function getMissingPartLabel() {
-      if (state.detectiveMissingField === "blockNumber") return "القطعة السكنية مفقودة عند المحقق";
-      if (state.detectiveMissingField === "clue") return "الدليل / القطعة مفقود عند المحقق";
-      return "مكان الجريمة (مثل خلف المسجد / البراحة / مصافط الجمعية) مفقود عند المحقق";
+    function spinRouletteAndStart() {
+      if (!isCurrentUserActiveJudge()) return;
+      const msgEl = document.getElementById("judgeStatusMsg");
+      const minP = getMinPlayers();
+
+      if (state.gameEnabled === false) {
+        msgEl.className = "status-bar status-err";
+        msgEl.textContent = "اللعبة متوقفة مؤقتاً من صاحب اللعبة.";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (state.players.length < minP) {
+        msgEl.className = "status-bar status-err";
+        msgEl.textContent = `يجب إضافة ${minP} لاعبين على الأقل قبل تشغيل الروليت (الحالي: ${state.players.length}).`;
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      if (rouletteTimer) clearInterval(rouletteTimer);
+      msgEl.classList.add("hidden");
+
+      const displayEl = document.getElementById("rouletteDisplay");
+      const pool = shuffleArray(state.players);
+      let ticks = 0;
+
+      rouletteTimer = setInterval(() => {
+        const current = pool[ticks % pool.length];
+        displayEl.textContent = `تدور الروليت... ${current.name}`;
+        ticks++;
+
+        if (ticks >= 14) {
+          clearInterval(rouletteTimer);
+          rouletteTimer = null;
+          updateCrimeInputs();
+          const pref = document.getElementById("judgeRoundModeInput").value;
+          const result = assignRolesToPlayers(state.players, pref);
+
+          state.judgePreference = pref;
+          state.detectiveId = result.detectiveId;
+          state.killerId = result.killerId;
+          state.playerCardsMap = result.cardsMap;
+          state.roundActive = true;
+          revealPlayerCard = true;
+          revealJudgeSecret = true;
+
+          saveState();
+          const detPlayer = state.players.find((p) => p.id === state.detectiveId);
+          displayEl.textContent = `تم توزيع الأدوار بنجاح — المحقق/المحققة: ${detPlayer ? detPlayer.name : ""}`;
+          renderPlayerSelect(detPlayer ? detPlayer.id : null);
+          renderPlayerCard();
+          renderJudgeBoard();
+        }
+      }, 85);
     }
 
-    function buildKillerDescription(isFemale) {
-      const opener = isFemale
-        ? "أنتِ القاتلة — الصورة كاملة عندك ولا تتوترين."
-        : "أنت القاتل — الصورة كاملة عندك ولا تتوتر.";
-      return `${opener} المنطقة: ${state.location}، القطعة السكنية: ${state.blockNumber}، مكان الجريمة: ${state.pieceSpot}، الوقت: ${state.time}، الدليل: ${state.clue}.`;
-    }
-
-    function buildDetectiveDescription(isFemale) {
-      const roleLabel = isFemale ? "المحققة" : "المحقق";
-      const areaLine = `المنطقة: ${state.location}.`;
-      const blockLine = state.detectiveMissingField === "blockNumber"
-        ? "القطعة السكنية: [جزء مفقود عندك — ابحث عنه]."
-        : `القطعة السكنية: ${state.blockNumber}.`;
-      const spotLine = state.detectiveMissingField === "pieceSpot"
-        ? "مكان الجريمة: [جزء مفقود عندك — ابحث عنه]."
-        : `مكان الجريمة: ${state.pieceSpot}.`;
-      const timeLine = `الوقت: ${state.time}.`;
-      const clueLine = state.detectiveMissingField === "clue"
-        ? "الدليل: [جزء مفقود عندك — ابحث عنه]."
-        : `الدليل: ${state.clue}.`;
-      return `أنت ${roleLabel} — يوجد جزء مفقود من القضية عندك: ${areaLine} ${blockLine} ${spotLine} ${timeLine} ${clueLine}`;
-    }
-
-    function getRoleDetails(player) {
-      const effGender = getPlayerEffectiveGender(player);
-      const savedCard = state.playerCardsMap && state.playerCardsMap[player.id];
-
-      if (!state.roundActive || !savedCard) {
-        const defaultImg = effGender === "female" ? FEMALE_CITIZEN_POOL[0] : MALE_CITIZEN_POOL[0];
-        return {
-          isKiller: false,
-          roleTitle: "بانتظار توزيع الكروت من الروليت",
-          image: defaultImg,
-          description: "لم يتم توزيع الكروت بعد — انتقل للخطوة 5 وشغّل الروليت."
-        };
-      }
-
-      if (savedCard.roleType === "killer") {
-        const isFemale = savedCard.gender === "female";
-        return {
-          isKiller: true,
-          roleTitle: isFemale ? "قاتلة" : "قاتل",
-          image: isFemale ? FEMALE_KILLER_IMG : MALE_KILLER_IMG,
-          description: buildKillerDescription(isFemale)
-        };
-      }
-
-      if (savedCard.roleType === "detective") {
-        const isFemale = savedCard.gender === "female";
-        return {
-          isKiller: false,
-          roleTitle: isFemale ? "محققة" : "محقق",
-          image: isFemale ? FEMALE_DETECTIVE_IMG : MALE_DETECTIVE_IMG,
-          description: buildDetectiveDescription(isFemale)
-        };
-      }
-
-      if (savedCard.gender === "female") {
-        return {
-          isKiller: false,
-          roleTitle: "مواطنة",
-          image: savedCard.image || FEMALE_CITIZEN_POOL[0],
-          description: "أنت مواطنة. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
-        };
-      }
-
-      return {
-        isKiller: false,
-        roleTitle: "مواطن",
-        image: savedCard.image || MALE_CITIZEN_POOL[0],
-        description: "أنت مواطن. راقب النقاش بدقة وساعد في كشف القاتل دون إظهار أوراقك."
-      };
+    function toggleJudgeSecret() {
+      if (!isCurrentUserActiveJudge()) return;
+      revealJudgeSecret = !revealJudgeSecret;
+      renderJudgeBoard();
     }
 
     function renderSetup() {
       const minP = getMinPlayers();
-      const listEl = document.getElementById("playersList");
       const statusEl = document.getElementById("setupStatus");
-
       if (state.players.length < minP) {
         statusEl.className = "status-bar status-warn";
-        statusEl.textContent = `غرفة (${state.room}) — عدد اللاعبين: ${state.players.length} من ${minP} كحد أدنى.`;
+        statusEl.textContent = `عدد اللاعبين الحالي: ${state.players.length} من أصل ${minP} لاعبين على الأقل.`;
       } else {
         statusEl.className = "status-bar status-ok";
-        statusEl.textContent = `غرفة (${state.room}) — عدد اللاعبين جاهز (${state.players.length} لاعبين، والحد الأدنى ${minP}).`;
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين — الحد الأدنى ${minP}).`;
       }
 
-      listEl.innerHTML = "";
-      state.players.forEach((p, idx) => {
-        const effGender = getPlayerEffectiveGender(p);
-        const div = document.createElement("div");
-        div.className = "player-chip";
-        div.innerHTML = `
-          <div>
-            <div><strong>${idx + 1}. ${escapeHtml(p.name)}</strong></div>
-            <div class="player-meta">${effGender === "female" ? "بنت" : "رجال"}</div>
+      const joinedCountEl = document.getElementById("roomJoinedCountText");
+      if (joinedCountEl) {
+        joinedCountEl.textContent = ` (${state.players.length} لاعبين)`;
+      }
+
+      const joinedListEl = document.getElementById("roomJoinedNamesList");
+      const listEl = document.getElementById("playersList");
+
+      if (state.players.length === 0) {
+        const emptyHtml = `<div class="player-meta">لا يوجد لاعبون في الغرفة حالياً — اكتب الكود واسمك للدخول أو أضف لاعبين.</div>`;
+        if (joinedListEl) joinedListEl.innerHTML = emptyHtml;
+        if (listEl) listEl.innerHTML = emptyHtml;
+        return;
+      }
+
+      const cardsHtml = state.players.map((p, idx) => {
+        const genderLabel = p.gender === "female" ? "بنت" : "رجال";
+        return `
+          <div class="player-chip">
+            <div>
+              <div><strong>${idx + 1}. ${escapeHtml(p.name)}</strong></div>
+              <div class="player-meta">الفئة: ${genderLabel}</div>
+            </div>
+            <button type="button" class="btn-danger" onclick="removePlayer('${p.id}')">حذف</button>
           </div>
-          <button type="button" class="btn-danger" onclick="removePlayer('${p.id}')">حذف</button>
         `;
-        listEl.appendChild(div);
-      });
+      }).join("");
+
+      if (joinedListEl) joinedListEl.innerHTML = cardsHtml;
+      if (listEl) listEl.innerHTML = cardsHtml;
     }
 
     function renderPlayerSelect(preferredId = null) {
       const sel = document.getElementById("activePlayerSelect");
-      const prevVal = preferredId || sel.value;
+      const prev = preferredId || sel.value;
       sel.innerHTML = "";
 
       if (state.players.length === 0) {
         const opt = document.createElement("option");
         opt.value = "";
-        opt.textContent = "لا يوجد لاعبون مضافون";
+        opt.textContent = "لا يوجد لاعبون";
         sel.appendChild(opt);
         return;
       }
 
       state.players.forEach((p) => {
-        const effGender = getPlayerEffectiveGender(p);
         const opt = document.createElement("option");
         opt.value = p.id;
-        opt.textContent = `${p.name} (${effGender === "female" ? "بنت" : "رجال"})`;
+        opt.textContent = p.name;
         sel.appendChild(opt);
       });
 
-      if (prevVal && state.players.some((p) => p.id === prevVal)) {
-        sel.value = prevVal;
+      if (prev && state.players.some((p) => p.id === prev)) {
+        sel.value = prev;
       }
     }
 
@@ -2470,120 +2463,211 @@
       renderPlayerCard();
     }
 
-    function retrySingleImage(btn, filename) {
-      const frame = btn.closest(".img-frame");
-      const img = frame ? frame.querySelector("img") : null;
-      const st = frame ? frame.querySelector(".img-status") : null;
-      if (!img) return;
+    function onCardImageError(imgEl, statusId, retryId) {
+      const statusEl = document.getElementById(statusId);
+      const retryEl = document.getElementById(retryId);
+      if (statusEl) statusEl.textContent = `تعذر تحميل الصورة: ${imgEl.getAttribute("src")}`;
+      if (retryEl) retryEl.classList.remove("hidden");
+    }
+
+    function onCardImageLoad(statusId, retryId) {
+      const statusEl = document.getElementById(statusId);
+      const retryEl = document.getElementById(retryId);
+      if (statusEl) statusEl.textContent = "";
+      if (retryEl) retryEl.classList.add("hidden");
+    }
+
+    function retrySingleImage(imgId, filename, statusId, retryId) {
+      const imgEl = document.getElementById(imgId);
+      if (!imgEl) return;
       imageCacheBust = Date.now();
-      if (st) st.textContent = "جاري التحميل...";
-      img.style.opacity = "1";
-      img.src = getAssetUrl(filename);
+      if (statusId) {
+        const statusEl = document.getElementById(statusId);
+        if (statusEl) statusEl.textContent = "جاري إعادة المحاولة...";
+      }
+      imgEl.src = getAssetUrl(filename);
+      if (retryId) {
+        const retryEl = document.getElementById(retryId);
+        if (retryEl) retryEl.classList.add("hidden");
+      }
     }
 
-    function handleImgError(img, filename) {
-      img.style.opacity = "0.35";
-      const frame = img.closest(".img-frame");
-      const st = frame ? frame.querySelector(".img-status") : null;
-      if (st) st.textContent = `الصورة (${filename}) غير موجودة في المستودع أو اسمها مختلف`;
-    }
-
-    function handleImgLoad(img) {
-      img.style.opacity = "1";
-      const frame = img.closest(".img-frame");
-      const st = frame ? frame.querySelector(".img-status") : null;
-      if (st) st.textContent = "";
+    function renderGalleryHtml(images, roleName) {
+      return `
+        <div class="card-gallery">
+          ${images.map((file, idx) => {
+            const safeFile = String(file || "").replace(/'/g, "\\'");
+            const url = getAssetUrl(file);
+            const imgId = `cardImg_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+            const statusId = `cardStatus_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+            const retryId = `cardRetry_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+            return `
+              <div class="img-frame">
+                <img
+                  id="${imgId}"
+                  src="${url}"
+                  alt="${escapeHtml(roleName)}"
+                  onload="onCardImageLoad('${statusId}', '${retryId}')"
+                  onerror="onCardImageError(this, '${statusId}', '${retryId}')"
+                />
+                <div id="${statusId}" class="img-status"></div>
+                <button
+                  id="${retryId}"
+                  type="button"
+                  class="img-retry hidden"
+                  onclick="retrySingleImage('${imgId}', '${safeFile}', '${statusId}', '${retryId}')"
+                >إعادة تحميل</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
 
     function renderPlayerCard() {
       const area = document.getElementById("playerCardArea");
-      const sel = document.getElementById("activePlayerSelect");
-      const player = state.players.find((p) => p.id === sel.value);
+      const playerId = document.getElementById("activePlayerSelect").value;
+      const player = state.players.find((p) => p.id === playerId);
 
       if (!player) {
-        area.innerHTML = `<p class="subtitle">أضف لاعبين من الخطوة 2 أولاً.</p>`;
+        area.innerHTML = `<p class="subtitle">اختر لاعباً لعرض بطاقته.</p>`;
+        return;
+      }
+
+      if (!state.roundActive || !state.playerCardsMap || !state.playerCardsMap[player.id]) {
+        area.innerHTML = `
+          <div class="role-card">
+            <h3>${escapeHtml(player.name)}</h3>
+            <p class="subtitle">لم يبدأ الحكم الجولة بعد أو لم يتم تشغيل الروليت.</p>
+          </div>
+        `;
         return;
       }
 
       if (!revealPlayerCard) {
         area.innerHTML = `
           <div class="role-card">
-            <h3>الكرت مخفي</h3>
-            <p class="subtitle">اضغط «إظهار / إخفاء الكرت» لعرض دورك السري.</p>
+            <h3>البطاقة مخفية</h3>
+            <p class="subtitle">اضغط «إظهار / إخفاء الكرت» لعرض دور ${escapeHtml(player.name)}.</p>
           </div>
         `;
         return;
       }
 
-      const info = getRoleDetails(player);
+      const cardData = state.playerCardsMap[player.id];
+      const isKiller = cardData.roleType === "killer";
+      const isDetective = cardData.roleType === "detective";
+      const galleryHtml = renderGalleryHtml(cardData.images || [], cardData.roleName);
+
+      if (isKiller) {
+        area.innerHTML = `
+          <div class="role-card killer-alert">
+            ${galleryHtml}
+            <div class="player-meta">اللاعب: ${escapeHtml(player.name)} — الغرفة: ${escapeHtml(state.room)}</div>
+            <h3 style="color:#fca5a5; font-size:1.5rem; margin:8px 0;">أنت ${escapeHtml(cardData.roleName)}</h3>
+            <p><strong>المنطقة:</strong> ${escapeHtml(state.location)} — <strong>القطعة:</strong> ${escapeHtml(state.blockNumber)}</p>
+            <p><strong>مكان الجريمة:</strong> ${escapeHtml(state.pieceSpot)}</p>
+            <p><strong>الوقت:</strong> ${escapeHtml(state.time)}</p>
+            <p><strong>الدليل / القطعة:</strong> ${escapeHtml(state.clue)}</p>
+            <p class="player-meta">مهمتك: نفّذ الجريمة بذكاء وأقنع البقية ببراءتك دون أن يكتشفك المحقق أو المحققة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (isDetective) {
+        const missing = state.detectiveMissingField || "pieceSpot";
+        const spotText = missing === "pieceSpot" ? "❓ معلومة ناقصة (اسأل واستنتج)" : escapeHtml(state.pieceSpot);
+        const timeText = missing === "time" ? "❓ معلومة ناقصة (اسأل واستنتج)" : escapeHtml(state.time);
+        const clueText = missing === "clue" ? "❓ معلومة ناقصة (اسأل واستنتج)" : escapeHtml(state.clue);
+
+        area.innerHTML = `
+          <div class="role-card">
+            ${galleryHtml}
+            <div class="player-meta">اللاعب: ${escapeHtml(player.name)} — الغرفة: ${escapeHtml(state.room)}</div>
+            <h3 style="color:var(--gold); font-size:1.5rem; margin:8px 0;">أنت ${escapeHtml(cardData.roleName)}</h3>
+            <p><strong>المنطقة:</strong> ${escapeHtml(state.location)} — <strong>القطعة:</strong> ${escapeHtml(state.blockNumber)}</p>
+            <p><strong>مكان الجريمة:</strong> ${spotText}</p>
+            <p><strong>الوقت:</strong> ${timeText}</p>
+            <p><strong>الدليل / القطعة:</strong> ${clueText}</p>
+            <p class="player-meta">مهمتك: اجمع الخيوط من كلام اللاعبين واكشف ${player.gender === "female" ? "القاتلة" : "القاتل"}.</p>
+          </div>
+        `;
+        return;
+      }
 
       area.innerHTML = `
-        <div class="role-card ${info.isKiller ? "killer-alert" : ""}">
-          <div class="card-gallery">
-            <div class="img-frame">
-              <img src="${getAssetUrl(info.image)}" alt="${escapeHtml(info.roleTitle)}" loading="eager" onload="handleImgLoad(this)" onerror="handleImgError(this, '${escapeHtml(info.image)}')" />
-              <div class="img-status"></div>
-              <button type="button" class="img-retry" onclick="retrySingleImage(this, '${escapeHtml(info.image)}')">تحديث الصورة</button>
-            </div>
-          </div>
-          <h3 style="margin:0 0 8px; color:${info.isKiller ? "#fca5a5" : "var(--gold)"}; font-size:1.35rem;">${escapeHtml(player.name)} — ${escapeHtml(info.roleTitle)}</h3>
-          <p style="margin:0; line-height:1.7;">${escapeHtml(info.description)}</p>
+        <div class="role-card">
+          ${galleryHtml}
+          <div class="player-meta">اللاعب: ${escapeHtml(player.name)} — الغرفة: ${escapeHtml(state.room)}</div>
+          <h3 style="color:#86efac; font-size:1.5rem; margin:8px 0;">أنت ${escapeHtml(cardData.roleName)}</h3>
+          <p><strong>المنطقة:</strong> ${escapeHtml(state.location)} — <strong>القطعة:</strong> ${escapeHtml(state.blockNumber)}</p>
+          <p class="player-meta">أنت بريء. راقب الأحداث، دافع عن نفسك، وساعد ${player.gender === "female" ? "المحققة" : "المحقق"} في كشف الحقيقة.</p>
         </div>
       `;
     }
 
-    function toggleJudgeSecret() {
-      if (!canManageJudgeRoom()) return;
-      revealJudgeSecret = !revealJudgeSecret;
-      renderJudge();
-    }
+    function renderJudgeBoard() {
+      const judgeArea = document.getElementById("judgeArea");
+      const badgeEl = document.getElementById("activeJudgeBadgeText");
+      if (!judgeArea) return;
 
-    function renderJudge() {
-      const oathScreen = document.getElementById("judgeOathScreen");
-      const boardPage = document.getElementById("judgeBoardPage");
-
-      if (!isValidRegisteredAccount(currentUserEmail)) {
-        isJudgeUnlocked = false;
-        sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      }
-
-      if (!isJudgeUnlocked || !isValidRegisteredAccount(currentUserEmail)) {
-        oathScreen.classList.remove("hidden");
-        boardPage.classList.add("hidden");
+      if (!isCurrentUserActiveJudge()) {
+        judgeArea.innerHTML = "";
         return;
       }
 
-      oathScreen.classList.add("hidden");
-      boardPage.classList.remove("hidden");
+      if (badgeEl) {
+        badgeEl.textContent = `الحكم الحالي للغرفة (${state.room}): ${state.judgeName || currentUserEmail}`;
+      }
 
-      const area = document.getElementById("judgeArea");
+      if (!state.roundActive || !state.playerCardsMap) {
+        judgeArea.innerHTML = `<p class="subtitle" style="margin-top:12px;">اضغط «تشغيل الروليت وبدء الجولة» لتوزيع الأدوار وإظهار تفاصيل الجريمة هنا.</p>`;
+        return;
+      }
+
       const detective = state.players.find((p) => p.id === state.detectiveId);
       const killer = state.players.find((p) => p.id === state.killerId);
+      const detCard = detective ? state.playerCardsMap[detective.id] : null;
+      const kilCard = killer ? state.playerCardsMap[killer.id] : null;
 
-      if (!state.roundActive || !detective || !killer) {
-        area.innerHTML = `<p class="subtitle">تأكد من وجود ${getMinPlayers()} لاعبين فأكثر ثم اضغط «تشغيل الروليت وبدء الجولة».</p>`;
-        return;
-      }
+      const missingMap = {
+        pieceSpot: "مكان الجريمة",
+        time: "وقت الجريمة",
+        clue: "الدليل / القطعة"
+      };
+      const missingLabel = missingMap[state.detectiveMissingField] || "مكان الجريمة";
 
-      const categoryLabel =
-        state.gameCategory === "male"
-          ? "رجال فقط"
-          : state.gameCategory === "female"
-          ? "بنات فقط"
-          : "الجميع (حسب الاسم والجنس)";
+      const listHtml = state.players.map((p) => {
+        const c = state.playerCardsMap[p.id];
+        const roleLabel = revealJudgeSecret
+          ? (c ? c.roleName : "غير محدد")
+          : "مخفي";
+        return `<li><strong>${escapeHtml(p.name)}</strong> (${p.gender === "female" ? "بنت" : "رجال"}) — ${escapeHtml(roleLabel)}</li>`;
+      }).join("");
 
-      area.innerHTML = `
+      judgeArea.innerHTML = `
         <div class="judge-grid">
-          <div class="judge-box"><strong>رمز الغرفة</strong><div>${escapeHtml(state.room)}</div></div>
-          <div class="judge-box"><strong>فئة اللعبة المختارة</strong><div>${escapeHtml(categoryLabel)}</div></div>
-          <div class="judge-box"><strong>المنطقة السكنية</strong><div>${escapeHtml(state.location)}</div></div>
-          <div class="judge-box"><strong>القطعة السكنية</strong><div>${escapeHtml(state.blockNumber)}</div></div>
-          <div class="judge-box"><strong>مكان الجريمة</strong><div>${escapeHtml(state.pieceSpot)}</div></div>
-          <div class="judge-box"><strong>وقت الجريمة</strong><div>${escapeHtml(state.time)}</div></div>
-          <div class="judge-box"><strong>الدليل / القطعة</strong><div>${escapeHtml(state.clue)}</div></div>
-          <div class="judge-box"><strong>الجزء المفقود عند المحقق</strong><div>${escapeHtml(getMissingPartLabel())}</div></div>
-          <div class="judge-box"><strong>المحقق / المحققة</strong><div>${revealJudgeSecret ? escapeHtml(detective.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div></div>
-          <div class="judge-box"><strong>القاتل / القاتلة</strong><div>${revealJudgeSecret ? escapeHtml(killer.name) : "مخفي (اضغط إظهار / إخفاء أسماء الأدوار)"}</div></div>
+          <div class="judge-box">
+            <strong>المحقق / المحققة</strong>
+            <div>${detective ? escapeHtml(detective.name) : "—"} (${detCard ? escapeHtml(detCard.roleName) : ""})</div>
+            <div class="player-meta">المعلومة الناقصة عنه: ${escapeHtml(missingLabel)}</div>
+          </div>
+          <div class="judge-box">
+            <strong>القاتل / القاتلة</strong>
+            <div>${killer ? escapeHtml(killer.name) : "—"} (${kilCard ? escapeHtml(kilCard.roleName) : ""})</div>
+          </div>
+          <div class="judge-box">
+            <strong>تفاصيل الجريمة الكاملة</strong>
+            <div>المنطقة: ${escapeHtml(state.location)} — ${escapeHtml(state.blockNumber)}</div>
+            <div>المكان: ${escapeHtml(state.pieceSpot)}</div>
+            <div>الوقت: ${escapeHtml(state.time)}</div>
+            <div>الدليل: ${escapeHtml(state.clue)}</div>
+          </div>
+        </div>
+        <div class="judge-box" style="margin-top:12px;">
+          <strong>قائمة أدوار اللاعبين في هذه الجولة</strong>
+          <ul style="margin:6px 0 0; padding-right:20px; line-height:1.8;">${listHtml}</ul>
         </div>
       `;
     }
@@ -2592,81 +2676,73 @@
       if (tab === "owner" && !isCurrentUserOwner()) {
         tab = "setup";
       }
+      if (tab === "judgeBoard" && !isCurrentUserActiveJudge()) {
+        tab = "setup";
+      }
+
+      activeMainTab = tab;
+      document.getElementById("tabSetup").classList.toggle("active", tab === "setup");
+      document.getElementById("tabPlayer").classList.toggle("active", tab === "player");
+      document.getElementById("tabJudgeBoard").classList.toggle("active", tab === "judgeBoard");
+      document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
 
       document.getElementById("viewSetup").classList.toggle("hidden", tab !== "setup");
       document.getElementById("viewPlayer").classList.toggle("hidden", tab !== "player");
+      document.getElementById("viewJudgeBoard").classList.toggle("hidden", tab !== "judgeBoard");
       document.getElementById("viewOwner").classList.toggle("hidden", tab !== "owner");
-
-      document.getElementById("tabSetup").classList.toggle("active", tab === "setup");
-      document.getElementById("tabPlayer").classList.toggle("active", tab === "player");
-      document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
 
       if (tab === "setup") {
         goToFlowStep(currentFlowStep);
       } else if (tab === "player") {
-        renderPlayerSelect();
         renderPlayerCard();
+      } else if (tab === "judgeBoard") {
+        renderJudgeBoard();
       } else if (tab === "owner") {
         syncFormInputs();
       }
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function initApp() {
-      setupLiveRoomChannel();
-      startCloudSyncLoop();
-      setAuthMode("login");
-      updateScreenVisibility();
-      goToFlowStep(1);
-      syncFormInputs();
-      renderQRs();
-      renderSetup();
-      renderPlayerSelect();
-      renderPlayerCard();
-      renderSavedRoomsList();
-
+    function initFromUrlParams() {
       const params = new URLSearchParams(window.location.search);
-      const mode = params.get("mode");
-      const room = params.get("room");
-      const jkey = params.get("jkey") || state.judgeAccessKey || "JUDGE_DIRECT_ROOM";
+      const roomParam = params.get("room");
+      const modeParam = params.get("mode");
+      const jkeyParam = params.get("jkey") || "";
 
-      if (room) {
-        const cleanRoom = normalizeRoomCode(room);
-        const store = getRoomsStore();
+      if (roomParam) {
+        const cleanRoom = normalizeRoomCode(roomParam);
         state.room = cleanRoom;
+        const store = getRoomsStore();
         if (store[cleanRoom]) {
           applyRoomSnapshot(store[cleanRoom]);
         } else {
-          saveState(true);
+          saveState();
         }
-        document.getElementById("roomInput").value = cleanRoom;
-        renderQRs();
       }
 
-      if (mode === "player" || mode === "judge") {
-        if (isValidRegisteredAccount(currentUserEmail)) {
-          setScreenStage("game");
-          handleQrModeEntry(mode, jkey);
-        } else {
-          sessionStorage.setItem(PENDING_QR_MODE_KEY, mode);
-          if (jkey) sessionStorage.setItem(PENDING_QR_JKEY_KEY, jkey);
-          setAuthMode("login");
-          showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً لفتح صفحة اللعبة.");
-          setScreenStage("auth");
-        }
-      } else {
-        renderJudge();
+      if (modeParam === "player" || modeParam === "judge") {
+        handleQrModeEntry(modeParam, jkeyParam);
       }
     }
 
-    initApp();
+    setupLiveRoomChannel();
+    startCloudSyncLoop();
+    updateJudgeTabVisibility();
+    updateScreenVisibility();
+    syncFormInputs();
+    renderQRs();
+    renderSetup();
+    renderPlayerSelect();
+    renderPlayerCard();
+    renderJudgeBoard();
+    initFromUrlParams();
   </script>
 </body>
 </html>
