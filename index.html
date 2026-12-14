@@ -385,6 +385,14 @@
       height: 190px;
     }
 
+    .qr-custom-img {
+      display: block;
+      width: 210px;
+      height: 210px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
     .players-list {
       margin-top: 14px;
       display: grid;
@@ -700,7 +708,7 @@
             <div class="qr-box">
               <h3>باركود الحكم</h3>
               <div class="qr-canvas-wrap">
-                <canvas id="qrJudgeCanvas" class="qr-canvas" width="190" height="190"></canvas>
+                <img id="qrJudgeImage" class="qr-custom-img" src="تصميم بدون عنوان.png" alt="باركود الحكم" />
               </div>
             </div>
           </div>
@@ -1003,12 +1011,13 @@
     const MALE_KILLER_IMG = "Investigator and Suspects Card Game (9).png";
     const FEMALE_KILLER_IMG = "21.png";
     const APP_BACKGROUND_IMAGE = "10.png";
+    const JUDGE_QR_IMAGE = "تصميم بدون عنوان.png";
     const FEMALE_DETECTIVE_IMG = "8.png";
     const FEMALE_CITIZEN_POOL = ["11.png", "12.png", "14.png", "15.png", "19.png"];
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v44";
+    const STATE_KEY = "al_qatel_bena_state_v45";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -1768,7 +1777,8 @@
     function getAllCardImages() {
       return [
         FEMALE_DETECTIVE_IMG, FEMALE_KILLER_IMG, ...FEMALE_CITIZEN_POOL,
-        MALE_DETECTIVE_IMG, MALE_KILLER_IMG, ...MALE_CITIZEN_POOL
+        MALE_DETECTIVE_IMG, MALE_KILLER_IMG, ...MALE_CITIZEN_POOL,
+        JUDGE_QR_IMAGE
       ].filter((img) => img !== APP_BACKGROUND_IMAGE);
     }
 
@@ -1778,6 +1788,7 @@
         const pre = new Image();
         pre.src = getAssetUrl(file);
       });
+      renderQRs();
       renderPlayerCard();
     }
 
@@ -1994,7 +2005,10 @@
 
     function renderQRs() {
       drawRealQR(document.getElementById("qrPlayerCanvas"), buildQrPayload("player"));
-      drawRealQR(document.getElementById("qrJudgeCanvas"), buildQrPayload("judge"));
+      const judgeImg = document.getElementById("qrJudgeImage");
+      if (judgeImg) {
+        judgeImg.src = getAssetUrl(JUDGE_QR_IMAGE);
+      }
     }
 
     function getEffectiveGenderForNewPlayer() {
