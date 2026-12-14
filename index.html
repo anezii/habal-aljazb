@@ -686,8 +686,8 @@
         </div>
 
         <div id="flowStep3" class="hidden">
-          <h2>الخطوة 3: باركود الحكم (دخول مباشر بقارئ التلفون)</h2>
-          <p class="subtitle">لما تمسح هذا الباركود بقارئ التلفون يدخلك مباشرة على قائمة اللعبة والحكم بدون رقم سري.</p>
+          <h2>الخطوة 3: باركود الحكم (يشترط حساب مسجل في اللعبة)</h2>
+          <p class="subtitle">رابط باركود الحكم مربوط بـ Canva، ولا يدخل وضع الحكم إلا من لديه حساب مسجل في اللعبة.</p>
 
           <div class="qr-single-wrap">
             <div class="qr-box">
@@ -701,12 +701,12 @@
 
           <div class="judge-code-strip">
             <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-              <strong style="color:var(--gold);">حالة مقعد الحكم (دخول مباشر عبر الباركود أو الزر)</strong>
+              <strong style="color:var(--gold);">حالة مقعد الحكم (يتطلب حساباً مسجلاً في اللعبة)</strong>
               <span id="setupJudgeSeatBadge" class="user-badge"></span>
             </div>
             <div class="row">
-              <button type="button" class="btn-gold" onclick="enterJudgeDirectWithoutPin()">دخول الحكم الآن (بدون رقم سري)</button>
-              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث باركود الحكم</button>
+              <button type="button" class="btn-gold" onclick="enterJudgeWithAccountCheck()">دخول الحكم بحسابي</button>
+              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث رابط باركود الحكم</button>
               <button type="button" class="btn-danger" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
             </div>
             <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
@@ -742,10 +742,10 @@
           <h2>الخطوة 5: بدء اللعب وتوزيع الكروت من الروليت</h2>
 
           <div id="judgeLockScreen" class="lock-box">
-            <h3 id="judgeLockTitle">هذه الخطوة خاصة بالحكم لتشغيل الروليت وبدء اللعب</h3>
-            <p id="judgeLockDesc">الدخول يتم عبر مسح باركود الحكم بقارئ التلفون أو الضغط على دخول الحكم مباشرة بدون رقم سري.</p>
+            <h3 id="judgeLockTitle">هذه الخطوة خاصة بالحكم صاحب الحساب لتشغيل الروليت وبدء اللعب</h3>
+            <p id="judgeLockDesc">يجب تسجيل الدخول بحساب في اللعبة أولاً لتفعيل وضع الحكم وتشغيل الروليت.</p>
             <div id="judgePinControls" class="row" style="justify-content:center;">
-              <button type="button" class="btn-gold" onclick="enterJudgeDirectWithoutPin()">دخول الحكم (بدون رقم سري)</button>
+              <button type="button" class="btn-gold" onclick="enterJudgeWithAccountCheck()">دخول الحكم (يتطلب حساب)</button>
             </div>
             <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
           </div>
@@ -818,13 +818,13 @@
         <div class="row" style="margin-bottom:14px;">
           <button id="toggleGameActiveBtn" type="button" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
           <button type="button" class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
-          <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث باركود الحكم</button>
+          <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث رابط باركود الحكم</button>
           <button type="button" class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
         </div>
 
         <div class="judge-form-grid">
           <div class="field-group">
-            <label for="judgePinOwnerInput">مفتاح دخول الحكم عبر الباركود</label>
+            <label for="judgePinOwnerInput">رابط باركود الحكم (Canva)</label>
             <input id="judgePinOwnerInput" type="text" dir="ltr" onchange="saveOwnerSecuritySettings()" />
           </div>
           <div class="field-group">
@@ -858,8 +858,7 @@
   <script>
     const OWNER_EMAIL = "anezii123@gmail.com";
     const MIN_PLAYERS_FLOOR = 5;
-    const FIXED_JUDGE_KEY = "JUDGE2026";
-    const DEFAULT_JUDGE_USER = "judge@al-qatel-bena.local";
+    const JUDGE_CANVA_URL = "https://canva.link/3yjkr66b5cuu4f2";
 
     const KUWAIT_AREA_BLOCKS = {
       "مدينة الكويت": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
@@ -994,17 +993,13 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v51";
+    const STATE_KEY = "al_qatel_bena_state_v52";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
     const PENDING_QR_MODE_KEY = "al_qatel_bena_pending_qr_mode";
     const PENDING_QR_JKEY_KEY = "al_qatel_bena_pending_qr_jkey";
     const SCREEN_STAGE_KEY = "al_qatel_bena_screen_stage";
-
-    function generateRandomJudgeKey() {
-      return FIXED_JUDGE_KEY;
-    }
 
     function getBlocksForArea(areaName) {
       if (KUWAIT_AREA_BLOCKS[areaName] && KUWAIT_AREA_BLOCKS[areaName].length > 0) {
@@ -1024,13 +1019,23 @@
     let imageCacheBust = Date.now();
     let rouletteTimer = null;
 
+    function isValidRegisteredAccount(email) {
+      if (!email) return false;
+      const clean = email.trim().toLowerCase();
+      if (clean === OWNER_EMAIL.trim().toLowerCase()) return true;
+      const accounts = getAccountsMap();
+      return Boolean(accounts[clean]);
+    }
+
     function isCurrentUserOwner() {
       return Boolean(currentUserEmail) &&
         currentUserEmail.trim().toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
     }
 
     function canManageJudgeRoom() {
-      return Boolean(currentUserEmail) && (isCurrentUserOwner() || isJudgeUnlocked);
+      return Boolean(currentUserEmail) &&
+        isValidRegisteredAccount(currentUserEmail) &&
+        (isCurrentUserOwner() || isJudgeUnlocked);
     }
 
     function goToFlowStep(stepNum) {
@@ -1078,8 +1083,7 @@
     }
 
     function getUserDisplayName(email) {
-      if (!email) return "الحكم";
-      if (email.trim().toLowerCase() === DEFAULT_JUDGE_USER) return "الحكم";
+      if (!email) return "";
       const accounts = getAccountsMap();
       const acc = accounts[email.trim().toLowerCase()];
       if (acc && acc.firstName && acc.lastName) return `${acc.firstName} ${acc.lastName}`;
@@ -1206,7 +1210,7 @@
       }
     }
 
-    function completeLogin(email, displayName, targetStep = 1) {
+    function completeLogin(email, displayName) {
       currentUserEmail = email;
       sessionStorage.setItem(CURRENT_USER_KEY, email);
       document.getElementById("authPasswordInput").value = "";
@@ -1214,7 +1218,7 @@
       document.getElementById("authMsg").classList.add("hidden");
 
       const playerNameInput = document.getElementById("playerNameInput");
-      if (playerNameInput && !playerNameInput.value && displayName && !displayName.includes("@") && displayName !== "الحكم") {
+      if (playerNameInput && !playerNameInput.value && displayName && !displayName.includes("@")) {
         playerNameInput.value = displayName;
       }
 
@@ -1224,7 +1228,7 @@
       }
 
       switchTab("setup");
-      goToFlowStep(targetStep);
+      goToFlowStep(1);
       setScreenStage("game");
       syncFormInputs();
       renderQRs();
@@ -1232,6 +1236,14 @@
       renderPlayerSelect();
       renderPlayerCard();
       renderJudge();
+
+      const pendingMode = sessionStorage.getItem(PENDING_QR_MODE_KEY);
+      const pendingJkey = sessionStorage.getItem(PENDING_QR_JKEY_KEY);
+      if (pendingMode) {
+        sessionStorage.removeItem(PENDING_QR_MODE_KEY);
+        sessionStorage.removeItem(PENDING_QR_JKEY_KEY);
+        handleQrModeEntry(pendingMode, pendingJkey);
+      }
     }
 
     function logoutAccount() {
@@ -1246,11 +1258,15 @@
     }
 
     function updateScreenVisibility() {
-      const hasUser = Boolean(currentUserEmail);
+      const hasUser = Boolean(currentUserEmail) && isValidRegisteredAccount(currentUserEmail);
 
-      if (!hasUser && screenStage !== "splash" && screenStage !== "auth") {
-        screenStage = "splash";
-        sessionStorage.setItem(SCREEN_STAGE_KEY, "splash");
+      if (!hasUser) {
+        currentUserEmail = "";
+        sessionStorage.removeItem(CURRENT_USER_KEY);
+        if (screenStage !== "splash" && screenStage !== "auth") {
+          screenStage = "splash";
+          sessionStorage.setItem(SCREEN_STAGE_KEY, "splash");
+        }
       }
 
       if (hasUser && screenStage === "ready") {
@@ -1303,7 +1319,7 @@
       return {
         baseUrl: "القاتل بينا",
         room: "KWT505",
-        judgeAccessKey: FIXED_JUDGE_KEY,
+        judgeAccessKey: JUDGE_CANVA_URL,
         judgeClaimedBy: null,
         gameEnabled: true,
         minPlayers: MIN_PLAYERS_FLOOR,
@@ -1332,7 +1348,7 @@
         const base = defaultState();
         if (!raw) return base;
         const parsed = { ...base, ...JSON.parse(raw) };
-        parsed.judgeAccessKey = FIXED_JUDGE_KEY;
+        parsed.judgeAccessKey = (parsed.judgeAccessKey || JUDGE_CANVA_URL).trim() || JUDGE_CANVA_URL;
         const n = Number(parsed.minPlayers);
         parsed.minPlayers = Number.isFinite(n)
           ? Math.max(MIN_PLAYERS_FLOOR, Math.min(20, Math.floor(n)))
@@ -1347,21 +1363,25 @@
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
-    function enterJudgeDirectWithoutPin() {
+    function enterJudgeWithAccountCheck() {
       const msgEl = document.getElementById("setupJudgeCodeMsg");
-      if (!currentUserEmail) {
-        currentUserEmail = DEFAULT_JUDGE_USER;
-        sessionStorage.setItem(CURRENT_USER_KEY, currentUserEmail);
+      if (!isValidRegisteredAccount(currentUserEmail)) {
+        sessionStorage.setItem(PENDING_QR_MODE_KEY, "judge");
+        sessionStorage.setItem(PENDING_QR_JKEY_KEY, state.judgeAccessKey || JUDGE_CANVA_URL);
+        setAuthMode("login");
+        showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً للدخول كحكم.");
+        setScreenStage("auth");
+        return;
       }
-      state.judgeClaimedBy = currentUserEmail.trim().toLowerCase();
-      state.judgeAccessKey = FIXED_JUDGE_KEY;
+
+      const userLower = currentUserEmail.trim().toLowerCase();
+      state.judgeClaimedBy = userLower;
       isJudgeUnlocked = true;
       revealJudgeSecret = true;
       sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
       document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
       if (msgEl) msgEl.classList.add("hidden");
       saveState();
-      setScreenStage("game");
       syncFormInputs();
       renderQRs();
       switchTab("setup");
@@ -1369,14 +1389,16 @@
     }
 
     function regenerateJudgeBarcodeKey() {
-      state.judgeAccessKey = FIXED_JUDGE_KEY;
+      const inputUrl = document.getElementById("judgePinOwnerInput");
+      const candidate = inputUrl && inputUrl.value.trim() ? inputUrl.value.trim() : JUDGE_CANVA_URL;
+      state.judgeAccessKey = candidate;
       saveState();
       syncFormInputs();
       renderQRs();
       const msgEl = document.getElementById("setupJudgeCodeMsg");
       if (msgEl) {
         msgEl.className = "status-bar status-ok";
-        msgEl.textContent = `باركود الحكم جاهز ومحدّث بمفتاح: ${state.judgeAccessKey}`;
+        msgEl.textContent = `تم تحديث رابط باركود الحكم: ${state.judgeAccessKey}`;
         msgEl.classList.remove("hidden");
       }
     }
@@ -1387,6 +1409,7 @@
       const keptLocations = getLocationsList();
       const keptScenes = getScenesList();
       const keptClues = getCluesList();
+      const keptJudgeUrl = state.judgeAccessKey || JUDGE_CANVA_URL;
 
       localStorage.removeItem(STATE_KEY);
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
@@ -1394,7 +1417,7 @@
 
       state = {
         ...defaultState(),
-        judgeAccessKey: FIXED_JUDGE_KEY,
+        judgeAccessKey: keptJudgeUrl,
         judgeClaimedBy: null,
         gameEnabled: keptGameEnabled,
         minPlayers: keptMinPlayers,
@@ -1419,7 +1442,6 @@
 
     function releaseJudgeSeat() {
       state.judgeClaimedBy = null;
-      state.judgeAccessKey = FIXED_JUDGE_KEY;
       isJudgeUnlocked = isCurrentUserOwner();
       if (isJudgeUnlocked) {
         sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
@@ -1434,12 +1456,16 @@
     }
 
     function handleQrModeEntry(mode, scannedKey = "") {
+      if (!isValidRegisteredAccount(currentUserEmail)) {
+        sessionStorage.setItem(PENDING_QR_MODE_KEY, mode);
+        if (scannedKey) sessionStorage.setItem(PENDING_QR_JKEY_KEY, scannedKey);
+        setAuthMode("login");
+        showAuthError("يجب تسجيل الدخول أو إنشاء حساب في اللعبة أولاً للدخول عبر الباركود.");
+        setScreenStage("auth");
+        return;
+      }
+
       if (mode === "player") {
-        if (!currentUserEmail) {
-          sessionStorage.setItem(PENDING_QR_MODE_KEY, mode);
-          if (scannedKey) sessionStorage.setItem(PENDING_QR_JKEY_KEY, scannedKey);
-          return;
-        }
         document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
         switchTab("setup");
         goToFlowStep(4);
@@ -1447,18 +1473,13 @@
       }
 
       if (mode === "judge") {
-        if (!currentUserEmail) {
-          currentUserEmail = DEFAULT_JUDGE_USER;
-          sessionStorage.setItem(CURRENT_USER_KEY, currentUserEmail);
-        }
-        state.judgeAccessKey = FIXED_JUDGE_KEY;
-        state.judgeClaimedBy = currentUserEmail.trim().toLowerCase();
+        const userLower = currentUserEmail.trim().toLowerCase();
+        state.judgeClaimedBy = userLower;
         isJudgeUnlocked = true;
         revealJudgeSecret = true;
         sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
         document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
         saveState();
-        setScreenStage("game");
         syncFormInputs();
         renderQRs();
         switchTab("setup");
@@ -1520,7 +1541,7 @@
       document.getElementById("crimeTimeInput").value = state.time || DEFAULT_TIMES[0];
       document.getElementById("crimeClueInput").value = state.clue || getCluesList()[0];
 
-      document.getElementById("judgePinOwnerInput").value = state.judgeAccessKey || FIXED_JUDGE_KEY;
+      document.getElementById("judgePinOwnerInput").value = state.judgeAccessKey || JUDGE_CANVA_URL;
       document.getElementById("minPlayersOwnerInput").value = getMinPlayers();
       document.getElementById("ownerLocationsTextarea").value = getLocationsList().join("، ");
       document.getElementById("ownerScenesTextarea").value = getScenesList().join("، ");
@@ -1528,10 +1549,10 @@
 
       const seatBadge = document.getElementById("setupJudgeSeatBadge");
       if (seatBadge) {
-        if (isJudgeUnlocked) {
-          seatBadge.textContent = `الحكم مفعل: ${getUserDisplayName(currentUserEmail)}`;
+        if (isJudgeUnlocked && isValidRegisteredAccount(currentUserEmail)) {
+          seatBadge.textContent = `الحكم مفعل لحساب: ${getUserDisplayName(currentUserEmail)}`;
         } else {
-          seatBadge.textContent = "باركود الحكم جاهز — المسح يدخل مباشرة بدون رقم سري";
+          seatBadge.textContent = "يتطلب حساباً مسجلاً في اللعبة للدخول كحكم";
         }
       }
 
@@ -1557,10 +1578,10 @@
 
     function saveOwnerSecuritySettings() {
       if (!isCurrentUserOwner()) return;
-      const newKey = document.getElementById("judgePinOwnerInput").value.trim();
+      const newUrl = document.getElementById("judgePinOwnerInput").value.trim();
       const newMin = Number(document.getElementById("minPlayersOwnerInput").value);
 
-      state.judgeAccessKey = newKey.length >= 4 ? newKey : FIXED_JUDGE_KEY;
+      state.judgeAccessKey = newUrl || JUDGE_CANVA_URL;
       if (Number.isFinite(newMin)) {
         state.minPlayers = Math.max(MIN_PLAYERS_FLOOR, Math.min(20, Math.floor(newMin)));
       }
@@ -1603,6 +1624,7 @@
       state.customClues = DEFAULT_CLUES.slice();
       state.minPlayers = MIN_PLAYERS_FLOOR;
       state.gameEnabled = true;
+      state.judgeAccessKey = JUDGE_CANVA_URL;
       saveState();
       syncFormInputs();
       renderSetup();
@@ -1649,18 +1671,17 @@
     }
 
     function buildQrPayload(mode) {
+      if (mode === "judge") {
+        return (state.judgeAccessKey || JUDGE_CANVA_URL).trim() || JUDGE_CANVA_URL;
+      }
       const room = (document.getElementById("roomInput").value || "KWT505").trim() || "KWT505";
       state.room = room;
-      state.judgeAccessKey = FIXED_JUDGE_KEY;
       saveState();
       const base = new URL(window.location.href);
       base.search = "";
       base.hash = "";
-      base.searchParams.set("mode", mode === "judge" ? "judge" : "player");
+      base.searchParams.set("mode", "player");
       base.searchParams.set("room", room);
-      if (mode === "judge") {
-        base.searchParams.set("jkey", FIXED_JUDGE_KEY);
-      }
       return base.toString();
     }
 
@@ -1886,7 +1907,7 @@
     }
 
     function addPlayer() {
-      if (!currentUserEmail) return;
+      if (!isValidRegisteredAccount(currentUserEmail)) return;
       const nameInput = document.getElementById("playerNameInput");
       const name = nameInput.value.trim();
       if (!name) return;
@@ -1996,7 +2017,7 @@
       const judgeMsg = document.getElementById("judgeStatusMsg");
       if (!canManageJudgeRoom()) {
         const lockMsg = document.getElementById("judgeLockMsg");
-        lockMsg.textContent = "الحكم فقط هو من يضغط الروليت ويبدا اللعب.";
+        lockMsg.textContent = "يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً لتشغيل الروليت وبدء اللعب.";
         lockMsg.classList.remove("hidden");
         return;
       }
@@ -2339,15 +2360,18 @@
       const lockDesc = document.getElementById("judgeLockDesc");
       const pinControls = document.getElementById("judgePinControls");
 
-      if (isCurrentUserOwner() || sessionStorage.getItem(JUDGE_AUTH_KEY) === "1") {
+      if (!isValidRegisteredAccount(currentUserEmail)) {
+        isJudgeUnlocked = false;
+        sessionStorage.removeItem(JUDGE_AUTH_KEY);
+      } else if (isCurrentUserOwner()) {
         isJudgeUnlocked = true;
       }
 
       pinControls.classList.remove("hidden");
-      lockTitle.textContent = "هذه الخطوة خاصة بالحكم لتشغيل الروليت وبدء اللعب";
-      lockDesc.textContent = "الدخول يتم عبر مسح باركود الحكم بقارئ التلفون أو الضغط على دخول الحكم مباشرة بدون رقم سري.";
+      lockTitle.textContent = "هذه الخطوة خاصة بالحكم صاحب الحساب لتشغيل الروليت وبدء اللعب";
+      lockDesc.textContent = "يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً لتفعيل وضع الحكم وتشغيل الروليت.";
 
-      if (!isJudgeUnlocked) {
+      if (!isJudgeUnlocked || !isValidRegisteredAccount(currentUserEmail)) {
         lockScreen.classList.remove("hidden");
         unlockedContent.classList.add("hidden");
         return;
@@ -2431,7 +2455,7 @@
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
       const room = params.get("room");
-      const jkey = params.get("jkey") || FIXED_JUDGE_KEY;
+      const jkey = params.get("jkey") || state.judgeAccessKey || JUDGE_CANVA_URL;
 
       if (room) {
         state.room = room;
@@ -2440,16 +2464,16 @@
         renderQRs();
       }
 
-      if (mode === "judge") {
-        handleQrModeEntry("judge", jkey);
-      } else if (mode === "player") {
-        if (currentUserEmail) {
+      if (mode === "player" || mode === "judge") {
+        if (isValidRegisteredAccount(currentUserEmail)) {
           setScreenStage("game");
-          handleQrModeEntry("player", jkey);
+          handleQrModeEntry(mode, jkey);
         } else {
           sessionStorage.setItem(PENDING_QR_MODE_KEY, mode);
           if (jkey) sessionStorage.setItem(PENDING_QR_JKEY_KEY, jkey);
-          setScreenStage("splash");
+          setAuthMode("login");
+          showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً لفتح هذا الرابط.");
+          setScreenStage("auth");
         }
       } else {
         renderJudge();
