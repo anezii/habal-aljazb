@@ -194,14 +194,6 @@
       color: var(--gold);
     }
 
-    .judge-code-strip {
-      background: #0b162b;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 14px;
-    }
-
     .qr-link-box {
       margin-top: 12px;
       font-size: 0.82rem;
@@ -503,27 +495,25 @@
 
     .lock-box {
       background: #0b162b;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 24px 18px;
-      text-align: center;
-      max-width: 540px;
-      margin: 14px auto;
-    }
-
-    .judge-welcome-banner {
-      background: rgba(245, 183, 39, 0.12);
       border: 1.5px solid var(--gold);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
+      border-radius: 18px;
+      padding: 28px 22px;
       text-align: center;
+      max-width: 520px;
+      margin: 18px auto;
     }
 
-    .judge-welcome-banner h3 {
-      margin: 0 0 8px;
+    .lock-box h3 {
+      margin: 0 0 10px;
       color: var(--gold);
-      font-size: 1.3rem;
+      font-size: 1.35rem;
+    }
+
+    .lock-box p {
+      margin: 0 0 20px;
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 1rem;
     }
 
     .judge-form-grid {
@@ -634,7 +624,7 @@
         <div class="hero-top">
           <div>
             <h1>القاتل بينا</h1>
-            <p class="subtitle">مسار اللعب: 1. الفئة ← 2. أسماء اللاعبين ← 3. باركود الحكم ← 4. باركود اللاعبين ← 5. بدء اللعب والروليت</p>
+            <p class="subtitle">مسار اللعب: 1. الفئة ← 2. أسماء اللاعبين ← 3. باركود الحكم ← 4. باركود اللاعبين ← 5. الحكم وبدء الجولة</p>
           </div>
           <div id="appHeaderControls" class="nav-tabs">
             <span id="currentUserBadge" class="user-badge"></span>
@@ -651,21 +641,13 @@
         <p class="subtitle">قام صاحب اللعبة بإيقاف بدء الجولات مؤقتاً.</p>
       </div>
 
-      <div id="judgeQrNoticeBanner" class="card hidden" style="border-color: var(--gold);">
-        <h2 style="color:var(--gold);">أنت حكم الجولة</h2>
-        <p id="judgeQrNoticeText" class="subtitle">أنت حكم الجولة وتشوف كل شي وتدير اللعب بعدل بين اللاعبين. اضغط «موافق» للدخول مباشرة على لوحة الحكم.</p>
-        <div class="row" style="margin-top:12px;">
-          <button type="button" class="btn-gold" onclick="confirmJudgeWelcomeAndOpenBoard()">موافق</button>
-        </div>
-      </div>
-
       <section id="viewSetup" class="card">
         <div class="step-bar">
           <button type="button" id="stepPill1" class="step-pill active" onclick="goToFlowStep(1)">1. رجال / بنات / الجميع</button>
           <button type="button" id="stepPill2" class="step-pill" onclick="goToFlowStep(2)">2. أسماء اللاعبين</button>
           <button type="button" id="stepPill3" class="step-pill" onclick="goToFlowStep(3)">3. باركود الحكم</button>
           <button type="button" id="stepPill4" class="step-pill" onclick="goToFlowStep(4)">4. باركود اللاعبين</button>
-          <button type="button" id="stepPill5" class="step-pill" onclick="goToFlowStep(5)">5. بدء اللعب والروليت</button>
+          <button type="button" id="stepPill5" class="step-pill" onclick="goToFlowStep(5)">5. الحكم وبدء الجولة</button>
         </div>
 
         <div id="flowStep1">
@@ -719,8 +701,8 @@
         </div>
 
         <div id="flowStep3" class="hidden">
-          <h2>الخطوة 3: باركود الحكم (مباشر على صفحة اللعبة — يشترط حساب مسجل)</h2>
-          <p class="subtitle">عند مسح الباركود يفتح مباشرة صفحة اللعبة الخاصة بالحكم دون تحويل إلى Canva.</p>
+          <h2>الخطوة 3: باركود الحكم</h2>
+          <p class="subtitle">امسح باركود الحكم فقط لفتح صفحة الحكم المستقلة.</p>
 
           <div class="qr-single-wrap">
             <div class="qr-box">
@@ -730,19 +712,6 @@
               </div>
               <div id="judgeQrLinkText" class="qr-link-box"></div>
             </div>
-          </div>
-
-          <div class="judge-code-strip">
-            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-              <strong style="color:var(--gold);">حالة مقعد الحكم (يتطلب حساباً مسجلاً في اللعبة)</strong>
-              <span id="setupJudgeSeatBadge" class="user-badge"></span>
-            </div>
-            <div class="row">
-              <button type="button" class="btn-gold" onclick="openJudgePromptFromBarcode()">دخول الحكم بحسابي</button>
-              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث باركود الحكم</button>
-              <button type="button" class="btn-danger" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
-            </div>
-            <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
           </div>
 
           <div class="step-nav-footer">
@@ -767,42 +736,36 @@
 
           <div class="step-nav-footer">
             <button type="button" class="btn-panel" onclick="goToFlowStep(3)">→ السابق: باركود الحكم</button>
-            <button type="button" class="btn-gold" onclick="goToFlowStep(5)">التالي: بدء اللعب وتوزيع الكروت ←</button>
+            <button type="button" class="btn-gold" onclick="goToFlowStep(5)">التالي: الحكم وبدء الجولة ←</button>
           </div>
         </div>
 
         <div id="flowStep5" class="hidden">
-          <h2>الخطوة 5: لوحة الحكم وبدء اللعب من الروليت</h2>
-
-          <div id="judgeLockScreen" class="lock-box">
-            <h3 id="judgeLockTitle" style="color:var(--gold); margin-top:0;">أنت حكم الجولة</h3>
-            <p id="judgeLockDesc">تشوف كل شي وتحكم بعدل وتدير الروليت وتوزيع الكروت بين اللاعبين. اضغط «موافق» للدخول إلى لوحة الحكم.</p>
-            <div id="judgePinControls" class="row" style="justify-content:center;">
-              <button type="button" class="btn-gold" onclick="confirmJudgeWelcomeAndOpenBoard()">موافق</button>
+          <div id="judgeOathScreen" class="lock-box">
+            <h3 id="judgeOathTitle">أنت الحكم في هذي الجولة</h3>
+            <p id="judgeOathDesc">أنت الحكم في هذي الجولة وتدير اللعبة بعدالة بين جميع اللاعبين. اضغط «موافق» للانتقال إلى صفحة لوحة الحكم وبدء الجولة.</p>
+            <div class="row" style="justify-content:center;">
+              <button type="button" class="btn-gold" onclick="confirmJudgeAndGoToBoard()">موافق</button>
             </div>
-            <div id="judgeLockMsg" class="status-bar status-err hidden"></div>
+            <div id="judgeOathMsg" class="status-bar status-err hidden"></div>
           </div>
 
-          <div id="judgeUnlockedContent" class="hidden">
-            <div class="judge-welcome-banner">
-              <h3>أنت حكم الجولة — تشوف كل شي وتحكم بعدل</h3>
-              <p class="subtitle" style="margin:0;">أنت المسؤول عن الجريمة، الأدلة، توزيع الكروت عبر الروليت، وإدارة الجولة بشفافية وعدالة.</p>
-            </div>
-
+          <div id="judgeBoardPage" class="hidden">
+            <h2>لوحة الحكم وبدء الجولة</h2>
             <div class="row">
               <select id="judgeRoundModeInput" onchange="updateJudgeRoundMode()">
                 <option value="auto">تلقائي حسب الفئة واللاعبين</option>
                 <option value="male">تفضيل محقق (رجال)</option>
                 <option value="female">تفضيل محققة (بنت)</option>
               </select>
-              <button type="button" class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وتوزيع الكروت</button>
+              <button type="button" class="btn-gold" onclick="spinRouletteAndStart()">تشغيل الروليت وبدء الجولة</button>
               <button type="button" class="btn-panel" onclick="randomizeCrimeDetails()">توليد جريمة عشوائية</button>
               <button type="button" class="btn-panel" onclick="toggleJudgeSecret()">إظهار / إخفاء أسماء الأدوار</button>
               <button type="button" class="btn-panel" onclick="switchTab('player')">فتح كروت اللاعبين</button>
             </div>
 
             <div class="roulette-box">
-              <div id="rouletteDisplay" class="roulette-label">اضغط «تشغيل الروليت وتوزيع الكروت» لبدء الجولة (5 لاعبين فأكثر)</div>
+              <div id="rouletteDisplay" class="roulette-label">اضغط «تشغيل الروليت وبدء الجولة» لتوزيع الكروت (5 لاعبين فأكثر)</div>
             </div>
 
             <div class="judge-form-grid">
@@ -830,11 +793,11 @@
 
             <div id="judgeStatusMsg" class="status-bar hidden"></div>
             <div id="judgeArea"></div>
-          </div>
 
-          <div class="step-nav-footer">
-            <button type="button" class="btn-panel" onclick="goToFlowStep(4)">→ السابق: باركود اللاعبين</button>
-            <button type="button" class="btn-gold" onclick="switchTab('player')">عرض الكروت الموزعة للاعبين ←</button>
+            <div class="step-nav-footer">
+              <button type="button" class="btn-panel" onclick="returnToJudgeOathScreen()">→ رجوع لشاشة الحكم</button>
+              <button type="button" class="btn-gold" onclick="switchTab('player')">عرض الكروت الموزعة للاعبين ←</button>
+            </div>
           </div>
         </div>
       </section>
@@ -845,7 +808,7 @@
           <select id="activePlayerSelect" onchange="renderPlayerCard()"></select>
           <button type="button" class="btn-panel" onclick="toggleReveal()">إظهار / إخفاء الكرت</button>
           <button type="button" class="btn-panel" onclick="forceReloadImages()">إعادة تحميل الصور</button>
-          <button type="button" class="btn-panel" onclick="switchTab('setup'); goToFlowStep(5);">الرجوع للروليت</button>
+          <button type="button" class="btn-panel" onclick="switchTab('setup'); goToFlowStep(5);">الرجوع لصفحة الحكم</button>
         </div>
         <div id="playerCardArea"></div>
       </section>
@@ -856,13 +819,13 @@
         <div class="row" style="margin-bottom:14px;">
           <button id="toggleGameActiveBtn" type="button" class="btn-gold" onclick="toggleGameActiveStatus()">إيقاف / تشغيل اللعبة</button>
           <button type="button" class="btn-panel" onclick="releaseJudgeSeat()">إتاحة مقعد الحكم لحكم جديد</button>
-          <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث رابط باركود الحكم</button>
+          <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث مفتاح باركود الحكم</button>
           <button type="button" class="btn-panel" onclick="restoreDefaultOwnerLists()">استعادة القوائم الافتراضية</button>
         </div>
 
         <div class="judge-form-grid">
           <div class="field-group">
-            <label for="judgePinOwnerInput">مفتاح أو رابط باركود الحكم</label>
+            <label for="judgePinOwnerInput">مفتاح باركود الحكم</label>
             <input id="judgePinOwnerInput" type="text" dir="ltr" onchange="saveOwnerSecuritySettings()" />
           </div>
           <div class="field-group">
@@ -1030,7 +993,7 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v55";
+    const STATE_KEY = "al_qatel_bena_state_v56";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -1072,7 +1035,7 @@
     function canManageJudgeRoom() {
       return Boolean(currentUserEmail) &&
         isValidRegisteredAccount(currentUserEmail) &&
-        (isCurrentUserOwner() || isJudgeUnlocked);
+        isJudgeUnlocked;
     }
 
     function goToFlowStep(stepNum) {
@@ -1090,6 +1053,34 @@
       if (clamped === 5) {
         renderJudge();
       }
+    }
+
+    function returnToJudgeOathScreen() {
+      isJudgeUnlocked = false;
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
+      renderJudge();
+    }
+
+    function confirmJudgeAndGoToBoard() {
+      const msgEl = document.getElementById("judgeOathMsg");
+      if (!isValidRegisteredAccount(currentUserEmail)) {
+        sessionStorage.setItem(PENDING_QR_MODE_KEY, "judge");
+        sessionStorage.setItem(PENDING_QR_JKEY_KEY, state.judgeAccessKey || "JUDGE_DIRECT_ROOM");
+        setAuthMode("login");
+        showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً للدخول كحكم.");
+        setScreenStage("auth");
+        return;
+      }
+
+      state.judgeClaimedBy = currentUserEmail.trim().toLowerCase();
+      isJudgeUnlocked = true;
+      revealJudgeSecret = true;
+      sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
+      if (msgEl) msgEl.classList.add("hidden");
+      saveState();
+      syncFormInputs();
+      switchTab("setup");
+      goToFlowStep(5);
     }
 
     function setScreenStage(stage) {
@@ -1259,11 +1250,6 @@
         playerNameInput.value = displayName;
       }
 
-      if (isCurrentUserOwner()) {
-        isJudgeUnlocked = true;
-        sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
-      }
-
       switchTab("setup");
       goToFlowStep(1);
       setScreenStage("game");
@@ -1289,7 +1275,6 @@
       currentFlowStep = 1;
       sessionStorage.removeItem(CURRENT_USER_KEY);
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
       switchTab("setup");
       setScreenStage("splash");
     }
@@ -1401,50 +1386,6 @@
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
-    function openJudgePromptFromBarcode() {
-      if (!isValidRegisteredAccount(currentUserEmail)) {
-        sessionStorage.setItem(PENDING_QR_MODE_KEY, "judge");
-        sessionStorage.setItem(PENDING_QR_JKEY_KEY, state.judgeAccessKey || "JUDGE_DIRECT_ROOM");
-        setAuthMode("login");
-        showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً لفتح لوحة الحكم.");
-        setScreenStage("auth");
-        return;
-      }
-
-      isJudgeUnlocked = false;
-      sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      document.getElementById("judgeQrNoticeText").textContent =
-        "أنت حكم الجولة وتشوف كل شي وتدير اللعب بعدل بين اللاعبين. اضغط «موافق» للدخول إلى لوحة الحكم.";
-      document.getElementById("judgeQrNoticeBanner").classList.remove("hidden");
-      switchTab("setup");
-      goToFlowStep(5);
-    }
-
-    function confirmJudgeWelcomeAndOpenBoard() {
-      const msgEl = document.getElementById("setupJudgeCodeMsg");
-      if (!isValidRegisteredAccount(currentUserEmail)) {
-        sessionStorage.setItem(PENDING_QR_MODE_KEY, "judge");
-        sessionStorage.setItem(PENDING_QR_JKEY_KEY, state.judgeAccessKey || "JUDGE_DIRECT_ROOM");
-        setAuthMode("login");
-        showAuthError("يجب تسجيل الدخول بحساب مسجل في اللعبة أولاً للدخول كحكم.");
-        setScreenStage("auth");
-        return;
-      }
-
-      const userLower = currentUserEmail.trim().toLowerCase();
-      state.judgeClaimedBy = userLower;
-      isJudgeUnlocked = true;
-      revealJudgeSecret = true;
-      sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
-      document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
-      if (msgEl) msgEl.classList.add("hidden");
-      saveState();
-      syncFormInputs();
-      renderQRs();
-      switchTab("setup");
-      goToFlowStep(5);
-    }
-
     function regenerateJudgeBarcodeKey() {
       const inputVal = document.getElementById("judgePinOwnerInput");
       const candidate = inputVal && inputVal.value.trim() && !inputVal.value.trim().includes("canva.link")
@@ -1454,12 +1395,6 @@
       saveState();
       syncFormInputs();
       renderQRs();
-      const msgEl = document.getElementById("setupJudgeCodeMsg");
-      if (msgEl) {
-        msgEl.className = "status-bar status-ok";
-        msgEl.textContent = `تم تحديث باركود الحكم للغرفة (${state.room}) ويفتح صفحة اللعبة مباشرة.`;
-        msgEl.classList.remove("hidden");
-      }
     }
 
     function resetSession() {
@@ -1472,7 +1407,6 @@
 
       localStorage.removeItem(STATE_KEY);
       sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
 
       state = {
         ...defaultState(),
@@ -1487,8 +1421,7 @@
 
       revealPlayerCard = true;
       revealJudgeSecret = true;
-      isJudgeUnlocked = isCurrentUserOwner();
-      if (isJudgeUnlocked) sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
+      isJudgeUnlocked = false;
       imageCacheBust = Date.now();
       goToFlowStep(1);
       syncFormInputs();
@@ -1501,13 +1434,8 @@
 
     function releaseJudgeSeat() {
       state.judgeClaimedBy = null;
-      isJudgeUnlocked = isCurrentUserOwner();
-      if (isJudgeUnlocked) {
-        sessionStorage.setItem(JUDGE_AUTH_KEY, "1");
-      } else {
-        sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      }
-      document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
+      isJudgeUnlocked = false;
+      sessionStorage.removeItem(JUDGE_AUTH_KEY);
       saveState();
       syncFormInputs();
       renderQRs();
@@ -1525,7 +1453,6 @@
       }
 
       if (mode === "player") {
-        document.getElementById("judgeQrNoticeBanner").classList.add("hidden");
         switchTab("setup");
         goToFlowStep(4);
         return;
@@ -1534,9 +1461,6 @@
       if (mode === "judge") {
         isJudgeUnlocked = false;
         sessionStorage.removeItem(JUDGE_AUTH_KEY);
-        document.getElementById("judgeQrNoticeText").textContent =
-          "أنت حكم الجولة وتشوف كل شي وتدير اللعب بعدل بين اللاعبين. اضغط «موافق» للدخول إلى لوحة الحكم.";
-        document.getElementById("judgeQrNoticeBanner").classList.remove("hidden");
         switchTab("setup");
         goToFlowStep(5);
       }
@@ -1601,15 +1525,6 @@
       document.getElementById("ownerLocationsTextarea").value = getLocationsList().join("، ");
       document.getElementById("ownerScenesTextarea").value = getScenesList().join("، ");
       document.getElementById("ownerCluesTextarea").value = getCluesList().join("، ");
-
-      const seatBadge = document.getElementById("setupJudgeSeatBadge");
-      if (seatBadge) {
-        if (isJudgeUnlocked && isValidRegisteredAccount(currentUserEmail)) {
-          seatBadge.textContent = `الحكم مفعل لحساب: ${getUserDisplayName(currentUserEmail)}`;
-        } else {
-          seatBadge.textContent = "يفتح صفحة اللعبة مباشرة كحكم جولة";
-        }
-      }
 
       const statusBtn = document.getElementById("toggleGameActiveBtn");
       if (statusBtn) {
@@ -1889,8 +1804,8 @@
     function spinRouletteAndStart() {
       const judgeMsg = document.getElementById("judgeStatusMsg");
       if (!canManageJudgeRoom()) {
-        const lockMsg = document.getElementById("judgeLockMsg");
-        lockMsg.textContent = "اضغط «موافق» لتأكيد دخولك كحكم الجولة وتشغيل الروليت.";
+        const lockMsg = document.getElementById("judgeOathMsg");
+        lockMsg.textContent = "اضغط «موافق» لتأكيد أنك الحكم وبدء الجولة.";
         lockMsg.classList.remove("hidden");
         return;
       }
@@ -2005,12 +1920,12 @@
       syncFormInputs();
 
       document.getElementById("setupStatus").className = "status-bar status-ok";
-      document.getElementById("setupStatus").textContent = "بدأت اللعبة وتوزعت الكروت من الروليت — كل لاعب يقدر يشوف كرته من «كرت اللاعب».";
+      document.getElementById("setupStatus").textContent = "بدأت الجولة وتوزعت الكروت من الروليت — كل لاعب يقدر يشوف كرته من «كرت اللاعب».";
       document.getElementById("rouletteDisplay").textContent = "تم توزيع الكروت من الروليت — افتح «كرت اللاعب» لمعرفة دور كل لاعب";
 
       const judgeMsg = document.getElementById("judgeStatusMsg");
       judgeMsg.className = "status-bar status-ok";
-      judgeMsg.textContent = "تم تشغيل الروليت وتوزيع الكروت بنجاح.";
+      judgeMsg.textContent = "تم تشغيل الروليت وبدء الجولة بنجاح.";
       judgeMsg.classList.remove("hidden");
 
       renderPlayerSelect();
@@ -2108,7 +2023,7 @@
         statusEl.textContent = `عدد اللاعبين: ${state.players.length} من ${minP} كحد أدنى — أضف ${minP} لاعبين فأكثر ثم أكمل الخطوات.`;
       } else {
         statusEl.className = "status-bar status-ok";
-        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين، والحد الأدنى ${minP}) — انتقل لباركود الحكم ثم باركود اللاعبين ثم الروليت.`;
+        statusEl.textContent = `عدد اللاعبين جاهز (${state.players.length} لاعبين، والحد الأدنى ${minP}) — انتقل لباركود الحكم ثم باركود اللاعبين ثم صفحة الحكم.`;
       }
 
       listEl.innerHTML = "";
@@ -2227,38 +2142,29 @@
     }
 
     function renderJudge() {
-      const lockScreen = document.getElementById("judgeLockScreen");
-      const unlockedContent = document.getElementById("judgeUnlockedContent");
-      const lockTitle = document.getElementById("judgeLockTitle");
-      const lockDesc = document.getElementById("judgeLockDesc");
-      const pinControls = document.getElementById("judgePinControls");
+      const oathScreen = document.getElementById("judgeOathScreen");
+      const boardPage = document.getElementById("judgeBoardPage");
 
       if (!isValidRegisteredAccount(currentUserEmail)) {
         isJudgeUnlocked = false;
         sessionStorage.removeItem(JUDGE_AUTH_KEY);
-      } else if (isCurrentUserOwner()) {
-        isJudgeUnlocked = true;
       }
 
-      pinControls.classList.remove("hidden");
-      lockTitle.textContent = "أنت حكم الجولة";
-      lockDesc.textContent = "تشوف كل شي وتحكم بعدل وتدير الروليت وتوزيع الكروت بين اللاعبين. اضغط «موافق» للدخول إلى لوحة الحكم.";
-
       if (!isJudgeUnlocked || !isValidRegisteredAccount(currentUserEmail)) {
-        lockScreen.classList.remove("hidden");
-        unlockedContent.classList.add("hidden");
+        oathScreen.classList.remove("hidden");
+        boardPage.classList.add("hidden");
         return;
       }
 
-      lockScreen.classList.add("hidden");
-      unlockedContent.classList.remove("hidden");
+      oathScreen.classList.add("hidden");
+      boardPage.classList.remove("hidden");
 
       const area = document.getElementById("judgeArea");
       const detective = state.players.find((p) => p.id === state.detectiveId);
       const killer = state.players.find((p) => p.id === state.killerId);
 
       if (!state.roundActive || !detective || !killer) {
-        area.innerHTML = `<p class="subtitle">تأكد من وجود ${getMinPlayers()} لاعبين فأكثر ثم اضغط «تشغيل الروليت وتوزيع الكروت».</p>`;
+        area.innerHTML = `<p class="subtitle">تأكد من وجود ${getMinPlayers()} لاعبين فأكثر ثم اضغط «تشغيل الروليت وبدء الجولة».</p>`;
         return;
       }
 
