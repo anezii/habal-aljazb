@@ -215,6 +215,21 @@
       direction: ltr;
     }
 
+    .join-code-panel {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #091326;
+      border: 1px dashed var(--gold);
+    }
+
+    .join-code-prompt {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
     .rooms-quick-list {
       display: flex;
       flex-wrap: wrap;
@@ -371,7 +386,7 @@
     }
 
     .input-room {
-      width: 160px;
+      width: 180px;
       direction: ltr;
       text-align: center;
       font-weight: 700;
@@ -689,7 +704,7 @@
         </div>
 
         <div id="flowStep1">
-          <h2>الخطوة 1: إنشاء غرفة خاصة أو الانضمام إلى غرفة + اختيار الفئة</h2>
+          <h2>الخطوة 1: إنشاء غرفة أو الانضمام إلى غرفة + اختيار الفئة</h2>
           <div class="mode-chooser">
             <button id="modeBtnMale" type="button" class="mode-btn" onclick="setGameCategory('male')">
               <strong>رجال</strong>
@@ -708,27 +723,31 @@
           <div class="room-box">
             <div class="row" style="justify-content:space-between; margin-bottom:10px;">
               <div class="room-code-badge">
-                <span>الغرفة الحالية:</span>
+                <span>كود الغرفة الحالية:</span>
                 <strong id="activeRoomCodeBadge">KWT-505</strong>
               </div>
               <div class="row">
-                <button type="button" class="btn-gold" onclick="createRandomRoom()">إنشاء غرفة خاصة (كود عشوائي)</button>
+                <button type="button" class="btn-gold" onclick="createRandomRoom()">إنشاء غرفة</button>
+                <button type="button" class="btn-gold" onclick="openJoinCodePrompt()">انضمام إلى الغرفة</button>
                 <button type="button" class="btn-panel" onclick="copyCurrentRoomCode()">نسخ الكود</button>
               </div>
             </div>
 
-            <div class="row" style="margin-top:10px;">
-              <input id="roomInput" class="input-room" type="text" value="KWT-505" maxlength="14" placeholder="اكتب كود الغرفة" onkeydown="if(event.key==='Enter') joinRoomByCode();" />
-              <button type="button" class="btn-gold" onclick="joinRoomByCode()">انضمام إلى الغرفة</button>
-              <input id="baseUrlInput" class="input-url" type="text" value="القاتل بينا" placeholder="اسم اللعبة" />
-              <button type="button" class="btn-danger" onclick="resetSession()">تصفير الغرفة</button>
+            <div id="joinCodePanel" class="join-code-panel hidden">
+              <div class="join-code-prompt">حط الكود هني عشان تدخل الغرفة:</div>
+              <div class="row">
+                <input id="roomInput" class="input-room" type="text" value="KWT-505" maxlength="14" placeholder="حط الكود" onkeydown="if(event.key==='Enter') joinRoomByCode();" />
+                <button type="button" class="btn-gold" onclick="joinRoomByCode()">تأكيد الانضمام</button>
+                <input id="baseUrlInput" class="input-url" type="text" value="القاتل بينا" placeholder="اسم اللعبة" />
+                <button type="button" class="btn-danger" onclick="resetSession()">تصفير الغرفة</button>
+              </div>
             </div>
 
             <div id="roomActionStatus" class="status-bar status-ok">
-              أنشئ غرفة خاصة بكود عشوائي وأعطه للي بيلعبون معك ليدخلوا نفس الغرفة.
+              اضغط «إنشاء غرفة» ليطلع لك كود عشوائي تعطيه لربعك، أو اضغط «انضمام إلى الغرفة» وحط الكود.
             </div>
 
-            <div style="margin-top:10px; font-size:0.88rem; color:var(--muted);">غرف محفوظة على الجهاز (اضغط للانضمام السريع):</div>
+            <div style="margin-top:10px; font-size:0.88rem; color:var(--muted);">غرف محفوظة (اضغط للانضمام السريع):</div>
             <div id="savedRoomsList" class="rooms-quick-list"></div>
           </div>
 
@@ -918,6 +937,14 @@
     const OWNER_EMAIL = "anezii123@gmail.com";
     const MIN_PLAYERS_FLOOR = 5;
 
+    // لربط الأونلاين الحقيقي بين أجهزة/تلفونات مختلفة: ضع رابط ومفتاح مشروع Supabase هنا
+    // جدول مقترح: game_rooms (room_code text primary key, payload jsonb, updated_at timestamptz)
+    const SUPABASE_CONFIG = {
+      url: "",
+      anonKey: "",
+      table: "game_rooms"
+    };
+
     const KUWAIT_AREA_BLOCKS = {
       "مدينة الكويت": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5"],
       "شرق": ["قطعة 1", "قطعة 2", "قطعة 3", "قطعة 4", "قطعة 5", "قطعة 6", "قطعة 7", "قطعة 8"],
@@ -1051,7 +1078,7 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v58";
+    const STATE_KEY = "al_qatel_bena_state_v59";
     const ROOMS_STORE_KEY = "al_qatel_bena_rooms_v1";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
@@ -1079,6 +1106,64 @@
     let imageCacheBust = Date.now();
     let rouletteTimer = null;
     let roomChannel = null;
+    let cloudPollTimer = null;
+
+    function hasCloudBackend() {
+      return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+    }
+
+    async function pushRoomToCloud(code, payload) {
+      if (!hasCloudBackend()) return;
+      try {
+        await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?on_conflict=room_code`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_CONFIG.anonKey,
+            "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`,
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify([{
+            room_code: code,
+            payload,
+            updated_at: new Date().toISOString()
+          }])
+        });
+      } catch {}
+    }
+
+    async function fetchRoomFromCloud(code) {
+      if (!hasCloudBackend()) return null;
+      try {
+        const res = await fetch(
+          `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?room_code=eq.${encodeURIComponent(code)}&select=payload`,
+          {
+            headers: {
+              "apikey": SUPABASE_CONFIG.anonKey,
+              "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`
+            }
+          }
+        );
+        if (!res.ok) return null;
+        const rows = await res.json();
+        return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function startCloudSyncLoop() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (!hasCloudBackend()) return;
+      cloudPollTimer = setInterval(async () => {
+        const code = normalizeRoomCode(state.room);
+        const remote = await fetchRoomFromCloud(code);
+        if (remote && Number(remote.updatedAt || 0) > Number(state.lastSyncedAt || 0)) {
+          remote.lastSyncedAt = remote.updatedAt;
+          applyRoomSnapshot(remote);
+        }
+      }, 2000);
+    }
 
     function getRoomsStore() {
       try {
@@ -1116,12 +1201,17 @@
     function persistCurrentRoomToStore(broadcast = true) {
       const code = normalizeRoomCode(state.room);
       state.room = code;
+      const snap = snapshotRoomState();
+      state.lastSyncedAt = snap.updatedAt;
       const store = getRoomsStore();
-      store[code] = snapshotRoomState();
+      store[code] = snap;
       saveRoomsStore(store);
       renderSavedRoomsList();
       if (broadcast && roomChannel) {
-        roomChannel.postMessage({ type: "ROOM_SYNC", roomCode: code, roomData: store[code] });
+        roomChannel.postMessage({ type: "ROOM_SYNC", roomCode: code, roomData: snap });
+      }
+      if (broadcast && hasCloudBackend()) {
+        pushRoomToCloud(code, snap);
       }
     }
 
@@ -1142,6 +1232,7 @@
       state.detectiveId = roomData.detectiveId || null;
       state.killerId = roomData.killerId || null;
       state.playerCardsMap = roomData.playerCardsMap || {};
+      state.lastSyncedAt = Number(roomData.updatedAt || Date.now());
       saveState(false);
       syncFormInputs();
       renderQRs();
@@ -1186,6 +1277,17 @@
       el.classList.remove("hidden");
     }
 
+    function openJoinCodePrompt() {
+      const panel = document.getElementById("joinCodePanel");
+      if (panel) panel.classList.remove("hidden");
+      const inputEl = document.getElementById("roomInput");
+      if (inputEl) {
+        inputEl.value = "";
+        inputEl.focus();
+      }
+      setRoomActionMessage("حط الكود بالخانة واضغط «تأكيد الانضمام» عشان تدخل الغرفة.", "warn");
+    }
+
     function createRandomRoom() {
       const newCode = generateRandomRoomCode();
       const store = getRoomsStore();
@@ -1210,15 +1312,38 @@
       renderJudge();
       renderSavedRoomsList();
       persistCurrentRoomToStore(true);
-      setRoomActionMessage(`تم إنشاء غرفة خاصة جديدة بكود: ${newCode} — أعطِ الكود للي بيلعبون معك ليدخلوا نفس الغرفة.`, "ok");
+
+      const onlineNote = hasCloudBackend()
+        ? "الغرفة مرفوعة أونلاين وتظهر لربعك من أي جهاز."
+        : "ملاحظة: حالياً المزامنة شغالة على نفس الجهاز/المتصفح؛ لظهور الغرفة بين أجهزة مختلفة عبر الإنترنت فعّل SUPABASE_CONFIG في الكود.";
+      setRoomActionMessage(`طلع لك كود عشوائي: ${newCode} — أعطِ الكود للي بيلعبون معك. ${onlineNote}`, "ok");
     }
 
-    function joinRoomByCode(overrideCode = null) {
-      const inputEl = document.getElementById("roomInput");
-      const targetCode = normalizeRoomCode(overrideCode !== null ? overrideCode : inputEl.value);
-      const store = getRoomsStore();
+    async function joinRoomByCode(overrideCode = null) {
+      const panel = document.getElementById("joinCodePanel");
+      if (panel) panel.classList.remove("hidden");
 
+      const inputEl = document.getElementById("roomInput");
+      const rawValue = overrideCode !== null ? overrideCode : inputEl.value;
+      if (!String(rawValue || "").trim()) {
+        setRoomActionMessage("حط الكود أولاً (مثلاً: KWT-4829) ثم اضغط «تأكيد الانضمام».", "warn");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      const targetCode = normalizeRoomCode(rawValue);
+      const store = getRoomsStore();
       state.room = targetCode;
+
+      if (hasCloudBackend()) {
+        const remote = await fetchRoomFromCloud(targetCode);
+        if (remote) {
+          applyRoomSnapshot(remote);
+          setRoomActionMessage(`دخلت الغرفة أونلاين بكود: ${targetCode} (${remote.players?.length || 0} لاعبين).`, "ok");
+          return;
+        }
+      }
+
       if (store[targetCode]) {
         applyRoomSnapshot(store[targetCode]);
         setRoomActionMessage(`تم الانضمام إلى الغرفة: ${targetCode} (${store[targetCode].players?.length || 0} لاعبين).`, "ok");
@@ -1239,7 +1364,7 @@
         renderJudge();
         renderSavedRoomsList();
         persistCurrentRoomToStore(true);
-        setRoomActionMessage(`دخلت الغرفة بكود: ${targetCode} — أضف اسمك أو شارك الكود مع ربعك.`, "ok");
+        setRoomActionMessage(`دخلت الغرفة بكود: ${targetCode}.`, "ok");
       }
     }
 
@@ -1620,7 +1745,8 @@
         detectiveMissingField: "pieceSpot",
         detectiveId: null,
         killerId: null,
-        playerCardsMap: {}
+        playerCardsMap: {},
+        lastSyncedAt: 0
       };
     }
 
@@ -2495,6 +2621,7 @@
 
     function initApp() {
       setupLiveRoomChannel();
+      startCloudSyncLoop();
       setAuthMode("login");
       updateScreenVisibility();
       goToFlowStep(1);
