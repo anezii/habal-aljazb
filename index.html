@@ -937,10 +937,9 @@
     const OWNER_EMAIL = "anezii123@gmail.com";
     const MIN_PLAYERS_FLOOR = 5;
 
-    // أضف بيانات مشروع Supabase هنا لتفعيل الدخول والمزامنة الحية بين الأجهزة المختلفة عبر الإنترنت
     const SUPABASE_CONFIG = {
-      url: "",
-      anonKey: "",
+      url: "https://onqxhlnvjfigofuthyjv.supabase.co",
+      anonKey: "sb_publishable_Sld4t9oYNoEKPR4iYOKc3A_5qkhuVZR",
       table: "game_rooms"
     };
 
@@ -1077,7 +1076,7 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v61";
+    const STATE_KEY = "al_qatel_bena_state_v62";
     const ROOMS_STORE_KEY = "al_qatel_bena_rooms_v2";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
@@ -1326,10 +1325,7 @@
       renderJudgeBoard();
       persistCurrentRoomToStore(true);
 
-      const onlineNote = hasCloudBackend()
-        ? "الغرفة مرفوعة أونلاين وتظهر لربعك من أي جهاز."
-        : "ملاحظة: المزامنة تعمل حالياً على نفس الجهاز/المتصفح؛ لربط أجهزة مختلفة عبر الإنترنت ضع بيانات SUPABASE_CONFIG في الكود.";
-      setRoomActionMessage(`تم إنشاء الغرفة بالكود: ${newCode} — أعطِ الكود للي بيلعبون معك. ${onlineNote}`, "ok");
+      setRoomActionMessage(`تم إنشاء الغرفة بالكود: ${newCode} — أعطِ الكود لربعك ليدخلوا معك أونلاين ويكتبوا أسماءهم.`, "ok");
     }
 
     function addPlayerEntryToRoom(rawName, rawGender) {
@@ -2710,7 +2706,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    function initFromUrlParams() {
+    async function initFromUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const roomParam = params.get("room");
       const modeParam = params.get("mode");
@@ -2719,8 +2715,14 @@
       if (roomParam) {
         const cleanRoom = normalizeRoomCode(roomParam);
         state.room = cleanRoom;
+        if (hasCloudBackend()) {
+          const remote = await fetchRoomFromCloud(cleanRoom);
+          if (remote) {
+            applyRoomSnapshot(remote);
+          }
+        }
         const store = getRoomsStore();
-        if (store[cleanRoom]) {
+        if (store[cleanRoom] && Number(store[cleanRoom].updatedAt || 0) > Number(state.lastSyncedAt || 0)) {
           applyRoomSnapshot(store[cleanRoom]);
         } else {
           saveState();
