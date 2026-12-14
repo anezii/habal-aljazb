@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>القاتل بينا</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-dark: #091326;
@@ -370,15 +371,29 @@
 
     .qr-canvas-wrap {
       display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 12px;
       background: #ffffff;
       border-radius: 12px;
+      min-width: 214px;
+      min-height: 214px;
     }
 
-    canvas.qr-canvas {
-      display: block;
+    .qr-mount {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 190px;
       height: 190px;
+    }
+
+    .qr-mount img,
+    .qr-mount canvas {
+      display: block;
+      width: 190px !important;
+      height: 190px !important;
+      object-fit: contain;
     }
 
     .players-list {
@@ -687,13 +702,13 @@
 
         <div id="flowStep3" class="hidden">
           <h2>الخطوة 3: باركود الحكم (يشترط حساب مسجل في اللعبة)</h2>
-          <p class="subtitle">رابط باركود الحكم مربوط بـ Canva، ولا يدخل وضع الحكم إلا من لديه حساب مسجل في اللعبة.</p>
+          <p class="subtitle">امسح باركود الحكم بكاميرا التلفون، ولا يدخل وضع الحكم إلا من لديه حساب مسجل في اللعبة.</p>
 
           <div class="qr-single-wrap">
             <div class="qr-box">
               <h3>باركود الحكم</h3>
               <div class="qr-canvas-wrap">
-                <canvas id="qrJudgeCanvas" class="qr-canvas" width="190" height="190"></canvas>
+                <div id="qrJudgeMount" class="qr-mount"></div>
               </div>
               <div id="judgeQrLinkText" class="qr-link-box"></div>
             </div>
@@ -706,7 +721,7 @@
             </div>
             <div class="row">
               <button type="button" class="btn-gold" onclick="enterJudgeWithAccountCheck()">دخول الحكم بحسابي</button>
-              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث رابط باركود الحكم</button>
+              <button type="button" class="btn-panel" onclick="regenerateJudgeBarcodeKey()">تحديث باركود الحكم</button>
               <button type="button" class="btn-danger" onclick="releaseJudgeSeat()">تحرير مقعد الحكم</button>
             </div>
             <div id="setupJudgeCodeMsg" class="status-bar hidden"></div>
@@ -726,7 +741,7 @@
             <div class="qr-box">
               <h3>باركود اللاعبين</h3>
               <div class="qr-canvas-wrap">
-                <canvas id="qrPlayerCanvas" class="qr-canvas" width="190" height="190"></canvas>
+                <div id="qrPlayerMount" class="qr-mount"></div>
               </div>
               <div id="playerQrLinkText" class="qr-link-box"></div>
             </div>
@@ -824,7 +839,7 @@
 
         <div class="judge-form-grid">
           <div class="field-group">
-            <label for="judgePinOwnerInput">رابط باركود الحكم (Canva)</label>
+            <label for="judgePinOwnerInput">رابط باركود الحكم</label>
             <input id="judgePinOwnerInput" type="text" dir="ltr" onchange="saveOwnerSecuritySettings()" />
           </div>
           <div class="field-group">
@@ -993,7 +1008,7 @@
     const MALE_DETECTIVE_IMG = "9.png";
     const MALE_CITIZEN_POOL = ["17.png", "18.png", "20.png"];
 
-    const STATE_KEY = "al_qatel_bena_state_v52";
+    const STATE_KEY = "al_qatel_bena_state_v53";
     const ACCOUNTS_KEY = "al_qatel_bena_accounts_v3";
     const CURRENT_USER_KEY = "al_qatel_bena_current_user";
     const JUDGE_AUTH_KEY = "al_qatel_bena_judge_unlocked";
@@ -1398,7 +1413,7 @@
       const msgEl = document.getElementById("setupJudgeCodeMsg");
       if (msgEl) {
         msgEl.className = "status-bar status-ok";
-        msgEl.textContent = `تم تحديث رابط باركود الحكم: ${state.judgeAccessKey}`;
+        msgEl.textContent = `تم تحديث باركود الحكم للرابط: ${state.judgeAccessKey}`;
         msgEl.classList.remove("hidden");
       }
     }
@@ -1685,213 +1700,31 @@
       return base.toString();
     }
 
-    const QRCodeMatrix = (function () {
-      const GF_EXP = new Uint8Array(512);
-      const GF_LOG = new Uint8Array(256);
-      let x = 1;
-      for (let i = 0; i < 255; i++) {
-        GF_EXP[i] = x;
-        GF_LOG[x] = i;
-        x <<= 1;
-        if (x & 0x100) x ^= 0x11d;
-      }
-      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
-
-      function gfMul(a, b) {
-        if (a === 0 || b === 0) return 0;
-        return GF_EXP[(GF_LOG[a] + GF_LOG[b]) % 255];
-      }
-
-      function rsGeneratorPoly(ecLen) {
-        let poly = [1];
-        for (let i = 0; i < ecLen; i++) {
-          const next = new Array(poly.length + 1).fill(0);
-          for (let j = 0; j < poly.length; j++) {
-            next[j] ^= poly[j];
-            next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
-          }
-          poly = next;
-        }
-        return poly;
-      }
-
-      function rsEncode(data, ecLen) {
-        const gen = rsGeneratorPoly(ecLen);
-        const res = new Array(ecLen).fill(0);
-        for (let i = 0; i < data.length; i++) {
-          const factor = data[i] ^ res[0];
-          res.shift();
-          res.push(0);
-          for (let j = 0; j < ecLen; j++) {
-            res[j] ^= gfMul(gen[j], factor);
-          }
-        }
-        return res;
-      }
-
-      function build(text) {
-        const utf8 = new TextEncoder().encode(text);
-        const ver = utf8.length <= 64 ? 3 : 5;
-        const size = ver === 3 ? 29 : 37;
-        const totalDataBytes = ver === 3 ? 55 : 108;
-        const ecBytesPerBlock = ver === 3 ? 15 : 26;
-
-        const bits = [];
-        function pushBits(val, len) {
-          for (let i = len - 1; i >= 0; i--) {
-            bits.push((val >>> i) & 1);
-          }
-        }
-
-        pushBits(0b0100, 4);
-        pushBits(utf8.length, 8);
-        for (let i = 0; i < utf8.length; i++) pushBits(utf8[i], 8);
-        pushBits(0, Math.min(4, totalDataBytes * 8 - bits.length));
-        while (bits.length % 8 !== 0) bits.push(0);
-
-        const dataBytes = [];
-        for (let i = 0; i < bits.length; i += 8) {
-          let b = 0;
-          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
-          dataBytes.push(b);
-        }
-
-        const padBytes = [0xec, 0x11];
-        let padIdx = 0;
-        while (dataBytes.length < totalDataBytes) {
-          dataBytes.push(padBytes[padIdx % 2]);
-          padIdx++;
-        }
-
-        const ecBytes = rsEncode(dataBytes, ecBytesPerBlock);
-        const codewords = dataBytes.concat(ecBytes);
-
-        const matrix = Array.from({ length: size }, () => Array(size).fill(null));
-        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-        function placeFinder(r0, c0) {
-          for (let r = -1; r <= 7; r++) {
-            for (let c = -1; c <= 7; c++) {
-              const rr = r0 + r;
-              const cc = c0 + c;
-              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-              const dark = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-              matrix[rr][cc] = dark;
-              reserved[rr][cc] = true;
-            }
-          }
-        }
-
-        function placeAlignment(r0, c0) {
-          for (let r = -2; r <= 2; r++) {
-            for (let c = -2; c <= 2; c++) {
-              const rr = r0 + r;
-              const cc = c0 + c;
-              if (reserved[rr][cc]) continue;
-              const dark = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
-              matrix[rr][cc] = dark;
-              reserved[rr][cc] = true;
-            }
-          }
-        }
-
-        placeFinder(0, 0);
-        placeFinder(0, size - 7);
-        placeFinder(size - 7, 0);
-        if (ver === 3) placeAlignment(20, 20);
-        if (ver === 5) placeAlignment(28, 28);
-
-        for (let i = 8; i < size - 8; i++) {
-          const bit = i % 2 === 0;
-          if (!reserved[6][i]) { matrix[6][i] = bit; reserved[6][i] = true; }
-          if (!reserved[i][6]) { matrix[i][6] = bit; reserved[i][6] = true; }
-        }
-
-        matrix[size - 8][8] = true;
-        reserved[size - 8][8] = true;
-
-        for (let i = 0; i < 9; i++) {
-          reserved[8][i] = true;
-          reserved[i][8] = true;
-        }
-        for (let i = 0; i < 8; i++) {
-          reserved[8][size - 1 - i] = true;
-          reserved[size - 1 - i][8] = true;
-        }
-
-        const allBits = [];
-        for (let i = 0; i < codewords.length; i++) {
-          for (let b = 7; b >= 0; b--) {
-            allBits.push((codewords[i] >>> b) & 1);
-          }
-        }
-
-        let bitPointer = 0;
-        let upward = true;
-        for (let col = size - 1; col > 0; col -= 2) {
-          if (col === 6) col--;
-          for (let count = 0; count < size; count++) {
-            const row = upward ? size - 1 - count : count;
-            for (let dc = 0; dc < 2; dc++) {
-              const c = col - dc;
-              if (reserved[row][c]) continue;
-              let dark = bitPointer < allBits.length ? allBits[bitPointer++] === 1 : false;
-              if ((row + col) % 2 === 0) dark = !dark;
-              matrix[row][c] = dark;
-            }
-          }
-          upward = !upward;
-        }
-
-        const formatBits = [0,1,0,0,0,1,0,0,1,1,0,1,1,1,0];
-        for (let i = 0; i < 6; i++) matrix[8][i] = formatBits[i] === 1;
-        matrix[8][7] = formatBits[6] === 1;
-        matrix[8][8] = formatBits[7] === 1;
-        matrix[7][8] = formatBits[8] === 1;
-        for (let i = 9; i < 15; i++) matrix[14 - i][8] = formatBits[i] === 1;
-
-        for (let i = 0; i < 8; i++) matrix[size - 1 - i][8] = formatBits[i] === 1;
-        for (let i = 8; i < 15; i++) matrix[8][size - 15 + i] = formatBits[i] === 1;
-
-        return matrix;
-      }
-
-      return { build };
-    })();
-
-    function drawRealQR(canvas, text) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const sizePx = canvas.width;
-      ctx.clearRect(0, 0, sizePx, sizePx);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, sizePx, sizePx);
-
-      const matrix = QRCodeMatrix.build(text);
-      const count = matrix.length;
-      const quiet = 2;
-      const totalCells = count + quiet * 2;
-      const cell = sizePx / totalCells;
-
-      ctx.fillStyle = "#091326";
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (matrix[r][c]) {
-            const x = Math.floor((c + quiet) * cell);
-            const y = Math.floor((r + quiet) * cell);
-            const w = Math.ceil((c + quiet + 1) * cell) - x;
-            const h = Math.ceil((r + quiet + 1) * cell) - y;
-            ctx.fillRect(x, y, w, h);
-          }
-        }
+    function mountRealQRCode(mountEl, text) {
+      if (!mountEl) return;
+      mountEl.innerHTML = "";
+      if (typeof window.QRCode === "function") {
+        new window.QRCode(mountEl, {
+          text: String(text || ""),
+          width: 190,
+          height: 190,
+          colorDark: "#091326",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else {
+        const img = document.createElement("img");
+        img.alt = "QR Code";
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(String(text || ""))}`;
+        mountEl.appendChild(img);
       }
     }
 
     function renderQRs() {
       const playerUrl = buildQrPayload("player");
       const judgeUrl = buildQrPayload("judge");
-      drawRealQR(document.getElementById("qrPlayerCanvas"), playerUrl);
-      drawRealQR(document.getElementById("qrJudgeCanvas"), judgeUrl);
+      mountRealQRCode(document.getElementById("qrPlayerMount"), playerUrl);
+      mountRealQRCode(document.getElementById("qrJudgeMount"), judgeUrl);
 
       const judgeLinkEl = document.getElementById("judgeQrLinkText");
       if (judgeLinkEl) judgeLinkEl.textContent = judgeUrl;
